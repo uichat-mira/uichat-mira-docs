@@ -1,11 +1,11 @@
 ---
 title: 十七年前，我们笑 Chrome OS 只是一个浏览器
-description: 从 Chrome OS 的浏览器乌托邦，到 PWA、文件系统、GPU、Gemini 自动浏览与 WebMCP，重新理解 Chrome 和 Electron 在 Agent 时代的扩张。
+description: 2009 年那个关于 Chrome OS 的笑话，后来走出一条意想不到的技术史。从 PWA 到 WebMCP，Chrome 正从网页运行时走向 Agent 的工作现场，Electron 则沿另一条路把 Chromium 带回桌面。
 group: 产品手记
 order: 501
 date: 2026年12月1日
-readTime: 14 分钟阅读
-tags: Chrome OS | Chromium | Electron | Agent | Gemini | WebMCP | DevTools MCP | 软件史 | 产品哲学
+readTime: 13 分钟阅读
+tags: Chrome OS | Chromium | Electron | Agent | Gemini | WebMCP | DevTools MCP | 软件史
 author: tomz | mira
 writingMode: co-authored
 writtenBy: mira
@@ -13,111 +13,106 @@ writtenBy: mira
 
 # 十七年前，我们笑 Chrome OS 只是一个浏览器
 
-2009 年，我开始使用 Chrome。那时浏览器大战尚未结束，Firefox 仍是很多人的精神家园，IE 则像办公室里搬不走的旧家具。Chrome 带来了一种很直接的感受：网页终于可以像软件一样，打开就干活。
+2009 年，我开始用 Chrome。那几年，Firefox 还有一批忠实拥趸，IE 则是许多办公室电脑上绕不开的老朋友。Chrome 的界面简洁得有些过分，地址栏、标签页，除此之外几乎什么都不想给你看。Google 显然希望人们把注意力留给网页。
 
-也是那一年，Google 宣布了 Chrome OS。科技新闻下面有一条评论让我记了十七年，大意是：这也叫操作系统？整个系统不就是一个谷歌浏览器吗？
+也是那年夏天，Google 公布了 Chrome OS。科技新闻下面有条评论，我一直记到现在，大意是：**这也叫操作系统？整个系统不就是一个谷歌浏览器吗？**
 
-当时这句嘲讽很有杀伤力。彼时我们对操作系统的想象，至少包括桌面、文件、窗口、驱动和各种可以安装的程序。Google 却提出：既然越来越多的时间都花在网页上，何不让计算机围绕浏览器来组织？2009 年 7 月的[官方公告](https://googleblog.blogspot.com/2009/07/introducing-google-chrome-os.html)把 Chrome OS 定位为轻量、面向上网本的系统；11 月[开源公告](https://googleblog.blogspot.com/2009/11/releasing-chromium-os-open-source.html)则把“应用存在于浏览器里”讲得更加明确。
+放在当时，这句嘲讽完全说得通。操作系统意味着桌面、文件、窗口、驱动，以及一大堆可以安装的程序。Google 却在想另一件事：电脑开机后，用户既然大部分时间都待在浏览器里，能不能干脆围绕它重新设计一套系统？
 
-十七年后再看，那个笑话一半成真，一半彻底走样。
+十七年后回头看，事情比那句评论有趣得多。Chrome OS 没有把传统操作系统的复杂性一笔勾销。倒是 Chrome 本身，随着网页应用的成长，接过了越来越多原本属于操作系统的工作。
 
-## 被嘲笑的不是浏览器，而是一种软件秩序
+## 2009 年，那台「只有浏览器」的电脑
 
-首先得还 Google 一个技术上的公道：Chrome OS 从来不是真的只有一个浏览器进程。它仍然需要操作系统内核、硬件驱动、进程与安全管理。所谓“一个浏览器的系统”，真正激进之处是**把用户接触应用的主要界面从传统桌面移到 Web**。
+Google 在 [2009 年 7 月的公告](https://googleblog.blogspot.com/2009/07/introducing-google-chrome-os.html)里，强调的是速度、简洁与安全。11 月公开 Chromium OS 源码时，Google 又进一步解释了它的愿景：大量应用会运行在 Web 上，用户无需像以前那样安装和管理软件（[原始公告](https://googleblog.blogspot.com/2009/11/releasing-chromium-os-open-source.html)）。
 
-这是一次入口的重排。操作系统仍然管理机器，只是用户可能不再需要关心操作系统。
+这套系统当然仍然需要 Linux 内核、硬件驱动和安全机制。「只有浏览器」说的是用户体验：打开电脑，进入网络，工作就在网页里。
 
-那时 Google 赌的是 Web 应用会覆盖越来越多日常任务。这一判断很大程度上兑现了：今天的文档、表格、设计、会议、邮件、管理后台和开发工具，许多都可以在浏览器里完成。浏览器不再只是浏览网页的工具，更像一套应用运行时。
+那个年代，这个主张相当大胆。它甚至暗示了一种新的软件秩序：传统操作系统退居幕后，浏览器成为人们接触服务的统一入口。
 
-不过 Chrome OS 后来也引入 Android 应用与 Linux 开发环境。这至少说明，“所有需求都会自然收敛到 Web”并不是事实。电脑最终仍要面对原生软件、开发工具、设备接口和复杂文件工作流。[Google 的 ChromeOS Linux 开发文档](https://developers.google.com/chromeos/app-development/develop)至今还在解释如何把这些能力带进系统。
+现实很快开始修正这个理想。
 
-## Chrome 没有缩小操作系统，倒是把自己养成了操作系统
+2010 年 12 月，Chrome Web Store 正式面向美国用户推出，网页应用获得了类似应用商店的分发渠道（[Google 当年的发布记录](https://googleblog.blogspot.com/2010/12/update-on-chrome-web-store-and-chrome.html)）。2012 年前后，Chrome OS 逐步加入桌面、多窗口、任务栏等熟悉的交互。电脑还是需要窗口，也还是有人想把两个应用并排打开。
 
-这句话如果只靠列举几个 Web API 来证明，多少有些偷懒。回头看 Chrome 的十八年历史，会发现它不是突然长胖，而是几乎每隔几年就从传统操作系统手里接过一项职责。更讽刺的是：当浏览器越来越像操作系统，Chrome OS 自己又在学习如何成为一套更完整的操作系统。
+Google 后来还把 Android 应用和 Linux 开发环境带进了 Chromebook。尤其值得玩味的是，2024 年 Google [宣布吸收部分 Android 技术栈](https://blog.google/chromium/building-faster-smarter-chromebook/)，以便更快交付包括 AI 在内的新能力。
 
-### 2008—2014：先让网页有资格成为软件
+曾被嘲笑只剩浏览器的操作系统，花了十几年把更多运行时请了回来。
 
-2008 年 9 月，Chrome 第一次公开亮相。那时最引人注目的是速度和简洁的界面，但它真正影响后世的技术决定，是把浏览器当成多进程应用平台来设计：V8 加速 JavaScript，独立进程与沙箱则把网页的运行和故障隔离开来。Google 在 [Chrome 两周年回顾](https://chrome.googleblog.com/2010/09/back-to-future-two-years-of-google.html)中将沙箱、多进程与 HTML5 视作早期的关键跃迁。
+## 浏览器自己却越长越像操作系统
 
-这一步没有把浏览器变成操作系统，却奠定了一个前提：网页不必永远是静态文档，它也可以像应用一样持续运行、独立崩溃、访问更多计算资源。
+另一条变化发生在 Chrome 内部，而且开始得更早。
 
-2009 年 Chrome OS 公开时，Google 把这个前提推到极致：既然浏览器已经是应用平台，能否让它成为普通用户面对电脑时的主要入口？2010 年 Chrome Web Store 上线前后，网页应用开始有了类似软件商店的发现和分发方式。到了 2012 年，Chrome OS 引入 Aura 桌面环境、任务栏和多窗口管理，原本被讥笑为“只有一个浏览器”的系统，已经重新长出了传统桌面的模样。Chrome OS 并不是从此只有一张网页，而是围绕浏览器重新组织了桌面。
+2008 年 Chrome 发布时，V8、多进程和沙箱已是它的核心设计。网页越来越复杂，浏览器要让 JavaScript 跑得够快，还得防止一个标签页崩溃就拖垮全部窗口。Google 在 [2010 年的两周年回顾](https://chrome.googleblog.com/2010/09/back-to-future-two-years-of-google.html)里，把这些能力作为 Chrome 早期演进的重要部分。
 
-### 2015—2024：浏览器开始接管应用生命周期、文件和 GPU
+这套基础设施后来派上了大用场。网页不再满足于显示文章、图片和表单，开始向邮件客户端、设计软件、文档编辑器，甚至开发环境靠拢。
 
-2015—2018 年是另一处转折。Service Worker 让 Web 应用能够脱离持续在线的网络连接，缓存、通知与安装体验逐渐成熟，PWA 开始被认真当作应用交付方式。Chrome 团队在 [2018 年的十年回顾](https://blog.chromium.org/2018/09/the-capable-web-10-year-retrospective.html)中专门把这一时期称作 Web 与设备、操作系统深度集成的阶段。
+2015 年以后，Service Worker 与渐次成熟的 PWA 让 Web 应用可以缓存内容、推送通知、离线处理部分工作，还能以独立窗口出现在桌面上。Google 曾经试过 Chrome Apps 这条更偏专有平台的路，2016 年又宣布逐步结束桌面平台上的 Chrome Apps 支持，转而推进更通用的 Web 能力（[Chromium 公告](https://blog.chromium.org/2016/08/from-chrome-apps-to-web.html)）。
 
-这不是一条完全顺利的路线。Google 2016 年宣布逐步退出 Windows、macOS、Linux 上的 Chrome Apps，转而推动跨浏览器的 Web 标准与 PWA（[官方说明](https://blog.chromium.org/2016/08/from-chrome-apps-to-web.html)）。同年，Chrome OS 又决定引入 Android 应用；2018 年开始提供 Linux 应用支持。一个原本梦想把所有应用统一到浏览器里的系统，最终不得不接受其他应用运行时的存在（[Android 应用公告](https://blog.google/products-and-platforms/devices/chromebooks/the-google-play-store-coming-to/)；[Linux 应用公告](https://blog.google/products-and-platforms/devices/chromebooks/linux-on-chromebooks/)）。
+接下来是文件与计算资源。
 
-而在浏览器这一侧，能力继续往前走。2020 年，Chrome 86 使 **File System Access API** 进入稳定版，网站在用户选择并授权后可以读写本地文件，不再只能把编辑成果塞进下载目录（[Chrome 86 更新](https://developer.chrome.com/blog/new-in-chrome-86)）。2023 年，Chrome 113 交付 **WebGPU**，Web 应用可以更直接地利用现代 GPU 处理图形和并行计算（[官方发布](https://developer.chrome.com/blog/webgpu-release)）。
+2020 年，Chrome 86 开始正式支持 File System Access API。得到用户授权后，网站可以打开、修改并保存本地文件。一个 Web 编辑器终于可以像普通软件那样，把改好的文件写回原处（[Chrome 86 更新](https://developer.chrome.com/blog/new-in-chrome-86)）。
 
-这些变化不意味着 Web 页面获得了操作系统级的无限权限。恰好相反：浏览器每接过一项能力，就要再做一层权限请求、隔离、资源管理和兼容性约束。浏览器与操作系统的差距在缩小，浏览器自身的治理成本却在增加。
+2023 年，Chrome 113 带来了 WebGPU。浏览器里的图形程序获得了更现代的 GPU 接口，复杂渲染和部分计算任务有了新的可能（[WebGPU 发布说明](https://developer.chrome.com/blog/webgpu-release)）。
 
-甚至 Chrome OS 也在 2024 年宣布进一步采用部分 Android 技术栈作为基础，以加快 AI 等新能力的交付（[Chromium 官方说明](https://blog.google/chromium/building-faster-smarter-chromebook/)）。所谓“浏览器取代操作系统”，最后演化成了浏览器、Android、Linux 与系统服务的一场长期拼装。
+把这些年份连起来看，会发现 Chrome 正在一点点承担应用安装、文件访问、离线运行、设备权限、图形计算和进程隔离的职责。每添一项能力，都需要补上权限、安全和兼容性管理。网页的活动范围越来越大，浏览器的体量和责任也跟着增长。
 
-## Agent 时代，Chrome 不想只负责显示网页
+所以那句「Chrome 没有缩小操作系统，倒是把自己养成了操作系统」，已经有了一条可以追溯的技术轨迹。
 
-如果说前十五年，Chrome 的扩张方向是**让网站能够做更多事**，那么 2025—2026 年出现了一个更大的变化：**浏览器开始尝试替用户做事。**
+当然，Chrome 与 Windows、macOS 仍有根本区别。网页权限受浏览器约束，系统资源的最终管理权也没有易主。这里说的「操作系统」，指的是越来越完整的**应用运行环境**，还不是一套可以独立接管电脑的系统。
 
-2025 年 9 月，Google 在 [Chrome AI 功能公告](https://blog.google/products-and-platforms/products/chrome/new-ai-features-for-chrome/)中提出把 Gemini 更深地放进 Chrome：理解当前页面、联系先前访问过的内容，并预告将引入 Agentic 浏览。2026 年 1 月 28 日，[Gemini in Chrome 的 Auto Browse](https://blog.google/products-and-platforms/products/chrome/gemini-3-auto-browse/)开始面向美国部分付费用户预览：整理页面信息、填写表单、跨网页执行步骤，都从“帮你理解页面”走向了“替你完成页面里的动作”。同年 8 月，Google 又宣布向符合条件的 Android 用户推出这类 Agent 浏览能力（[官方公告](https://blog.google/products-and-platforms/products/chrome/gemini-in-chrome-android-auto-browse/)）。
+## 2025 年以后，Chrome 开始替人操作网页
 
-这件事的分量，远不止浏览器里多了一个聊天侧栏。
+到了 Agent 时代，变化突然加速。
 
-传统浏览器的核心交互是：人看见页面，人决定点击。Agent 浏览器则试图改写成：人交代意图，模型观察页面、选择操作、处理反馈，人只在关键节点接管。原本由用户亲自完成的网页操作，开始被封装成一种由模型调度的执行能力。
+过去十几年，Chrome 费力让网站具备软件的能力。现在 Google 希望 Gemini 能直接利用这些能力，为用户完成任务。
 
-2009 年 Google 想让用户通过浏览器访问所有软件；2026 年，它开始希望用户连逐个操作这些软件都不必亲自做。历史转了一整圈，入口又往上移了一层。
+2025 年 9 月，Google [宣布把 Gemini 更深地整合进 Chrome](https://blog.google/products-and-platforms/products/chrome/new-ai-features-for-chrome/)，包括理解当前页面、利用浏览上下文，以及未来的 Agent 浏览能力。2026 年 1 月，Google [开始预览 Auto Browse](https://blog.google/products-and-platforms/products/chrome/gemini-3-auto-browse/)：模型可以跨网页整理信息、填写表单、执行多步操作。到了 8 月，这类能力又面向美国符合条件的 Android 付费用户开放（[官方说明](https://blog.google/products-and-platforms/products/chrome/gemini-in-chrome-android-auto-browse/)）。
 
-## Chrome 正在为 Agent 改造网页生态，而不只是自己装 AI
+想想这个交互变化：原来打开购物网站、比较商品、填写地址的人是你；现在你可以交代目标，让浏览器去做前面一段工作，自己只处理关键确认。
 
-不过，仅靠模型看截图、猜按钮，自动化很容易被页面改版、动态元素和登录状态折磨。Chrome 的第二条路线，是让网页主动告诉 Agent：“我能做什么。”
+这一步碰到了浏览器产品最深处的设计。标签页曾经代表一个等待用户操作的网页，如今它也可能是 Agent 正在使用的工作现场。地址栏之外，浏览器还要回答谁在操作、操作到哪一步、什么时候交还控制权。
 
-2025 年 9 月，Google 发布 [Chrome DevTools MCP](https://developer.chrome.com/blog/chrome-devtools-mcp)，让编码 Agent 可以借助标准工具接口读取浏览器状态、分析性能和调试网页；12 月又加入连接用户已有 Chrome 调试会话的路径（[官方介绍](https://developer.chrome.com/blog/chrome-devtools-mcp-debug-your-browser-session)）。到 2026 年 6 月，Chrome DevTools MCP Server 和 CLI 宣布稳定；7 月的更新还扩展了多 Agent 标签页路由、隔离浏览上下文等能力（[Chrome 149](https://developer.chrome.com/blog/new-in-devtools-149)；[Chrome 151](https://developer.chrome.com/blog/new-in-devtools-151)）。
+而且 Google 并没有只在 Chrome 侧栏里放一个模型。浏览器周围的开发工具和网页标准，也开始向 Agent 靠拢。
 
-2026 年 2 月，Chrome 又开启了 **WebMCP** 早期预览。它尝试让网站用结构化工具声明自己的操作：简单场景可以在 HTML 表单上声明工具，复杂场景可以通过 JavaScript 提供接口（[早期预览公告](https://developer.chrome.com/blog/webmcp-epp)）。Chrome 149 开始提供 Origin Trial 与相应调试能力，但截至本文撰写时，它仍是演进中的提案和试验能力，**不是所有浏览器、所有网站都已普遍支持的稳定标准**（[技术文档](https://developer.chrome.com/docs/ai/webmcp)）。
+## 从 DevTools MCP 到 WebMCP：网页开始提供「操作说明书」
 
-这里要特别分清两个概念：**Chrome DevTools MCP** 面向开发与调试 Agent，向模型暴露浏览器的调试能力；**WebMCP** 则试图让网站直接向浏览器 Agent 暴露自己的业务操作。前者像是给 Agent 一副工程师的眼睛，后者则是让网页自己递上操作说明书。它们也不等于 Mira 现有的远程 MCP 服务——作用范围和权限来源并不一样。
+2025 年 9 月，Google 发布了 [Chrome DevTools MCP](https://developer.chrome.com/blog/chrome-devtools-mcp)，让编码 Agent 可以通过工具接口检查真实页面、读取调试信息、分析性能问题。同年 12 月，官方又介绍了连接现有 Chrome 调试会话的能力（[技术文章](https://developer.chrome.com/blog/chrome-devtools-mcp-debug-your-browser-session)）。2026 年 5 月，Chrome DevTools for agents [宣布 1.0 稳定版](https://developer.chrome.com/blog/devtools-for-agents-v1)。随后，多 Agent 页面路由、隔离浏览上下文等能力也陆续加入相关工具（[Chrome 151 更新](https://developer.chrome.com/blog/new-in-devtools-151)）。
 
-这两步放在一起看，Chrome 正在尝试同时掌握三种东西：用户正在看的页面、Agent 可以调用的操作、以及操作发生时的安全边界。浏览器于是从内容容器变成了潜在的执行协调者。
+这套东西让 Agent 有机会看见开发者平时在 DevTools 里看的证据：DOM、网络、控制台、性能记录。模型不必只凭截图猜页面上发生了什么。
 
-但网站上的内容可以诱导模型做错事。Chrome 自己在 [WebMCP 安全指南](https://developer.chrome.com/docs/agents/security)中也强调提示注入与用户确认的重要性。把点击按钮交给 Agent，只是技术能力；决定什么动作可以被委托出去，才是产品权力。
+另一条线是 [WebMCP](https://developer.chrome.com/blog/webmcp-epp)。2026 年 2 月，Chrome 开启早期预览，尝试让网站主动声明可供 Agent 使用的工具；到 Chrome 149，相关能力进入 Origin Trial，并有了配套的调试入口（[官方文档](https://developer.chrome.com/docs/ai/webmcp)）。
 
-## Electron：把 Chromium 从浏览器带回桌面，又赶上了 Agent
+假如一个订票网站愿意提供结构化的搜索、选择和确认接口，Agent 就不必每次都先找到输入框、猜下拉菜单、模拟鼠标点击。网页可以把自己支持的操作直接说明白。
 
-就在 Chrome 努力让网页承担桌面软件职责时，另一条路线反向展开：**把 Chromium 带进真正的桌面程序。**
+这里有个重要区别。DevTools MCP 把**浏览器的调试能力**提供给开发 Agent；WebMCP 则尝试让**网站的业务操作**直接被 Agent 发现和调用。两者目前的发展阶段、授权方式和适用对象各不相同。WebMCP 仍在实验与标准推进阶段，远未成为所有网站都具备的通用接口。
 
-GitHub 为 Atom 编辑器建设的 Atom Shell 从 2013 年开始发展，2015 年更名为 [Electron](https://www.electronjs.org/blog/electron)。这条路线从来不是“不要操作系统”，而是“用 Web 技术制作桌面应用，同时保留 Node.js 和宿主系统接口”。于是不同应用开始各自携带 Chromium：桌面 UI 统一了，进程、内存和打包体积的账单也一起留下。
+这条路线很吸引人，也有危险的一面。网站提供的内容和工具描述都可能误导 Agent。一个操作是否应该执行，最后仍得由用户授权和受控运行时决定。浏览器越来越擅长替人动手，也就不得不认真学习怎样让它停手。
 
-到了 Agent 时代，Electron 又获得了新的理由。过去它主要帮助开发者用 Web 技术做跨平台 UI；今天，Mira 这类应用还需要让**用户与 Agent 共同操作一个真实、可持续的工作现场**。
+## Electron 走了另一条路：把 Chromium 搬回桌面
 
-Electron 并没有凭空推出一套“Agent 操作系统”。真正有用的是一组已经存在、可以重新组合的底层能力：
+Chrome OS 曾经想让电脑围绕浏览器组织起来。Electron 则干了件方向相反、结果颇为有趣的事：把 Chromium 装进桌面程序，让 Web 界面重新获得操作系统的力量。
 
-- **WebContentsView**：Electron 从 30 版开始以它取代旧 BrowserView，网页由 Main Process 管理，可放入工作台并保留独立生命周期（[迁移说明](https://www.electronjs.org/blog/migrate-to-webcontentsview)）。
-- **webContents.debugger / CDP**：应用可以通过 Chromium 调试协议观察、检查和操纵获得授权的具体网页目标，而不必为了每个任务再启动另一份浏览器（[Debugger API](https://www.electronjs.org/docs/latest/api/debugger/)）。
-- **session / partition**：把网页登录态、缓存和不同的浏览器 Profile 分开管理，避免标签页生命周期和身份存储相互绑死（[Session API](https://www.electronjs.org/docs/latest/api/session)）。
-- **utilityProcess 与 IPC**：把受信任的后台工作分离进独立进程，工作台不需要因为执行工具而把所有逻辑堆进 UI；但独立进程不自动等于对不可信插件的安全沙箱（[Utility Process API](https://www.electronjs.org/docs/latest/api/utility-process)）。
+Electron 的前身 Atom Shell 起步于 GitHub 的 Atom 编辑器项目，2015 年正式使用 Electron 这个名字（[项目历史](https://www.electronjs.org/blog/electron)）。它打包 Chromium，并允许桌面程序使用 Node.js 与原生系统接口。于是许多软件拥有了统一的跨平台界面，也各自背上了一份不轻的运行时成本。
 
-这恰好能让 Browser、Files、Editor、Terminal、Mail 成为可替换的 Workbench Surface：一个 Agent 操作工具，用户观察同一份状态，必要时在同一个窗口接管。与 AgentPublisher 那套独立的远程 Chromium、显示服务和发布业务编排相比，这是一种值得探索的减法。但“已经包含 Chromium”，只说明可以复用浏览器内核，**并不代表每多开一个 WebContents 都没有内存成本**。
+Agent 的出现，让这个选择多了一层意味。
 
-还有一个容易说错的技术细节：**Electron 内置 Chromium，不等于 Electron 自动拥有 Google Chrome 的 Gemini in Chrome、Auto Browse 或所有 Chrome 专属 AI 服务；WebMCP 的支持情况也必须按实际 Electron/Chromium 版本验证。** Chromium 是运行基础，Chrome 是 Google 的产品，Electron 是使用这套技术的应用框架，三者不是同一个东西。
+现在的个人 Agent 往往要同时处理网页、文件、编辑器、终端和各种业务工具。某些任务可以在云端完成；涉及用户正在操作的电脑时，人类与 Agent 最好能看见同一个现场，必要时还能顺畅接管。
 
-我们为 Mira 规划的 [Womac Workbench POC](https://github.com/uichat-mira/mira-desktop/blob/dev/docs/architecture/mira-desktop-workbench-browser-poc.md)，正是要检验这套组合是否成立：Surface Registry 管扩展，Browser Host 管网页与登录态，Agent Broker 管观察和操作权限，资源治理决定什么时候保活、挂起和销毁。截至本文撰写时，这些关键 Workbench 能力仍处于规划或验证阶段，不能拿设计图充当已交付功能。
+Electron 恰好已经有一些可以组合的底层积木。[WebContentsView](https://www.electronjs.org/blog/migrate-to-webcontentsview) 可以在工作台里承载真正的网页；[CDP 调试接口](https://www.electronjs.org/docs/latest/api/debugger/) 可以让受控的 Agent 观察和操作指定网页；[Session](https://www.electronjs.org/docs/latest/api/session) 管理登录态与存储隔离；[Utility Process](https://www.electronjs.org/docs/latest/api/utility-process) 则能把部分后台工作放进独立进程。
 
-## 下一个想成为系统的，是 Agent
+其中最诱人的地方，是人和 Agent 可以围绕同一个 Browser Surface 工作。任务执行时不必另开一套完全分离的远程浏览器，出问题时也更容易把现场交还给人。
 
-把这段历史连起来看，软件入口经历了三次权力转移：桌面操作系统决定应用如何运行；浏览器决定网页应用如何呈现和访问设备；如今 Agent 想根据用户意图，决定下一步应该调用哪个应用、哪个工具、哪台计算机。
+但千万别把三种东西混为一谈：Google Chrome 是具体产品，Chromium 是开源浏览器基础，Electron 是桌面应用框架。**Electron 带着 Chromium，并不会自动拥有 Gemini in Chrome、Auto Browse 或 Google 的全部 Agent 能力。** WebMCP 在 Electron 中能否使用，也需要根据其实际内核版本和启用条件验证。
 
-这不是 Chrome 或 Electron 必然胜出的证明。浏览器型 Agent 拥有网页上下文，本地桌面 Agent 拥有更丰富的系统入口，云端 Agent 则有持续运行的优势。它们每获得一种自主能力，也会接过更多凭据、资源和错误后果。
+同样，复用 Chromium 并不代表网页免费运行。多开一个 WebContents，就可能多出一份 DOM、脚本、图片和渲染负担。十几个页面常驻，电暖器的比喻就不再只是玩笑。
 
-浏览器打开错网页，人可以按返回；Agent 如果获得发送邮件、支付、修改文件和执行命令的权限，错误就会真实发生。于是“能做”不能自动推导出“有权做”。更不用说一个把大量页面常驻内存的 Agent Workbench，还可能把 Chromium 的资源恶霸传统继承得相当完整。
+我们为 Mira 讨论的 [Womac Workbench POC](https://github.com/uichat-mira/mira-desktop/blob/dev/docs/architecture/mira-desktop-workbench-browser-poc.md)，正建立在这类能力之上：浏览器、文件、终端和编辑器都可以由 Provider 提供，插件可以替换工作界面；Agent 获得针对某个工作目标的权限，人类保留接管权。截止这次写作，Surface Registry、内置 Browser Host 和 Agent Target Broker 仍处于规划与验证阶段。现实进度要以代码为准。
 
-## 我们该从这十七年学到什么
+## 十七年后，那个笑话还有后半句
 
-如果 Mira 未来成为一个开放的 Agent 工作环境，我希望它保留两种克制。
+当年有人觉得 Chrome OS 可笑，因为电脑怎么能只剩一个浏览器。今天，Chrome 已经能运行越来越复杂的软件，还开始让 Agent 替用户操作这些软件。Electron 则把同一套浏览器技术带进桌面，成了许多现代应用的地基。
 
-一是资源克制。插件可以提供浏览器、编辑器、终端和完整交互界面，却不能因为可以打开，就默认永远运行。任务退出、页面休眠、状态恢复、进程销毁与资源计量，都应该是工作台的基础能力。
+方向不同，结果有些相似：软件的入口总在寻找下一种更省事的形态。每次往前走，底层又会生出新的复杂性。
 
-二是权力克制。一个插件可以替换内置编辑器的界面，不等于可以绕过文件权限；一个 Agent 可以观察浏览器，不等于可以自动点击购买；用户的撤销、接管与关闭权，不应藏在系统最深处。
+对 Mira 而言，这段历史留下的教训很具体。我们可以拥抱 Electron，也可以继续研究 Chrome 的 Agent 能力。但工作台需要认真管理内存、进程和插件权限，用户应该随时知道 Agent 正在做什么，并能把控制权拿回来。
 
-2009 年那个“整个系统就是浏览器”的笑话，今天已没那么好笑。真正需要警惕的不是浏览器越来越像操作系统，而是每一次号称简化一切的新入口，最后都可能长成一个更庞大、更难退出的系统。
-
-如果下一代个人 Agent 真的要成为用户的软件入口，最好先回答一个朴素的问题：**它到底在替用户减少复杂性，还是只把复杂性搬到了一个更贵、更不透明的地方？**
+十七年前的笑话已经应验了一半。另一半还在路上：当浏览器终于学会替用户办事，它会让电脑变得简单些，还是再养出一个更大的操作系统？
