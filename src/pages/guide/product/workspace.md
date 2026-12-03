@@ -34,7 +34,9 @@ Workspace
 但数据库里还没有空 Thread
 ```
 
-只有第一次真实发送时，Mira 才创建 Thread。这避免只打开欢迎页就产生空历史记录。
+只打开欢迎页不会产生空历史记录。通常首次发送才创建 Thread；如果先执行了需要持久 Thread 的显式操作，例如绑定工作空间，可以提前创建。新对话默认使用 Agent，历史兼容对话保留各自原有模式。
+
+Desktop dev 的聊天区右侧还可展开带标签页的工作区。切换聊天时切换对应的界面会话；这不等于 Agent 已获得读取或操作每个标签页的权限，也不是曾经的桌面 Dashboard。不要把它与下文用于文件执行的 Workspace 目录混为一谈。
 
 ## Thread 保存什么
 
@@ -105,7 +107,7 @@ User Goal
 → Assistant Delivery
 ```
 
-Agent Thread 必须绑定 Workspace。没有手工选择时，Mira 会使用默认 `Mira BASE` 工作空间。
+显式选择工作空间时，运行时使用该 ChatWorkspace 的根目录。没有显式选择时，Agent 使用当前对话专属的私有执行目录，不会自动绑定共享的 `Mira BASE`，也不会把私有目录放进工作空间选择器。
 
 Knowledge Base 在 Agent 模式下不再走独立 RAG 页面路径，而作为 Agent 可使用的检索输入。
 

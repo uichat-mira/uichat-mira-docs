@@ -40,6 +40,7 @@ Desktop dev 的聊天、扩展、远程访问和淬行在主导航中各有入�
 - 全局 Navigation Rail 承担应用级导航；
 - 知识库、评测、开发、关于仍有独立页面；连接器与能力页统一从「扩展」进入；
 - Chat 继续作为主要交互入口，但不再承担所有产品域的导航职责。
+- [Desktop #532 / #533](https://github.com/uichat-mira/mira-desktop/pull/533) 引入按聊天线程切换的右侧标签页工作区。它不是已退役的 Dashboard，也不自动把标签页内容提供给 Agent。
 
 新 Conversation 的 Welcome draft 当前默认：
 
