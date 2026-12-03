@@ -47,13 +47,10 @@ MicroApps Hub
 | 能力 | 产品入口 | 领域 Runtime | Agent / 外部入口 | 当前状态摘要 |
 | --- | --- | --- | --- | --- |
 | Default Knowledge Query | 企业集成配置 | 本地知识库 / RAG | 企业微信智能机器人 | 当前唯一完成统一 Integration Invoke 的 MicroAPP |
-| News Hub | 资讯聚合台 | 来源抓取、TTL、去重、缓存和查询 | `news_search` | 已有真实 Service；不等于实时公网搜索 |
 | Image Generation | Image Generation Studio | Provider Task、进度、Artifact、ComfyUI | 当前不自动进入 Chat / Agent | Studio 可用性取决于 Provider 或 ComfyUI 配置 |
 | Computer Use | Computer Use Studio | Managed Browser、Task、Evidence、Approval | Managed Browser Tools | 当前控制浏览器，不是宿主桌面万能遥控 |
 | TTS | TTS Studio | Windows、Piper、GPT-SoVITS、API Provider | 当前不统一投影为 Agent Tool | Provider 和本地 Runtime 需分别验证 |
-| CodeGraph | CodeGraph Studio | Managed CodeGraph Runtime | `codebase_explore` | Planner 只看受控 Wrapper，不看原生命令 |
 | 智识进化库 | 独立 Studio | 可选 Service 与本地数据 | 不自动进入 Agent | 实验能力，合同仍在演进 |
-| Mail Center | 邮件中心 | SMTP / IMAP、同步与本地缓存 | `mail_query` | 不属于 strict MicroAppDefinition Registry |
 | 文枢 | Office Studio | Office Domain Runtime / Skill-private Runtime | Skill-owned Execution | 不把 Office 原子操作暴露给 Main Planner |
 | GitHub | GitHub 连接页 | Auth Context / GitHub Adapter | 四个 GitHub 领域工具 | 页面负责连接，Tool Pack 负责协作 |
 | 问策 | External Expert 页面 | WebBridge / Provider Adapter | External Expert Tool | 外部专家提供建议，不取得 Mira 执行权 |
@@ -90,11 +87,9 @@ Studio 页面负责展示：
 
 ```text
 knowledge_query
-news_hub
 image_generation
 computer_use
 tts
-codegraph
 evolving_knowledge
 ```
 
@@ -114,7 +109,7 @@ WeCom Smart Robot
 
 ### 通过 Tool
 
-News、Mail、Browser、GitHub、CodeGraph 和 External Expert 等能力通过独立 concrete tools 进入 Harness。
+Browser、GitHub、问策及已连接的外部 MCP 等能力，可通过各自的工具进入 Harness。Desktop dev 已退役内置观澜、邮件中心和 CodeGraph；不要把这些历史入口当成现行配置。
 
 进入 Agent 前需要满足：
 

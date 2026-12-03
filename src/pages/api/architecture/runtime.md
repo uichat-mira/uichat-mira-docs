@@ -11,7 +11,7 @@ Mira 是 pnpm workspace 管理的桌面应用。运行时从界面到数据大�
 
 ## Renderer
 
-桌面界面使用 React 与 Vite。路由覆盖聊天主工作区，以及通用、模型、知识库、评测、角色、微应用、MCP、集成、工具、开发和关于等设置页面。
+桌面界面使用 React 与 Vite。设置负责通用、模型、角色、微应用与集成；扩展、知识库、评测、开发、关于和远程访问在 dev 各有独立路由，不应都描述成设置子页。
 
 ## Desktop Shell
 
@@ -19,7 +19,7 @@ Electron 是唯一受支持的桌面壳，负责窗口、生命周期和 preload
 
 ## Backend
 
-Fastify 服务注册聊天、Provider、知识、评测、角色、工具、集成和微应用等路由。它把 UI 与本地服务、数据库及外部 Provider 隔开。
+Fastify 服务注册聊天、Provider、知识、评测、角色、工具、集成和微应用等路由。Electron Main 在标准桌面开发入口中启动并持有本地 Backend。需要云 Host 能力时通过专用 IPC 获得授权能力，不把云凭据交给 Renderer 或开放给普通本地调用。
 
 ## Persistence
 

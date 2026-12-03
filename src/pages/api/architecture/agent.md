@@ -7,7 +7,7 @@ order: 11
 
 # Agent 当前运行真相
 
-> 本页核对 UIChat Mira `dev` 分支截至 2026 年 7 月 30 日的真实运行方式。它不是 Agent V2 设计稿，也不把历史 LangGraph 方案当作当前默认实现。
+> 本页描述 Desktop dev 的默认运行方式，不把历史 LangGraph 方案当作当前主链。当前版本和源码核对边界见[当前实现快照](/guide/status/current)。
 
 ## 一句话结论
 
@@ -36,7 +36,7 @@ Conversation / Skill preparation
 一次 Agent 请求首先创建 `AgentRun`。它保存：
 
 - 用户目标与运行时输入；
-- `running / waiting_user / waiting_approval / completed / failed` 状态；
+- `running / waiting_user / waiting_approval / completed / failed / cancelled` 状态；
 - observations 与 Evidence；
 - frozen `pendingToolCall`；
 - exact approval 与 checkpoint；
@@ -156,7 +156,7 @@ Skill-owned SubAgent 负责局部规划、工具循环、领域 Runtime、结果
 7. Evidence 累计事实并交还 Planner；
 8. Generate 只能使用 finalization packet 引用到的真实 Evidence。
 
-能力匹配、embedding、rerank 或 UI 选中状态都不能直接成为执行请求。
+能力匹配、embedding、rerank 或 UI 选中状态都不能直接成为执行请求。上面是审批的产品合同；底层匹配的现有偏差见 [Harness 与工具边界](/api/architecture/harness#当前实现说明)。
 
 ## Evidence answerable 不等于 task completable
 

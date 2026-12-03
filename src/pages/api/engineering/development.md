@@ -11,11 +11,13 @@ Mira 使用 pnpm workspace。具体脚本应以 dev 分支 package.json 与各�
 
 ## 开始之前
 
-使用仓库声明的 Node 与 pnpm 版本安装依赖。先阅读根目录 AGENTS.md 和目标 area map，确认改动属于 Renderer、Desktop Shell、Server 还是共享包。
+Desktop dev 当前的根包要求 Node.js 26.13.1 或更新版本，并固定 pnpm 9.12.0；后续以[根包声明](https://github.com/uichat-mira/mira-desktop/blob/dev/package.json)为准。先阅读根目录 AGENTS.md，确认改动属于 Renderer、Desktop Shell、Server 还是共享包。
 
 ## 本地运行
 
-开发通常需要同时启动桌面 Renderer 与本地后端。涉及 Electron 时，还要验证 preload/IPC 边界和打包环境，而不只是在浏览器中确认页面。Tauri 已从开发主线退役。
+安装依赖后，Windows 使用 `pnpm dev:electron:win`，macOS 使用 `pnpm dev:electron:mac`。标准开发入口由 Electron Main 启动本地 Backend，Vite Renderer 保留热更新；验证这条路径时别另外预启同端口的 Backend。Cloud Host 调试也使用同一入口，不需要旧 cloud-pilot 开关。
+
+Browser Preview 适合页面验证，不证明 Electron 的 preload/IPC、原生能力或打包后的远程链路可用。Tauri 已从开发主线退役。
 
 ## 按边界测试
 

@@ -58,9 +58,7 @@ status
 
 Thread 只保存 `workspaceId`。文件系统位置通过 Workspace row 的 `rootPath` 解析。
 
-Agent Thread 必须有 Workspace；普通 Thread 可以没有。
-
-默认 Workspace 名为 `Mira BASE`，指向当前 Harness 默认 workspace root。
+普通 Thread 可以不绑定工作空间。显式选择工作空间时，运行时使用该 ChatWorkspace 的根目录。没有显式选择时，Agent 使用当前对话专属的私有执行目录，不会自动绑定共享的 `Mira BASE`，也不会把私有目录放进工作空间选择器。 一次 AgentRun 冻结创建时解析出的 `workspaceRoot`；稍后切换 Thread 的绑定不改变该 Run 或已有产物的来源。
 
 ## Thread
 

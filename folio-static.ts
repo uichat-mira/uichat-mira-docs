@@ -248,17 +248,6 @@ function staticDocNav(
   return `<nav class="docnav"><h5>目录</h5><div class="docnav-group"><h5><a href="${docHref(rootPath, context)}">${folioEscapeHtml(rootTitle)}</a></h5></div>${sections}</nav>`;
 }
 
-function staticDocToc(doc: StaticDoc): string {
-  if (!doc.headings.length) return "";
-  const links = doc.headings
-    .map(
-      (heading) =>
-        `<li class="toc-depth-${heading.depth}"><a href="#${folioEscapeHtml(heading.id)}">${folioEscapeHtml(heading.text)}</a></li>`,
-    )
-    .join("");
-  return `<aside class="toc"><h5>本页目录</h5><ul>${links}</ul></aside>`;
-}
-
 function documentBody(
   doc: StaticDoc,
   previous: StaticDoc | undefined,
@@ -271,7 +260,7 @@ function documentBody(
     context,
   );
   const main = `<main class="doc-main seo-static-content"><div class="doc-eyebrow">${folioEscapeHtml(doc.group)} · ${String(doc.order).padStart(2, "0")}</div><div class="doc-title-block"><h1>${folioEscapeHtml(doc.title)}</h1>${doc.description ? `<p class="doc-lede">${folioEscapeHtml(doc.description)}</p>` : ""}</div><article class="markdown">${body}</article>${pageNavigation(previous, next, context)}</main>`;
-  return `${staticSiteHeader(context)}<div class="docs-app seo-static-docs-app"><div class="docs-shell">${staticDocNav(doc, docs, context)}${main}${staticDocToc(doc)}</div></div>`;
+  return `${staticSiteHeader(context)}<div class="docs-app seo-static-docs-app"><div class="docs-shell">${staticDocNav(doc, docs, context)}${main}${renderFolioStaticToc(doc.headings)}</div></div>`;
 }
 
 function articlePageNavigation(

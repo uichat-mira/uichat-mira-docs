@@ -22,9 +22,11 @@ order: 3
 | Knowledge Base 与 RAG | Knowledge Base、Document、Chunk、Vector Index、Source | 文本入库、索引、混合检索和有来源生成 | 知识库、Chat |
 | Evaluation | Package、Dataset、Run、Sample、Attempt、Metric、Report | 对当前 Knowledge Base / RAG 做本地回归和诊断 | 评测中心、评测工作台 |
 | 角色 | Role、Prompt Field、Generation Parameters | 管理可复用身份、表达方式和约束 | 角色工作台 |
-| Agent 与工具 | AgentRun、Planner、Harness、Tool、Evidence、Artifact | 决策下一步并执行受治理的具体动作 | Chat、工具工作台 |
-| MCP | Server、Transport、Discovered Tool、Agent Access | 连接和投影外部工具 | MCP 设置 |
+| Agent 与工具 | AgentRun、Planner、Harness、Tool、Evidence、Artifact | 决策下一步并执行受治理的具体动作 | Chat、扩展 → 能力 |
+| MCP | Server、Transport、Discovered Tool、Agent Access | 连接外部工具，按连接、可用性与权限决定是否可调用 | 扩展 → 连接器 |
 | MicroApps Hub | Studio、Domain Runtime、Integration、External Connection | 提供独立业务工作台和连接入口 | 微应用、企业集成 |
+| Mira Mobile | Local Provider、Remote Host | 用手机配置自己的模型，或以手机访问经授权的桌面 Host | [Mira Mobile](/guide/about/mobile) |
+| Mira ID 与应用服务 | 云账号、设备会话、应用授权 | 提供云身份与服务发现，不替代 Provider 凭据或第三方业务授权 | 云账号、手机端「插件」 |
 
 ## 共享基础设施
 
@@ -41,7 +43,7 @@ Evidence / Artifact / Trace
 Local File and Runtime Boundary
 ```
 
-一项能力出现在多个页面，不表示它拥有多份运行真相。应优先确定哪个 Service、Repository 或 Runtime 持有最终状态。
+一项能力出现在多个页面，不表示有两份运行状态。桌面 Host 是远程桌面对话与工具执行的来源；手机 Local Provider 是另一条本地会话路径。云身份、应用授权和第三方业务数据也各有归属。
 
 ## 首次可用路径
 
@@ -264,7 +266,7 @@ Mira 当前不提供：
 - 所有 POC 和入口卡片的生产可用承诺；
 - 通用 durable workflow engine。
 
-当前优先级是稳定既有能力、修复已知合同漂移、提高 Provider、Sources、Evaluation 解释、Evidence 和 Artifact 的可信度。
+不要把桌面旧工作台、观澜、邮件中心或 CodeGraph 当成当前入口。这些桌面模块已在 dev 退役，不代表同名独立云服务也已退役。版本边界见[当前实现快照](/guide/status/current)。
 
 ## 相关文档
 

@@ -871,26 +871,17 @@ function MobileDocsDrawer({ area, current, onClose }: { area?: SiteArea; current
   return <div className="mobile-docs-overlay" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && onClose()}><aside className="mobile-docs-drawer" aria-label="文档菜单"><div className="mobile-docs-drawer-head"><span>菜单</span><button type="button" onClick={onClose} aria-label="关闭菜单"><X size={18} aria-hidden="true" /></button></div><AreaDocNav area={area} current={current} /></aside></div>;
 }
 function MobilePageToc({ doc, onClose }: { doc: Doc; onClose: () => void }) {
-  return <div className="mobile-page-toc" id="mobile-page-toc"><div className="mobile-page-toc-head"><span>页面导航</span><button type="button" onClick={onClose} aria-label="关闭页面导航"><X size={17} aria-hidden="true" /></button></div><ul>{doc.legacyHeadings.map((heading) => <li key={heading.id}><a href={`#${heading.id}`} onClick={onClose}>{heading.text}</a></li>)}</ul></div>;
-}
-function Toc({ doc, activeHeading }: { doc?: Doc; activeHeading: string }) {
-  return doc && doc.legacyHeadings.length > 0 ? (
-    <aside className="toc">
-      <h5>本页目录</h5>
-      <ul>
-        {doc.legacyHeadings.map((heading) => (
-          <li key={heading.id}>
-            <a
-              className={activeHeading === heading.id ? "active" : ""}
-              href={`#${heading.id}`}
-            >
-              {heading.text}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </aside>
-  ) : null;
+  return (
+    <div className="mobile-page-toc" id="mobile-page-toc">
+      <div className="mobile-page-toc-head">
+        <span>页面导航</span>
+        <button type="button" onClick={onClose} aria-label="关闭页面导航">
+          <X size={17} aria-hidden="true" />
+        </button>
+      </div>
+      <FolioToc headings={doc.legacyHeadings} title="页面导航" onNavigate={onClose} />
+    </div>
+  );
 }
 function DocsLayout() {
   const location = useLocation();
@@ -903,34 +894,12 @@ function DocsLayout() {
           currentPath === area.path || currentPath.startsWith(`${area.path}/`),
       );
   const isBlogArea = currentArea?.key === "blogs";
-  const doc = currentDoc || allDocs[0];
-  const [activeHeading, setActiveHeading] = useState("");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileTocOpen, setMobileTocOpen] = useState(false);
   useEffect(() => {
     setMobileMenuOpen(false);
     setMobileTocOpen(false);
   }, [location.pathname]);
-  useEffect(() => {
-    const nodes = currentDoc?.legacyHeadings
-      .map((heading) => document.getElementById(heading.id))
-      .filter(Boolean) as HTMLElement[] | undefined;
-    if (!nodes?.length) {
-      setActiveHeading("");
-      return;
-    }
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-        if (visible[0]) setActiveHeading(visible[0].target.id);
-      },
-      { rootMargin: "-90px 0px -65% 0px", threshold: [0, 1] },
-    );
-    nodes.forEach((node) => observer.observe(node));
-    return () => observer.disconnect();
-  }, [currentDoc?.path]);
   return (
     <div className={`docs-app${isBlogArea ? " blog-app" : ""}`}>
       {!isBlogArea && <MobileDocsBar currentDoc={currentDoc} tocOpen={mobileTocOpen} onMenu={() => setMobileMenuOpen(true)} onToc={() => setMobileTocOpen((value) => !value)} />}
@@ -943,7 +912,7 @@ function DocsLayout() {
         <main className={`doc-main${isBlogArea ? " blog-main" : ""}${currentDoc?.root === "blogs" ? " blog-article-frame" : ""}`}>
           <Outlet />
         </main>
-        {!isBlogArea && <Toc doc={currentDoc} activeHeading={activeHeading} />}
+        {!isBlogArea && currentDoc ? <FolioToc headings={currentDoc.legacyHeadings} /> : null}
       </div>
       {isBlogArea && <Footer className="blog-footer" />}
     </div>
