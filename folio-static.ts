@@ -8,6 +8,7 @@ import {
   folioAbsoluteAssetUrl,
   folioAbsoluteRouteUrl,
   folioEscapeHtml,
+  renderFolioStaticToc,
   type FolioStaticBuildContext,
   type FolioStaticBuildOptions,
   type FolioStaticRoute,
@@ -286,17 +287,6 @@ function documentBody(
   return `${staticSiteHeader(context)}<div class="docs-app seo-static-docs-app"><div class="docs-shell">${staticDocNav(doc, docs, context)}${main}${staticDocToc(doc)}</div></div>`;
 }
 
-function articleToc(doc: StaticDoc): string {
-  if (!doc.headings.length) return "";
-  const items = doc.headings
-    .map(
-      (heading) =>
-        `<li class="folio-toc-depth-${heading.depth}"><a data-folio-toc-id="${folioEscapeHtml(heading.id)}" href="#${folioEscapeHtml(heading.id)}">${folioEscapeHtml(heading.text)}</a></li>`,
-    )
-    .join("");
-  return `<aside class="folio-toc" aria-label="本页目录"><h2>本文目录</h2><ul>${items}</ul></aside>`;
-}
-
 function articlePageNavigation(
   previous: StaticDoc | undefined,
   next: StaticDoc | undefined,
@@ -342,8 +332,9 @@ function articleBody(
     context,
   );
   const articleMain = `<main class="folio-doc-page${doc.headings.length ? " folio-article-main" : ""}"><h1>${folioEscapeHtml(doc.title)}</h1>${doc.description ? `<p class="folio-lede">${folioEscapeHtml(doc.description)}</p>` : ""}${articleByline(doc)}<article class="folio-markdown">${body}</article>${staticSiteAuthors()}${articlePageNavigation(previous, next, context)}</main>`;
-  const reading = doc.headings.length
-    ? `<div class="folio-article-layout"><details class="folio-article-mobile-toc"><summary>本页目录</summary>${articleToc(doc)}</details>${articleMain}${articleToc(doc)}</div>`
+  const toc = renderFolioStaticToc(doc.headings, { title: "本文目录" });
+  const reading = toc
+    ? `<div class="folio-article-layout"><details class="folio-article-mobile-toc"><summary>本页目录</summary>${toc}</details>${articleMain}${toc}</div>`
     : articleMain;
   const main = `<div class="doc-main seo-static-content mira-folio-article"><div class="mira-folio-article__topline"><a class="mira-folio-article__back" href="${docHref("/blogs", context)}">← 返回博客</a></div>${reading}</div>`;
   return `${staticSiteHeader(context)}<div class="docs-app blog-app seo-static-docs-app"><div class="docs-shell blog-shell">${main}</div></div>`;
