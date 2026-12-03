@@ -49,7 +49,7 @@ function verifyDocumentShell(route, expectedTitle) {
     'class="docs-app seo-static-docs-app"',
     'class="docs-shell"',
     'class="docnav"',
-    'class="toc"',
+    '<nav class="folio-toc" aria-label="本页目录">',
     'class="page-nav"',
   ];
   for (const marker of requiredClasses) {
