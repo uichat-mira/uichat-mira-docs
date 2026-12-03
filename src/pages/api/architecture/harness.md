@@ -33,7 +33,7 @@ Registry 中可以同时存在：
 
 这个注册实现是否属于当前 Agent 公共工具面。
 
-例如旧的 `read_list`、`read_locate`、`read_extract`、`read_slice`、`read`、`edit_file` 和 `workspace_mutation` 仍可能保留在 Runtime 中，但已经从 Main Planner 的公共 surface 隐藏。
+当前公开 Read 面是 `read`、`list`、`glob`、`grep`；Edit 面为 `write`、`edit`、`delete`、`move`，共享文件变更运行时。源代码还支持按暴露路径使用 `apply_patch`，不应假定两套入口同时暴露给所有调用者。
 
 ### Availability
 
@@ -43,7 +43,7 @@ Registry 中可以同时存在：
 
 - Workspace；
 - 微应用 Runtime；
-- 邮箱或 GitHub 连接；
+- GitHub 或独立 MCP 服务的连接；
 - 已连接浏览器；
 - 外部专家配置；
 - MCP Server 的连接、Discover 和 Agent Access；
@@ -51,25 +51,13 @@ Registry 中可以同时存在：
 
 ### ToolExposure
 
-ToolExposure 是 Main Planner 本轮真正看到的 concrete tool 集合。
+先区分三个阶段：
 
-当前规则是：
+1. **发现**：在当前 Agent 的能力范围、授权与可用性内，找到紧凑的能力元数据。
+2. **解析与披露**：按能力 ID、结构或文字匹配，并在确实有歧义时做有界语义匹配。只给选中的工具披露完整参数 Schema。
+3. **调用**：用实际工具和参数生成一次明确的调用，再进入审批与执行。
 
-```text
-公共且可用工具 <= 20
-→ 全部暴露
-→ 不运行 embedding / rerank
-
-公共且可用工具 > 20
-→ embedding recall
-→ rerank
-→ toolId 去重
-→ 暴露前 20
-```
-
-排名只解决模型上下文预算，不是权限机制，也不是 Harness 在猜“当前任务阶段只需要哪些工具”。
-
-用户选中的工具包目前只提供排名偏好、可用性状态和 trace，不会直接改变权限或触发执行。
+小目录可以直接呈现全部元数据，但这不是把全部 Schema 暴露为本轮可调用工具。旧版按前 20 个完整工具解释当前运行时会丢掉这一层区别。用户选中的工具包也不扩大权限或自动触发调用。
 
 ### Invocation
 
@@ -104,7 +92,7 @@ toolId + toolCallId + inputHash
 
 ### 当前实现说明
 
-截至 2026 年 7 月 30 日，`dev` 中 frozen call 和审批请求都会保存 `toolCallId`，但核心 approval grant matcher 实际仍只匹配：
+按 Desktop dev `8ef8284` 的 [核心权限匹配代码](https://github.com/uichat-mira/mira-desktop/blob/8ef82846cb3ba00d8f8fb9af0448e96520ff051d/server/src/mcp/core/permissions.ts)，底层审批 grant matcher 实际仍只匹配：
 
 ```text
 toolId + inputHash
@@ -119,7 +107,6 @@ toolId + inputHash
 - Edit 和 Terminal 的公开定义会要求审批；
 - External MCP 投影调用要求审批；
 - GitHub 读操作可以直接执行，但远程写 operation 会动态提出审批；
-- `mail_query` 默认缓存查询不需要审批，强制同步会要求审批；
 - Browser 的观察、导航、交互和传输具有不同风险等级。
 
 因此，Eligibility、Exposure 和 Approval 是三层不同问题。
@@ -134,7 +121,7 @@ Main Planner 可以通过 `delegate_task` 启动 Generic SubAgent，但它是 Pl
 - 只启动一个受控、单层的局部执行器；
 - 不会出现在 Child 的工具面，避免递归委派。
 
-Generic SubAgent 内部真正调用的 `read_open`、`write_file`、`terminal_session` 或其他 concrete tools，仍然必须经过各自的工具绑定、Policy、审批、Workspace 和 Evidence 合同。
+Generic SubAgent 内部真正调用的 `read`、`write`、`terminal` 或其他 concrete tools，仍然必须经过各自的工具绑定、Policy、审批、Workspace 和 Evidence 合同。
 
 ## Skill-private Runtime 不是全局工具
 

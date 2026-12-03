@@ -71,15 +71,13 @@ MicroApps Hub
 
 ## 当前严格 Registry
 
-当前共享 Registry 有七种 Definition：
+当前共享 Registry 包含以下 Definition：
 
 ```text
 knowledge_query
-news_hub
 image_generation
 computer_use
 tts
-codegraph
 evolving_knowledge
 ```
 
@@ -93,7 +91,7 @@ WeCom Smart Robot
 → Text Reply
 ```
 
-另外六种 Definition 主要保留共享注册、桌面入口标识和稳定 Runtime Key。它们的领域能力可能已经真实存在，但还没有接入这条外部调用协议。
+其余 Definition 主要保留共享注册、桌面入口标识和稳定 Runtime Key。它们的领域能力可能已经真实存在，但还没有接入这条外部调用协议。
 
 ## 当前 Studio 与服务
 
@@ -102,8 +100,6 @@ WeCom Smart Robot
 | Image Generation | 任务、实时进度、Artifact、OpenAI-compatible Provider、ComfyUI Studio | 外部入口调用、Chat 自动生图、通用 Agent 工具 |
 | Computer Use | Managed Browser、持久任务与 Evidence、模型执行器、审批、Browser Tools | 宿主桌面任意遥控、统一外部 MicroAPP Invoke |
 | TTS | Windows、Piper、GPT-SoVITS、API Provider、参考音频与合成结果 | 所有语音包兼容、外部入口调用 |
-| News Hub | 多来源拉取、TTL、缓存、查询、`news_search` | 实时公网搜索、外部入口调用 |
-| CodeGraph | Studio、Managed Runtime、`codebase_explore`、原文核验 | 把原生命令直接交给 Planner、外部 MicroAPP Invoke |
 | 智识进化库 | 后端 Service 与桌面 Studio | 已形成稳定生产合同、自动进入 Agent |
 
 这里最重要的区别是：
@@ -114,7 +110,7 @@ WeCom Smart Robot
 
 ### Mail Center
 
-Mail Center 有 SMTP / IMAP 账号、同步、本地缓存、邮件列表和详情。Agent 通过独立的 `mail_query` 使用它。它不属于当前七种严格 Definition。
+Desktop dev 已退役旧邮件中心和本地邮件工具。狐邮是独立的邮件服务与 MCP Server；邮箱账号和数据操作由狐邮持有，不能从桌面旧配置自动获得权限。
 
 ### 文枢
 
@@ -161,11 +157,8 @@ External MCP → Connected + Discovered + Agent Access + Approval
 
 例如：
 
-- News Hub 通过 `news_search`；
-- Mail Center 通过 `mail_query`；
 - GitHub 通过四个领域工具；
 - Computer Use 通过 Managed Browser Tools；
-- CodeGraph 通过 `codebase_explore`；
 - 文枢通过 Skill-owned SubAgent 与 Private Runtime。
 
 Integration Binding 不会扩大 Main Planner 的 Tool Exposure，Skill Manifest 也不会凭文字获得 Runtime 权限。
