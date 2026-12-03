@@ -33,7 +33,7 @@ export type Doc = FolioDoc & {
   mergeIndex?: boolean;
   author?: AuthorKey[];
   writingMode?: WritingMode;
-  legacyHeadings: { text: string; id: string }[];
+  legacyHeadings: FolioHeading[];
 };
 
 function dataString(data: Record<string, unknown>, key: string): string | undefined {
@@ -111,6 +111,7 @@ function legacyLevelTwoHeadings(headings: readonly FolioHeading[]): Doc["legacyH
       return true;
     })
     .map((heading: FolioHeading) => ({
+      depth: 2,
       text: heading.text,
       id: slug(heading.text),
     }));
