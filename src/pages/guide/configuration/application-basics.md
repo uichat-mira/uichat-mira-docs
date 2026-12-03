@@ -20,7 +20,7 @@ order: 10
 | 产品名称 | UIChat Mira |
 | 产品定位 | 本地优先、桌面优先、多 Provider 的个人 AI 工作台 |
 | 正式发布版本 | 以 [GitHub Releases](https://github.com/uichat-mira/mira-desktop/releases/latest) 为准，源码版本见 Desktop `package.json` |
-| 当前主要平台 | Windows 桌面端 |
+| 当前主要平台 | 桌面正式发布覆盖 Windows、Apple Silicon 与 Intel macOS；另有 [Mira Mobile](/guide/about/mobile) |
 | 桌面运行形态 | Electron 单一桌面壳（Tauri 已从 `dev` 退役；历史版本不受影响） |
 | 前端 | React + Vite |
 | 本地后端 | Fastify |
@@ -31,7 +31,7 @@ order: 10
 
 ![UIChat Mira 设置导航与能力入口](/images/guide/product/mira-settings-navigation.webp)
 
-*设置页集中提供模型、工具、MCP、知识库、评测、角色和微应用入口。*
+*示意图为较早界面。当前模型、角色与微应用在设置中；连接器与能力走「扩展」，知识库和评测另有独立页面。*
 
 ## 首次可用条件
 
@@ -52,7 +52,7 @@ Mira 安装完成后，不代表已经可以调用模型。
 
 1. 打开[模型设置](/guide/configuration/model-settings)；
 2. 只配置主模型；
-3. 新建普通 Chat；
+3. 新开一条聊天，不选额外工具，先验证模型；
 4. 发送最小测试消息；
 5. 主模型成功后，再配置 Agent、Embedding、Rerank 和评测模型。
 
@@ -125,8 +125,9 @@ Provider API Key 在本地数据库中加密保存。
 | 知识库 | 文档入库、分段、索引和检索验证 |
 | 评测中心 | 检索和生成质量验证 |
 | 角色工作台 | 可复用 Prompt 原型与参数 |
-| 工具工作台 | 公共工具、Availability 与工具包偏好 |
-| MCP | External MCP 连接、Discover 和 Agent Access |
+| 扩展 → 能力 | 查看工具状态、调试能力与核对结果 |
+| 扩展 → 连接器 | 外部 MCP 的连接、发现和 Agent 使用权限 |
+| 远程访问 | 核对桌面端连接入口与 Host 授权 |
 | 微应用 | 独立 Studio、领域 Runtime 和连接入口 |
 | 企业集成 | 企业微信等 Platform、Instance、AccessPoint 与业务绑定 |
 

@@ -1,52 +1,44 @@
 ---
 title: 当前实现快照
-description: 以 2026-10-02 的 dev 分支为准，说明 Chat / Workspace、Provider、Knowledge Base、Evaluation、Agent、Tool Runtime、Forge、MicroApps 与桌面发布边界。
+description: 以已核验的 Desktop 和 Mobile dev 提交为准，区分开发实现、生产分支与正式发布。
 group: 现状与方向
 order: 17
 sourceBranch: dev
-sourceVersion: 0.102.0
-sourceCommit: 961b70813ff9e0ad3814188bf9677ab104249369
-verifiedAt: 2026-10-02
+sourceVersion: 0.107.1
+sourceCommit: 8ef82846cb3ba00d8f8fb9af0448e96520ff051d
+verifiedAt: 2026-12-03
 ---
 
 # 当前实现快照
 
-> 本页核对日期为 2026 年 10 月 2 日，核对基线为 `dev@961b708`。它描述当前可验证实现，不把设计方向、历史方案或待修复合同写成已经交付的能力。
+> 本页于 2026 年 12 月 3 日核对。这里的「当前实现」以源码的 dev 分支为准；正式安装包、生产分支和真实设备验收是三种不同证据。
 
 ## 版本与定位
 
-当前根包版本为 `0.102.0`，项目描述仍是：
+Mira 仍以桌面端、本地优先、多 Provider 为核心定位。桌面端既能独立使用，也可以作为手机连接的 Host。手机端还可以配置自己的模型，不要求桌面在线。
 
-> An intelligent agent cabin that starts with a chat and returns to your side.
+Desktop dev 当前根包版本为 `0.107.1`。虽然 prod 和正式 Release 的版本号也都是 `0.107.1`，它们与 dev 不是同一提交；例如，下文的桌面模块退役是 dev 源码事实，不能据此推断旧安装包已移除这些模块。
 
-Mira 仍以桌面端、本地优先、多 Provider 的个人 AI 工作台为核心定位。聊天仍是入口，但 0.102.0 已把应用导航、Agent 默认路径与 Workspace 所有权进一步收口：模型、知识、角色、工具、任务与产物在同一个工作环境里协作，而具体执行根、审批与产物来源保持可追踪。
+| 产品 | 本页核对的 dev | 核对到的 prod 源码 | 正式下载 |
+| --- | --- | --- | --- |
+| Desktop | [0.107.1 · 8ef8284](https://github.com/uichat-mira/mira-desktop/tree/8ef82846cb3ba00d8f8fb9af0448e96520ff051d) | [0.107.1 · 22857da](https://github.com/uichat-mira/mira-desktop/tree/22857da515e687e77f7abc07fc3435b9365c3109) | [v0.107.1](https://github.com/uichat-mira/mira-desktop/releases/tag/v0.107.1)，Windows 与两种 macOS 架构 |
+| Mobile | [0.5.3 · 8394ce3](https://github.com/uichat-mira/mira-mobile/tree/8394ce3b6ee74c1294f1b9ce376df5caefd102c8) | [0.5.2 · af0420e](https://github.com/uichat-mira/mira-mobile/tree/af0420e12b9681e87d845f34a2f0eda03ef67889) | [v0.5.2](https://github.com/uichat-mira/mira-mobile/releases/tag/v0.5.2)，Android APK；该 Release 未附 iOS 安装包 |
 
-当前 `0.102.0` 候选已经沿 `dev → test → prod` 晋级到 Desktop `prod@44b19a27`；正式 GitHub Release 仍由匹配的 `v0.102.0` tag 触发。实现快照继续以 `dev` 为核验源，因为本站的 freshness gate 与主仓库当前真相文档都以 `dev` 为准。
+Mira ID 和狐邮是单独部署的服务。它们的源码分支或客户端提交不能证明某个线上环境已经部署、邮件账号已经连上或端到端调用成功。
 
 ## 已有产品域
 
-当前源码已经覆盖：
-
-- 应用级 Navigation Rail 与独立工作区入口；
-- 对话工作区；
-- Provider Connection、模型目录、角色绑定与调用解析；
-- 多知识库、文本索引、混合检索与 RAG；
-- Evaluation Package、Dataset、Run、指标和报告；
-- 角色与提示词原型；
-- MCP、内置工具与 Harness；
-- Agent 任务执行、execution trace 与可取消的 run-control；
-- Forge 集成 Runtime、Desktop 工作区与共享 API；
-- MicroApps Hub、独立 Studio 与专用 Runtime；
-- 桌面端构建、调试与发布链路。
-
-不同页面或后端入口已经存在，不等于每项能力都达到同样成熟度。公开说明继续区分稳定、部分可用、实验中与方向性能力。
+- **桌面**：聊天、模型设置、知识库与评测、角色、工具与扩展、远程访问、淬行，以及有各自运行时的微应用。
+- **手机**：Local Provider 和 Remote Host 是两条不同的使用路径。[Mira Mobile](/guide/about/mobile) 有简要使用说明。Local Provider 路径可运行前台 Pi Core Agent；Remote Host 路径消费桌面会话和 Host 已授权的能力。
+- **Mira ID**：负责云账号、设备会话和应用服务授权；它不替用户配置模型凭据、邮箱或本地工作空间。
+- **狐邮**：是独立的云端邮件服务和 MCP Server，不是桌面旧版邮件中心改名。客户端看见服务，不意味着它已取得邮箱权限。
 
 ## Chat、导航与 Workspace 当前快照
 
-0.102.0 的桌面入口已经不是“所有能力都塞在聊天侧栏”：
+Desktop dev 的聊天、扩展、远程访问和淬行在主导航中各有入口：
 
 - 全局 Navigation Rail 承担应用级导航；
-- Knowledge、Evaluation、Development、About、Remote 与 Forge 等能力拥有独立工作区；
+- 知识库、评测、开发、关于仍有独立页面；连接器与能力页统一从「扩展」进入；
 - Chat 继续作为主要交互入口，但不再承担所有产品域的导航职责。
 
 新 Conversation 的 Welcome draft 当前默认：
@@ -132,7 +124,7 @@ rerank
 - 远程 Embedding 使用 Ollama、Cloudflare 或 OpenAI-compatible adapter；
 - Rerank 必须由 Template 显式声明，不能从 Chat 兼容推断；
 - `evaluation` role 当前用于从 Knowledge Base Chunk 生成评测包样本，不承担 Run Judge；
-- 内置本地 Embedding / Rerank 使用独立 ONNX / WASM Runtime；
+- dev 已移除随应用内置的 ONNX/WASM Embedding 和 Rerank。通过 Provider 配置这两种模型角色；用户自己运行的 Ollama 仍属于 Provider 连接；
 - Model Call Observation 已能记录 Provider、协议、endpoint、模型、参数、请求摘要和耗时；
 - 模型设置支持 Connection、凭据、角色绑定和参数的导入导出。
 
@@ -180,7 +172,7 @@ Knowledge Base
 - 向量索引使用 sqlite-vec，并记录实际 Embedding 模型、配置和维度；
 - 词法召回当前使用 Orama 和中文 tokenizer；
 - Vector 与 Lexical 结果通过 RRF 融合；
-- Rerank 可选，未配置或远端失败时降级为融合顺序；
+- Rerank 可选；配置取决于 Provider 的能力声明，不会自动回退到已退役的内置模型；
 - RAG Graph 包含 rewrite、embed、retrieve、rerank / fallback 和 generate；
 - Chat Thread 当前绑定一个 Knowledge Base，并持久化 Sources；
 - Main Agent 可以把 Sources 记录为 Retrieval Evidence；
@@ -275,7 +267,7 @@ Evaluation Package
 - Main Planner 维护用户全局目标，并决定下一步与最终完成；
 - 每次 Agent 运行会取得独立的 run-control lease 与 `AbortSignal`；同一 `runId` 的新 lease 会使旧 controller 失效，已取消运行会以 `cancelled` 状态收口而不是继续写入普通完成结果；
 - Harness 负责具体工具的公共工具面、暴露、冻结调用、Policy、审批、执行与审计；
-- exact approval / resume 当前按 `toolId + toolCallId + inputHash` 校验，并恢复原 frozen invocation，不重新让 Planner 猜参数。
+- 审批等待与恢复围绕原调用和 checkpoint；不要把工具已披露、已选中或旧批准理解成新调用已获准。具体调用身份约束见[工具运行时源码文档](https://github.com/uichat-mira/mira-desktop/blob/8ef82846cb3ba00d8f8fb9af0448e96520ff051d/docs/TOOL_CURRENT_TRUTH.md)。
 
 ## 三类执行路径
 
@@ -289,41 +281,13 @@ SubAgent 只拥有局部任务。Parent 仍保留用户对话、全局目标、�
 
 ## Tool Runtime 当前快照
 
-当前核心公共工具面是：
+- 阅读使用 `read`、`list`、`glob` 和 `grep`；CodeGraph 专用运行时和专用工具已经从 dev 退役。
+- 文件变更使用 `write`、`edit`、`delete`、`move`，交给统一的 File Mutation Runtime 处理。
+- 公网搜索使用 `web_search`。旧桌面观澜及其本地新闻缓存查询不再是 dev 工具。
+- `terminal` 是 Host shell / PTY，工作空间是默认执行上下文，不是强隔离沙箱。具体调用仍受 Policy 和审批约束。
+- Browser、GitHub、问策和外部 MCP 等工具按真实连接、授权与可用性进入运行时。MCP 安装、发现、允许 Agent 使用、单次调用授权不是同一件事。
 
-```text
-Read
-├─ read_discover
-├─ grep
-├─ read_open
-└─ codebase_explore
-
-Edit
-├─ write_file
-├─ replace_block
-├─ delete_path
-└─ move_path
-
-Search
-├─ web_search
-└─ news_search
-
-Terminal
-└─ terminal_session
-```
-
-旧的六个 `read_*` primitive、`edit_file` 和 `workspace_mutation` 仍可能保留在 Runtime 中，但已经不是 Main Planner 的公共工具合同。
-
-工具面也不是固定四格。Managed Browser、Attached Browser、Mail、GitHub、External Expert 和 External MCP 会根据真实连接、用户身份、运行时与产品配置动态进入可用能力面。
-
-Tool Exposure 当前规则：
-
-- 公共且可用工具不超过 20 个时，全部暴露，不运行 embedding / rerank；
-- 超过 20 个时，只为控制模型上下文而排名并暴露前 20；
-- 排名不是授权；风险由具体 Invocation 的 Policy / Approval 处理；
-- 工具包选择只提供偏好，不直接改变权限或触发调用。
-
-`terminal_session` 当前是完整 Host shell / PTY Runtime。Workspace 是默认执行上下文，但不是不可突破的假沙箱；工作空间外的 `cwd` 必须在显示真实目标后获得具体审批。
+Planner 首先发现紧凑的能力元数据，经渐进解析后，才拿到当前所选工具的完整参数 Schema。发现、披露和调用分开判断，不能将目录里的候选都视为本轮可调用工具。操作入口见[工具工作台](/guide/configuration/tools)与[MCP](/guide/configuration/mcp)。
 
 ## Forge 当前快照
 
@@ -341,70 +305,17 @@ desktop/src/shared/api/forge
 
 ## MicroApps 当前快照
 
-设置页中的 MicroApps Hub 是宽产品能力中心，不等于代码中的严格 Integration MicroAPP Registry。
+微应用页面仍是产品入口，不代表所有 Studio 都共享一个 Runtime，也不意味着每项功能可被外部系统或 Agent 直接调用。企业微信知识问答、图像生成、Computer Use、TTS、智识进化库仍有各自入口或实现。查看[微应用中心](/guide/product/microapps)前应区分配置、实际运行和授权状态。
 
-当前判断需要拆成五层：
+Desktop dev 已退役本地工作台（Dashboard）、观澜（News Hub）、邮件中心和托管 CodeGraph；它们不能再被当作当前入口。淬行、知识库、评测并不是被退役的旧工作台。参见 [Desktop #519](https://github.com/uichat-mira/mira-desktop/pull/519)。
 
-```text
-产品入口
-共享 Definition
-领域 Runtime
-Integration Invoke
-Agent Tool / Skill Access
-```
-
-严格 Registry 当前有七种 Definition：
-
-```text
-knowledge_query
-news_hub
-image_generation
-computer_use
-tts
-codegraph
-evolving_knowledge
-```
-
-其中只有 `knowledge_query` 完成统一 External AccessPoint Invoke，并且当前只支持企业微信智能机器人。
-
-其他能力的当前状态：
-
-- Image Generation：有任务、实时进度、Artifact、Provider / ComfyUI Studio；没有统一 External Invoke；
-- Computer Use：有 Managed Browser、持久任务与 Evidence、模型执行器、审批和 Browser Tools；不是宿主桌面万能遥控；
-- TTS：有 Windows、Piper、GPT-SoVITS 与 API Provider；并非所有 Voice Pack 或 Provider 都已验证；
-- News Hub：有多来源拉取、缓存和 `news_search`；不等于实时公网搜索；
-- CodeGraph：有 Studio 与 `codebase_explore`；原生命令不直接暴露给 Planner；
-- 智识进化库：有真实 Service / Studio，但仍属实验能力。
-
-MicroApps Hub 中还有不属于严格 Registry 的真实入口：
-
-- Mail Center 通过 `mail_query` 进入 Agent；
-- 文枢通过 Skill-owned Execution 与 Private Runtime；
-- GitHub 通过连接入口和四个领域工具；
-- 问策通过 External Expert Bridge；
-- Notion 当前是连接与部分 AccessPoint 已实现，完整 Agent / Sync 仍未全部完成。
-
-页面卡片、Definition、Runtime、External Invoke 和 Agent Access 不能互相代替。
+独立服务使用不同的授权边界：Mira ID 按当前账号返回应用服务目录，Mobile 插件页展示已授权应用，运行时才为具体服务取得短期凭据。狐邮的邮箱连接由狐邮管理；取消客户端使用某服务、撤销应用授权和解除邮箱绑定不是同一个操作。参见 [Mira ID 应用 OAuth](https://github.com/uichat-mira/cloud-auth/blob/d4944804263fc9f321f37f56fc95143df3fd8317/docs/application-oauth-v1.md)及[狐邮接入](https://github.com/uichat-mira/who-you/blob/62269c6bb661c33338eab7076480613e8ed0b324/docs/engineering/mira-application-v1.md)。
 
 ## 桌面平台与发布快照（含后续核验）
 
-本页主体记录的是 **2026 年 10 月 2 日**的代码状态，当时 Windows Electron 与 Tauri 仍并行构建。**后续变更：2026 年 10 月 31 日，Desktop 的 [DSK-011 / PR #445](https://github.com/uichat-mira/mira-desktop/pull/445) 已合入 `dev`，退役 Tauri，Electron 成为唯一受支持的桌面壳。** 本站当前下载菜单仅提供 Electron 版本；正式发布的 `v0.105.0` 早于退役，历史 Release 中保留的 Tauri 安装资产不因此消失。
+Electron 是唯一受支持的桌面壳，Browser Preview 保留用于开发和验证。当前 Desktop 源码要求 Node.js 26.13.1 或更新版本。正式 [v0.107.1 Release](https://github.com/uichat-mira/mira-desktop/releases/tag/v0.107.1) 附 Windows Electron 安装包、Apple Silicon 和 Intel 两种 macOS DMG；旧 Tauri 资产仍可在历史 Release 中找到。macOS 打包不等于完成 Developer ID 签名、公证；Windows 专属能力也不能从安装包存在推知在 macOS 可用。
 
-Intel macOS Electron 已经从“探索能不能打包”进入真实兼容性发布链：
-
-- 在真实 `darwin-x64` 上完成 Electron app / DMG 构建；
-- bundled Node 22 可以启动 backend；
-- `/health`、SQLite、sqlite-vec、Forge 初始化、数据库重启复用与 graceful shutdown 已有实测证据；
-- GitHub Actions 使用独立 Intel Mac workflow，不再拖住 Windows `Build Desktop Apps` workflow；
-- `prod` 成功构建可以同步独立 R2 前缀 `mira/macos-intel/latest/`；
-- 正式 `v*` 发布时，Mac R2 成功后才把 DMG 附加到 GitHub Release，官网以该 Release 资产作为 Mac 下载 ready 标记。
-
-当前边界仍然明确：
-
-- Intel DMG 未做 Developer ID 签名与公证；
-- Native Messaging、Piper 等部分 Windows 专属能力在 macOS 下显式 unavailable；
-- 当前 Intel lane 是兼容性发布能力，不等于所有 macOS 专属能力已经完整交付。
-
+远程访问保留 Tailscale 配对与 Mira 云账号连接，两者是互斥的连接方式，不是连接失败时自动切换的备份通道。标准 Desktop MCP 是独立鉴权入口；是否可以调用由实际 Host 连接和授权决定，不由登录状态单独决定。作品/文件在手机和桌面之间的真实传递也应独立测试，不能用构建成功代替。
 
 ## 已知实现偏差
 
@@ -454,35 +365,14 @@ Agent retrieve 和 Evaluation retrieve 当前都通过完整 RAG Graph，包括 
 
 Settled recoverable contract 是：恢复预算耗尽后生成 guarded answer，Graph 以 `completed` 收口，并明确说明未完成项和失败影响。
 
-截至 2026 年 10 月 2 日核对，`server/src/agent/planner/node.ts` 的 `getRecoveryExhaustedPlannerConclusion(...)` 仍直接返回 `nextAction.type = error`；该场景会进入 failed 并跳过 guarded Generate。这个行为仍是已知合同漂移，不是新的目标合同。
+Desktop dev 的[当前产品说明](https://github.com/uichat-mira/mira-desktop/blob/8ef82846cb3ba00d8f8fb9af0448e96520ff051d/docs/CURRENT_PRODUCT_TRUTH.md)仍记载该路径可能返回终止错误，不能向用户保证所有恢复耗尽场景都会给出完整的继续交付或安全回答。
 
 ## 当前阶段
 
-到 0.102.0，Mira 已经完成一轮明显的“从功能堆叠转向默认路径收口”：
+先看自己正在使用哪一端、哪条连接路径，再判断功能是否可用。Desktop 与 Mobile 各自迭代，正式下载和最新源码并不总是一个版本。即使版本号相同，也请用提交或 Tag 区分两者。
 
-- 新对话默认 Agent，但保留兼容 Chat；
-- Agent Workspace 所有权收敛为显式 ChatWorkspace 或 private per-conversation workspace；
-- 应用级 Navigation Rail 把多个产品域从聊天侧栏 / 设置页拆成独立工作区；
-- Agent / SubAgent 的 schema、resume、UI running ownership 等边界继续收紧；
-- Windows 全量 Server CI 与 Sonar / AI Review 等工程门已接入；
-- Intel macOS Electron 已进入独立构建与分发链。
-
-仍需继续处理的真实欠账包括：
-
-- 让新用户可以稳定完成第一次模型配置；
-- 区分模型绑定、目录同步与真实调用状态；
-- 稳定 Knowledge Base 上传、索引状态与 Sources；
-- 补齐索引重建和 processing 恢复边界；
-- 让 Evaluation 指标名称、算法和报告保持一致；
-- 修复 Evaluation queued / running 重启后的生命周期；
-- 修复 Agent / Evaluation retrieve 的无用 Generate；
-- 修复仍存在的 Provider、Agent 与 Tool 合同漂移，尤其是 recovery exhausted 终止语义；
-- 减少提前收尾和错误工具选择；
-- 继续用 exact approval、checkpoint resume 与 frozen workspace root 的回归测试保护已收口合同；
-- 提高 Provider Observation、RAG Sources、Evaluation 解释、Evidence、Artifact 与 execution trace 的可信度；
-- 用回归测试保护已经形成的公共面和状态语义；
-- 逐项验证 Studio、Integration Invoke 与 Agent 接入，不用新卡片掩盖能力未收稳；
-- 控制新增能力范围，不重开 Agent Graph、Harness 或 Universal MicroApp Runtime。
+- 日常使用：先在自己的设备和 Provider 上验证一条真实对话；再验证需要的知识库、远程工具或应用服务，不把配置完成当作调用成功。
+- 维护与诊断：用下面各篇的合同和主仓库代码定位错误。历史文章解释旧设计，不替当前源码或实际发布资产作证。
 
 ## 文档边界
 
