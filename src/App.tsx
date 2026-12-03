@@ -13,6 +13,7 @@ import {
   FolioPageNav,
   FolioShareButton,
   FolioToc,
+  searchFolioDocs,
 } from "@uichat-mira/folio";
 import hljs from "highlight.js/lib/common";
 import {
@@ -440,18 +441,7 @@ function SearchOverlay({
   const [activeIndex, setActiveIndex] = useState(0);
   const navigate = useNavigate();
   const inputRef = useRef<HTMLInputElement>(null);
-  const results = useMemo(() => {
-    const normalized = query.trim().toLowerCase();
-    if (!normalized) return articleDocs.slice(0, 8);
-    return articleDocs
-      .filter((doc) =>
-        [doc.title, doc.description, doc.group, doc.body]
-          .join("\n")
-          .toLowerCase()
-          .includes(normalized),
-      )
-      .slice(0, 8);
-  }, [query]);
+  const results = useMemo(() => searchFolioDocs(articleDocs, query), [query]);
   useEffect(() => {
     inputRef.current?.focus();
   }, []);
