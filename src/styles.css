@@ -1573,3 +1573,6 @@
 .top-nav{background:var(--canvas);backdrop-filter:none}
 
 .docnav li a{border-radius:var(--r-sm)}
+
+/* Keep Folio's menu above Mira's existing sticky document toolbar. */
+#root > .folio-header{z-index:60}

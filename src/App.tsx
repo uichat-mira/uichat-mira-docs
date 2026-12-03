@@ -8,6 +8,7 @@ import {
 } from "react";
 import { marked } from "marked";
 import {
+  FolioHeader,
   FolioMarkdown,
   FolioPageNav,
   FolioShareButton,
@@ -22,10 +23,8 @@ import {
   FileCode2,
   FileQuestion,
   Menu,
-  Moon,
   Network,
   Sparkles,
-  Sun,
   X,
   type LucideIcon,
 } from "lucide-react";
@@ -347,11 +346,11 @@ function RenderedMarkdown({ html, className = "markdown" }: { html: string; clas
 const navItems: LinkItem[] = [
   ...siteAreas
     .filter((area) => area.key !== VISUAL_CONTENT_ROOT)
-    .map((area) => ({ label: area.title, href: area.href })),
-  { label: "关于", href: docHref(aboutLandingMeta.path) },
+    .map((area) => ({ label: area.title, href: area.path })),
+  { label: "关于", href: aboutLandingMeta.path },
 ].sort((a, b) => {
     const keyFor = (item: LinkItem) =>
-      item.href.replace(appBase, "").split("/")[0];
+      item.href.split("/")[1];
     const rank = (item: LinkItem) => {
     const index = topNavigationOrder.indexOf(
       keyFor(item) as (typeof topNavigationOrder)[number],
@@ -360,6 +359,13 @@ const navItems: LinkItem[] = [
     };
     return rank(a) - rank(b);
   });
+
+const headerConfig = {
+  title: siteTitle,
+  description: "UIChat Mira 是一个本地优先的个人 AI 工作台。",
+  github: githubUrl,
+  navigation: navItems,
+};
 
 function Footer({ className = "" }: { className?: string }) {
   return (
@@ -375,156 +381,6 @@ function Footer({ className = "" }: { className?: string }) {
         <p className="footer-copyright">Copyright © 2026 Tomz Dang</p>
       </div>
     </footer>
-  );
-}
-
-function MobileHeaderPanel({
-  onSearch,
-  onToggleTheme,
-  darkMode,
-}: {
-  onSearch: () => void;
-  onToggleTheme: () => void;
-  darkMode: boolean;
-}) {
-  return (
-    <div className="mobile-header-panel">
-      <div className="mobile-header-links">
-        {navItems.map((item) => (
-          <Link
-            key={item.href}
-            to={item.href.slice(Math.max(appBase.length - 1, 0))}
-          >
-            {item.label}
-          </Link>
-        ))}
-      </div>
-      <div className="mobile-header-actions">
-        <button type="button" onClick={onSearch}>搜索</button>
-        <button type="button" onClick={onToggleTheme}>
-          {darkMode ? "浅色模式" : "暗黑模式"}
-        </button>
-      </div>
-    </div>
-  );
-}
-
-function SiteHeader({
-  onSearch,
-  onToggleTheme,
-  darkMode,
-  wide = false,
-}: {
-  onSearch: () => void;
-  onToggleTheme: () => void;
-  darkMode: boolean;
-  wide?: boolean;
-}) {
-  const location = useLocation();
-  const [mobileOpen, setMobileOpen] = useState(false);
-  useEffect(() => {
-    setMobileOpen(false);
-  }, [location.pathname]);
-  const currentDoc = allDocs.find(
-    (doc) => doc.path === decodedPathname(location.pathname),
-  );
-  const isActive = (item: LinkItem) => {
-    const target = item.href.slice(Math.max(appBase.length - 1, 0));
-    return (
-      location.pathname === target || location.pathname.startsWith(`${target}/`)
-    );
-  };
-  const showMobileDocShare =
-    currentDoc?.path !== mobileLandingMeta.path &&
-    (currentDoc?.root === "guide" || currentDoc?.root === "api");
-  return (
-    <nav className={`top-nav${wide ? " docs-header" : ""}`}>
-      <div className="wrap">
-        <Link className="brand" to="/">
-          <img className="brand-logo" src={logoSrc} onError={handleLogoError} alt="" />
-          UIChat Mira
-        </Link>
-        <ul className="menu">
-          {navItems.map((item) => {
-            const active = isActive(item);
-            return (
-              <li key={item.href}>
-                <Link
-                  className={active ? "active" : ""}
-                  aria-current={active ? "page" : undefined}
-                  to={item.href.slice(Math.max(appBase.length - 1, 0))}
-                >
-                  {item.label}
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-        <div className="nav-right">
-          {showMobileDocShare ? (
-            <div className="mobile-doc-share">
-              <ShareButton title={currentDoc.title} text={currentDoc.description} />
-            </div>
-          ) : null}
-          <button
-            type="button"
-            className="mobile-menu-button"
-            aria-label={mobileOpen ? "关闭导航" : "打开导航"}
-            aria-expanded={mobileOpen}
-            onClick={() => setMobileOpen((value) => !value)}
-          >
-            {mobileOpen ? <X size={18} aria-hidden="true" /> : <Menu size={18} aria-hidden="true" />}
-          </button>
-          {mobileOpen ? (
-            <MobileHeaderPanel
-              onSearch={onSearch}
-              onToggleTheme={onToggleTheme}
-              darkMode={darkMode}
-            />
-          ) : null}
-          <button
-            type="button"
-            className="theme-toggle"
-            onClick={onToggleTheme}
-            aria-label={darkMode ? "切换到浅色模式" : "切换到暗黑模式"}
-            title={darkMode ? "浅色模式" : "暗黑模式"}
-          >
-            {darkMode ? (
-              <Sun size={17} aria-hidden="true" />
-            ) : (
-              <Moon size={17} aria-hidden="true" />
-            )}
-          </button>
-          <button
-            type="button"
-            className="site-search inline-flex items-center gap-2 rounded-md border border-hairline bg-canvas px-2.5 font-sans text-[13px] text-muted-soft"
-            onClick={onSearch}
-          >
-            搜索{" "}
-            <kbd className="rounded bg-surface-card px-1.5 py-px font-mono text-[10px]">
-              Ctrl K
-            </kbd>
-          </button>
-          <a
-            className="text-link header-github"
-            href={githubUrl}
-            aria-label="GitHub"
-            title="GitHub"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              width="20"
-              height="20"
-              fill="currentColor"
-              aria-hidden="true"
-              focusable="false"
-            >
-              <path d="M10.226 17.284c-2.965-.36-5.054-2.493-5.054-5.256 0-1.123.404-2.336 1.078-3.144-.292-.741-.247-2.314.09-2.965.898-.112 2.111.36 2.83 1.01.853-.269 1.752-.404 2.853-.404 1.1 0 1.999.135 2.807.382.696-.629 1.932-1.1 2.83-.988.315.606.36 2.179.067 2.942.72.854 1.101 3.167 2.763 5.234v2.336c0 .674.561 1.056 1.235.786 4.066-1.55 7.255-5.615 7.255-10.646C23.5 6.188 18.334 1 11.978 1 5.62 1 .5 6.188.5 12.545c0 4.986 3.167 9.12 7.435 10.669.606.225 1.19-.18 1.19-.786V20.63a2.9 2.9 0 0 1-1.078.224c-1.483 0-2.359-.808-2.987-2.313-.247-.607-.517-.966-1.034-1.033-.27-.023-.359-.135-.359-.27 0-.27.45-.471.898-.471.652 0 1.213.404 1.797 1.235.45.651.921.943 1.483.943.561 0 .92-.202 1.437-.719.382-.381.674-.718.944-.943"></path>
-            </svg>
-          </a>
-        </div>
-      </div>
-    </nav>
   );
 }
 
@@ -692,6 +548,9 @@ function SearchOverlay({
 
 function RoutedApp() {
   const location = useLocation();
+  const navigate = useNavigate();
+  const currentPath = decodedPathname(location.pathname);
+  const currentDoc = allDocs.find((doc) => doc.path === currentPath);
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [darkMode, setDarkMode] = useState(() => {
@@ -703,6 +562,7 @@ function RoutedApp() {
   });
   useEffect(() => {
     document.documentElement.classList.toggle("dark", darkMode);
+    document.documentElement.dataset.folioTheme = darkMode ? "dark" : "light";
     window.localStorage.setItem("mira-theme", darkMode ? "dark" : "light");
   }, [darkMode]);
   useEffect(() => {
@@ -728,14 +588,23 @@ function RoutedApp() {
   };
   const closeSearch = () => setSearchOpen(false);
   const toggleTheme = () => setDarkMode((value) => !value);
-  const navIsWide = location.pathname !== "/";
+  useEffect(() => {
+    if (!navItems.some((item) => item.href === location.pathname)) return;
+    const pathname = canonicalRoutePath(location.pathname);
+    if (pathname !== location.pathname) {
+      navigate({ pathname, search: location.search, hash: location.hash }, { replace: true });
+    }
+  }, [location.pathname, location.search, location.hash, navigate]);
   return (
     <>
-      <SiteHeader
+      <FolioHeader
+        config={headerConfig}
+        currentDoc={currentDoc}
+        shareEnabled={Boolean(currentDoc && currentDoc.path !== mobileLandingMeta.path)}
         onSearch={openSearch}
         onToggleTheme={toggleTheme}
         darkMode={darkMode}
-        wide={navIsWide}
+        brand={<><img src={logoSrc} onError={handleLogoError} alt="" /><span>{siteTitle}</span></>}
       />
       <Routes>
         <Route
@@ -1306,9 +1175,6 @@ function BlogPostPage({
           </details>
         ) : null}
         <main className={`folio-doc-page${doc.headings.length ? " folio-article-main" : ""}`}>
-          <div className="mira-folio-article__title-share">
-            <FolioShareButton title={doc.title} text={doc.description} />
-          </div>
           <h1>{doc.title}</h1>
           {doc.description ? <p className="folio-lede">{doc.description}</p> : null}
           <ArticleByline doc={doc} />
