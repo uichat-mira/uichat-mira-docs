@@ -22,8 +22,6 @@
 
 .mira-folio-article__back:hover{color:var(--ink)}
 
-.mira-folio-article__title-share{display:none}
-
 .mira-folio-article .folio-doc-page{
   padding-top:36px;
 }
@@ -110,11 +108,6 @@
   /* Folio's reader already supplies the mobile article gutters. */
   .docs-app .blog-article-frame{padding:0}
   .mira-folio-article__topline{display:none}
-  .mira-folio-article__title-share{
-    display:block;
-    float:right;
-    margin-inline-start:12px;
-  }
 }
 
 @media(max-width:640px){
