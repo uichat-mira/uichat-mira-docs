@@ -1,5 +1,4 @@
 import {
-  extractHeadings,
   renderFolioMarkdown,
   type FolioDoc,
   type FolioConfig,
@@ -29,6 +28,8 @@ import {
   MIRA_AUTHOR_KEYS,
   authorProfile,
 } from "./src/content/authors";
+
+import { mergeFolioHandbookDocs } from "./src/content/folio-handbook";
 
 const homeProductDescription =
   "UIChat Mira 是一个本地优先、桌面优先、多 Provider 的个人 AI 工作台，以聊天为入口，让模型、知识库、角色、Agent、MCP、工具与微应用在同一工作环境中协作。";
@@ -96,21 +97,7 @@ function staticDocs(docs: FolioDoc[]): StaticDoc[] {
     };
   });
 
-  return parsed
-    .filter((doc: StaticDoc) => !doc.merge || doc.mergeIndex)
-    .map((doc: StaticDoc) => {
-      if (!doc.merge) return doc;
-      const source = parsed
-        .filter((section: StaticDoc) => section.merge === doc.merge)
-        .sort((left: StaticDoc, right: StaticDoc) => left.order - right.order)
-        .map((section: StaticDoc) => section.body)
-        .join("\n\n");
-      return {
-        ...doc,
-        body: source,
-        headings: extractHeadings(source),
-      };
-    });
+  return mergeFolioHandbookDocs(parsed, (left, right) => left.order - right.order);
 }
 
 function basePath(base: string): string {

@@ -1,5 +1,4 @@
 import {
-  extractHeadings,
   type FolioDoc,
   type FolioHeading,
 } from "@uichat-mira/folio";
@@ -11,6 +10,7 @@ import {
   mobileLandingSearchText,
 } from "./mobile-landing";
 import type { AuthorKey } from "./authors";
+import { mergeFolioHandbookDocs } from "./folio-handbook";
 
 export type WritingMode = "authored" | "co-authored";
 
@@ -198,21 +198,8 @@ const parsedDocs = [
   ...specialDocs,
 ];
 
-export const allDocs = parsedDocs
-  .filter((doc) => !doc.merge || doc.mergeIndex)
-  .map((doc) => {
-    if (!doc.merge) return doc;
-    const mergedSource = parsedDocs
-      .filter((section) => section.merge === doc.merge)
-      .sort(compareDocs)
-      .map((section) => section.body)
-      .join("\n\n");
-    const headings = extractHeadings(mergedSource);
-    return {
-      ...doc,
-      body: mergedSource,
-      headings,
-      legacyHeadings: legacyLevelTwoHeadings(headings),
-    };
-  })
+export const allDocs = mergeFolioHandbookDocs(parsedDocs, compareDocs)
+  .map((doc) => doc.merge
+    ? { ...doc, legacyHeadings: legacyLevelTwoHeadings(doc.headings) }
+    : doc)
   .sort(compareDocs);
