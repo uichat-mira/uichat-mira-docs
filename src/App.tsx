@@ -1071,7 +1071,7 @@ function DocsLayout() {
         {!isBlogArea && currentArea ? (
           <AreaDocNav area={currentArea} current={currentPath} />
         ) : null}
-        <main className={`doc-main${isBlogArea ? " blog-main" : ""}`}>
+        <main className={`doc-main${isBlogArea ? " blog-main" : ""}${currentDoc?.root === "blogs" ? " blog-article-frame" : ""}`}>
           <Outlet />
         </main>
         {!isBlogArea && <Toc doc={currentDoc} activeHeading={activeHeading} />}
@@ -1286,6 +1286,7 @@ function BlogPostPage({
   next?: Doc;
 }) {
   const location = useLocation();
+  const mobileTocRef = useRef<HTMLDetailsElement>(null);
 
   return (
     <div className="mira-folio-article">
@@ -1297,12 +1298,17 @@ function BlogPostPage({
       </div>
       <div className={doc.headings.length ? "folio-article-layout" : undefined}>
         {doc.headings.length ? (
-          <details className="folio-article-mobile-toc">
+          <details ref={mobileTocRef} className="folio-article-mobile-toc">
             <summary>本页目录</summary>
-            <FolioToc headings={doc.headings} />
+            <FolioToc headings={doc.headings} onNavigate={() => {
+              if (mobileTocRef.current) mobileTocRef.current.open = false;
+            }} />
           </details>
         ) : null}
         <main className={`folio-doc-page${doc.headings.length ? " folio-article-main" : ""}`}>
+          <div className="mira-folio-article__title-share">
+            <FolioShareButton title={doc.title} text={doc.description} />
+          </div>
           <h1>{doc.title}</h1>
           {doc.description ? <p className="folio-lede">{doc.description}</p> : null}
           <ArticleByline doc={doc} />
