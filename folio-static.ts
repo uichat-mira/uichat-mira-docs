@@ -323,7 +323,7 @@ function articleBody(
   const reading = toc
     ? `<div class="folio-article-layout"><details class="folio-article-mobile-toc"><summary>本页目录</summary>${toc}</details>${articleMain}${toc}</div>`
     : articleMain;
-  const main = `<div class="doc-main seo-static-content mira-folio-article"><div class="mira-folio-article__topline"><a class="mira-folio-article__back" href="${docHref("/blogs", context)}">← 返回博客</a></div>${reading}</div>`;
+  const main = `<div class="doc-main seo-static-content mira-folio-article blog-article-frame"><div class="mira-folio-article__topline"><a class="mira-folio-article__back" href="${docHref("/blogs", context)}">← 返回博客</a></div>${reading}</div>`;
   return `${staticSiteHeader(context)}<div class="docs-app blog-app seo-static-docs-app"><div class="docs-shell blog-shell">${main}</div></div>`;
 }
 function areaBody(

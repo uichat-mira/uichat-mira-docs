@@ -104,6 +104,11 @@
   }
 }
 
+@media(max-width:760px){
+  /* Folio's reader already supplies the mobile article gutters. */
+  .docs-app .blog-article-frame{padding:0}
+}
+
 @media(max-width:640px){
   .mira-folio-article{
     padding-top:14px;

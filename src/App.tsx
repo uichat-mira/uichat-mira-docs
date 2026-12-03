@@ -1071,7 +1071,7 @@ function DocsLayout() {
         {!isBlogArea && currentArea ? (
           <AreaDocNav area={currentArea} current={currentPath} />
         ) : null}
-        <main className={`doc-main${isBlogArea ? " blog-main" : ""}`}>
+        <main className={`doc-main${isBlogArea ? " blog-main" : ""}${currentDoc?.root === "blogs" ? " blog-article-frame" : ""}`}>
           <Outlet />
         </main>
         {!isBlogArea && <Toc doc={currentDoc} activeHeading={activeHeading} />}
