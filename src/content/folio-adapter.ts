@@ -24,10 +24,8 @@ export function slug(value: string): string {
     .toLowerCase();
 }
 
-export type Doc = Omit<FolioDoc, "body" | "headings" | "path"> & {
-  path: string;
+export type Doc = FolioDoc & {
   readTime?: string;
-  source: string;
   root: string;
   directory: string;
   nav?: string;
@@ -35,10 +33,7 @@ export type Doc = Omit<FolioDoc, "body" | "headings" | "path"> & {
   mergeIndex?: boolean;
   author?: AuthorKey[];
   writingMode?: WritingMode;
-  writtenBy?: AuthorKey;
-  reviewedBy?: AuthorKey;
-  commitUrl?: string;
-  headings: { text: string; id: string }[];
+  legacyHeadings: { text: string; id: string }[];
 };
 
 function dataString(data: Record<string, unknown>, key: string): string | undefined {
@@ -66,29 +61,22 @@ function normalizeAuthorKey(value?: string): AuthorKey | undefined {
 }
 
 function inferDocAuthors(
-  path: string,
   group: string,
   data: Record<string, unknown>,
 ): Pick<
   Doc,
-  "author" | "writingMode" | "writtenBy" | "reviewedBy" | "commitUrl"
+  "author" | "writingMode"
 > {
   const explicitAuthors = dataList(data, "author")
     .map((item) => normalizeAuthorKey(item))
     .filter(Boolean) as AuthorKey[];
   const explicitWritingMode = dataString(data, "writingMode");
-  const explicitWrittenBy = normalizeAuthorKey(dataString(data, "writtenBy"));
-  const explicitReviewedBy = normalizeAuthorKey(dataString(data, "reviewedBy"));
-  const commitUrl = dataString(data, "commitUrl");
 
   if (explicitAuthors.length) {
     return {
       author: explicitAuthors,
       writingMode:
         explicitWritingMode === "co-authored" ? "co-authored" : "authored",
-      writtenBy: explicitWrittenBy,
-      reviewedBy: explicitReviewedBy,
-      commitUrl,
     };
   }
 
@@ -96,9 +84,6 @@ function inferDocAuthors(
     return {
       author: ["mira"],
       writingMode: "authored",
-      writtenBy: "mira",
-      reviewedBy: "tomz",
-      commitUrl,
     };
   }
 
@@ -106,23 +91,16 @@ function inferDocAuthors(
     return {
       author: ["tomz", "mira"],
       writingMode: "co-authored",
-      writtenBy: "mira",
-      reviewedBy: "tomz",
-      commitUrl,
     };
   }
 
   return {
     author: ["tomz"],
     writingMode: "authored",
-    writtenBy: path.includes("/mira-letters/") ? "mira" : "tomz",
-    reviewedBy: path.includes("/mira-letters/") ? "tomz" : undefined,
-    commitUrl,
   };
 }
 
-function legacyLevelTwoHeadings(source: string): Doc["headings"] {
-  const headings: FolioHeading[] = extractHeadings(source);
+function legacyLevelTwoHeadings(headings: readonly FolioHeading[]): Doc["legacyHeadings"] {
   const seen = new Set<string>();
   return headings
     .filter((heading: FolioHeading) => heading.depth === 2)
@@ -148,30 +126,21 @@ function adaptSiteDoc(core: FolioDoc): Doc {
   ).replace(/\.md$/i, "");
   const segments = relativePath.split("/");
   const group = core.group || "文档";
-  const authorInfo = inferDocAuthors(core.path, group, core.data);
+  const authorInfo = inferDocAuthors(group, core.data);
 
   return {
     ...core,
-    path: core.path,
     title: dataString(core.data, "title") || core.title || core.path,
     description: core.description || "",
     group,
-    order: core.order,
-    date: core.date,
-    readTime:
-      dataString(core.data, "readTime") ||
-      dataString(core.data, "readtime") ||
-      dataString(core.data, "read_time"),
-    tags: core.tags,
-    cover: core.cover || dataString(core.data, "image"),
-    source: core.body,
+    readTime: dataString(core.data, "readTime"),
     root,
     directory: segments.slice(0, -1).join("/"),
     nav: dataString(core.data, "nav"),
     merge: dataString(core.data, "merge"),
     mergeIndex: dataString(core.data, "mergeIndex") === "true",
     ...authorInfo,
-    headings: legacyLevelTwoHeadings(core.body),
+    legacyHeadings: legacyLevelTwoHeadings(core.headings),
   };
 }
 
@@ -211,7 +180,7 @@ const specialDocs = [
     date: undefined,
     tags: ["Mobile", "Android", "iOS"],
     cover: "/images/product/mira-hero-desktop-mobile.svg",
-    source: mobileLandingSearchText,
+    body: mobileLandingSearchText,
     root: mobileLandingMeta.root,
     directory: mobileLandingMeta.directory,
     nav: undefined,
@@ -219,10 +188,8 @@ const specialDocs = [
     mergeIndex: false,
     author: ["tomz"],
     writingMode: "authored",
-    writtenBy: "tomz",
-    reviewedBy: undefined,
-    commitUrl: undefined,
     headings: [],
+    legacyHeadings: [],
   } as unknown as Doc,
 ];
 
@@ -238,12 +205,14 @@ export const allDocs = parsedDocs
     const mergedSource = parsedDocs
       .filter((section) => section.merge === doc.merge)
       .sort(compareDocs)
-      .map((section) => section.source)
+      .map((section) => section.body)
       .join("\n\n");
+    const headings = extractHeadings(mergedSource);
     return {
       ...doc,
-      source: mergedSource,
-      headings: legacyLevelTwoHeadings(mergedSource),
+      body: mergedSource,
+      headings,
+      legacyHeadings: legacyLevelTwoHeadings(headings),
     };
   })
   .sort(compareDocs);

@@ -12,8 +12,6 @@ import {
   FolioPageNav,
   FolioShareButton,
   FolioToc,
-  extractHeadings,
-  type FolioDoc,
 } from "@uichat-mira/folio";
 import hljs from "highlight.js/lib/common";
 import {
@@ -591,7 +589,7 @@ function SearchOverlay({
     if (!normalized) return articleDocs.slice(0, 8);
     return articleDocs
       .filter((doc) =>
-        [doc.title, doc.description, doc.group, doc.source]
+        [doc.title, doc.description, doc.group, doc.body]
           .join("\n")
           .toLowerCase()
           .includes(normalized),
@@ -991,7 +989,7 @@ function AreaDocNav({ area, current }: { area: SiteArea; current: string }) {
   );
 }
 function MobileDocsBar({ currentDoc, tocOpen, onMenu, onToc }: { currentDoc?: Doc; tocOpen: boolean; onMenu: () => void; onToc: () => void }) {
-  const hasToc = Boolean(currentDoc?.headings.length);
+  const hasToc = Boolean(currentDoc?.legacyHeadings.length);
   return <div className="docs-mobile-bar">
     <button type="button" onClick={onMenu} aria-label="打开文档菜单"><Menu size={15} aria-hidden="true" />菜单</button>
     <button type="button" onClick={onToc} disabled={!hasToc} aria-expanded={hasToc ? tocOpen : undefined} aria-controls={hasToc ? "mobile-page-toc" : undefined}>
@@ -1004,14 +1002,14 @@ function MobileDocsDrawer({ area, current, onClose }: { area?: SiteArea; current
   return <div className="mobile-docs-overlay" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && onClose()}><aside className="mobile-docs-drawer" aria-label="文档菜单"><div className="mobile-docs-drawer-head"><span>菜单</span><button type="button" onClick={onClose} aria-label="关闭菜单"><X size={18} aria-hidden="true" /></button></div><AreaDocNav area={area} current={current} /></aside></div>;
 }
 function MobilePageToc({ doc, onClose }: { doc: Doc; onClose: () => void }) {
-  return <div className="mobile-page-toc" id="mobile-page-toc"><div className="mobile-page-toc-head"><span>页面导航</span><button type="button" onClick={onClose} aria-label="关闭页面导航"><X size={17} aria-hidden="true" /></button></div><ul>{doc.headings.map((heading) => <li key={heading.id}><a href={`#${heading.id}`} onClick={onClose}>{heading.text}</a></li>)}</ul></div>;
+  return <div className="mobile-page-toc" id="mobile-page-toc"><div className="mobile-page-toc-head"><span>页面导航</span><button type="button" onClick={onClose} aria-label="关闭页面导航"><X size={17} aria-hidden="true" /></button></div><ul>{doc.legacyHeadings.map((heading) => <li key={heading.id}><a href={`#${heading.id}`} onClick={onClose}>{heading.text}</a></li>)}</ul></div>;
 }
 function Toc({ doc, activeHeading }: { doc?: Doc; activeHeading: string }) {
-  return doc && doc.headings.length > 0 ? (
+  return doc && doc.legacyHeadings.length > 0 ? (
     <aside className="toc">
       <h5>本页目录</h5>
       <ul>
-        {doc.headings.map((heading) => (
+        {doc.legacyHeadings.map((heading) => (
           <li key={heading.id}>
             <a
               className={activeHeading === heading.id ? "active" : ""}
@@ -1045,7 +1043,7 @@ function DocsLayout() {
     setMobileTocOpen(false);
   }, [location.pathname]);
   useEffect(() => {
-    const nodes = currentDoc?.headings
+    const nodes = currentDoc?.legacyHeadings
       .map((heading) => document.getElementById(heading.id))
       .filter(Boolean) as HTMLElement[] | undefined;
     if (!nodes?.length) {
@@ -1203,31 +1201,6 @@ function BlogListPage({ area }: { area: SiteArea }) {
     </>
   );
 }
-function folioArticleDate(date?: string): string | undefined {
-  if (!date) return undefined;
-  const match = date.match(/(\d{4})年(\d{1,2})月(\d{1,2})日/);
-  if (!match) return undefined;
-  const [, year, month, day] = match;
-  return `${year}-${month.padStart(2, "0")}-${day.padStart(2, "0")}T00:00:00.000Z`;
-}
-
-function folioArticleDoc(doc: Doc): FolioDoc {
-  const authors = getDocAuthors(doc);
-  const primary = authorProfiles[authors[0]];
-  return {
-    ...doc,
-    body: doc.source,
-    headings: extractHeadings(doc.source),
-    publishedAt: folioArticleDate(doc.date),
-    data: {
-      ...doc.data,
-      author: primary
-        ? { name: primary.name, avatar: primary.avatar }
-        : undefined,
-    },
-  } as FolioDoc;
-}
-
 function ArticleByline({ doc }: { doc: Doc }) {
   const authors = getDocAuthors(doc);
   return (
@@ -1312,7 +1285,6 @@ function BlogPostPage({
   previous?: Doc;
   next?: Doc;
 }) {
-  const article = useMemo(() => folioArticleDoc(doc), [doc]);
   const location = useLocation();
 
   return (
@@ -1323,26 +1295,26 @@ function BlogPostPage({
         </Link>
         <FolioShareButton title={doc.title} text={doc.description} />
       </div>
-      <div className={article.headings.length ? "folio-article-layout" : undefined}>
-        {article.headings.length ? (
+      <div className={doc.headings.length ? "folio-article-layout" : undefined}>
+        {doc.headings.length ? (
           <details className="folio-article-mobile-toc">
             <summary>本页目录</summary>
-            <FolioToc headings={article.headings} />
+            <FolioToc headings={doc.headings} />
           </details>
         ) : null}
-        <main className={`folio-doc-page${article.headings.length ? " folio-article-main" : ""}`}>
+        <main className={`folio-doc-page${doc.headings.length ? " folio-article-main" : ""}`}>
           <h1>{doc.title}</h1>
           {doc.description ? <p className="folio-lede">{doc.description}</p> : null}
           <ArticleByline doc={doc} />
-          <FolioMarkdown source={doc.source} options={{ removeH1: true }} />
+          <FolioMarkdown source={doc.body} options={{ removeH1: true }} />
           <SiteAuthors />
           <FolioPageNav
-            previous={previous ? folioArticleDoc(previous) : undefined}
-            next={next ? folioArticleDoc(next) : undefined}
+            previous={previous}
+            next={next}
             ariaLabel="博客文章分页"
           />
         </main>
-        {article.headings.length ? <FolioToc headings={article.headings} title="本文目录" /> : null}
+        {doc.headings.length ? <FolioToc headings={doc.headings} title="本文目录" /> : null}
       </div>
     </div>
   );
@@ -1414,7 +1386,10 @@ function DocPage({ path }: { path: string }) {
   const index = scopedArticleDocs.findIndex((item) => item.path === doc.path);
   const previous = index > 0 ? scopedArticleDocs[index - 1] : undefined;
   const next = index >= 0 ? scopedArticleDocs[index + 1] : undefined;
-  const html = useMemo(() => renderMarkdown(doc.source), [doc.source]);
+  const html = useMemo(
+    () => doc.root === "blogs" ? "" : renderMarkdown(doc.body),
+    [doc.root, doc.body],
+  );
   if (doc.root === "blogs") {
     return <BlogPostPage doc={doc} previous={previous} next={next} />;
   }

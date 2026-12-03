@@ -34,10 +34,8 @@ const homeProductDescription =
 
 type StaticDoc = FolioDoc & {
   root: string;
-  source: string;
   authors: string[];
   readTime?: string;
-  image?: string;
   merge?: string;
   mergeIndex?: boolean;
 };
@@ -85,18 +83,13 @@ function staticDocs(docs: FolioDoc[]): StaticDoc[] {
     return {
       ...doc,
       root: doc.path.split("/")[1] || "docs",
-      source: doc.body,
       authors:
         dataString(doc.data, "writingMode") === "co-authored"
           ? [MIRA_AUTHORS.tomz.name, MIRA_AUTHORS.mira.name]
           : explicitAuthors.length
             ? explicitAuthors
             : [MIRA_AUTHORS.tomz.name],
-      readTime:
-        dataString(doc.data, "readTime") ||
-        dataString(doc.data, "readtime") ||
-        dataString(doc.data, "read_time"),
-      image: doc.cover || dataString(doc.data, "image"),
+      readTime: dataString(doc.data, "readTime"),
       merge: dataString(doc.data, "merge"),
       mergeIndex: dataString(doc.data, "mergeIndex") === "true",
     };
@@ -109,11 +102,10 @@ function staticDocs(docs: FolioDoc[]): StaticDoc[] {
       const source = parsed
         .filter((section: StaticDoc) => section.merge === doc.merge)
         .sort((left: StaticDoc, right: StaticDoc) => left.order - right.order)
-        .map((section: StaticDoc) => section.source)
+        .map((section: StaticDoc) => section.body)
         .join("\n\n");
       return {
         ...doc,
-        source,
         body: source,
         headings: extractHeadings(source),
       };
@@ -287,7 +279,7 @@ function documentBody(
   docs: StaticDoc[],
 ): string {
   const body = canonicalizeInternalHtmlLinks(
-    renderFolioMarkdown(doc.source, { removeH1: true }),
+    renderFolioMarkdown(doc.body, { removeH1: true }),
     context,
   );
   const main = `<main class="doc-main seo-static-content"><div class="doc-eyebrow">${folioEscapeHtml(doc.group)} · ${String(doc.order).padStart(2, "0")}</div><div class="doc-title-block"><h1>${folioEscapeHtml(doc.title)}</h1>${doc.description ? `<p class="doc-lede">${folioEscapeHtml(doc.description)}</p>` : ""}</div><article class="markdown">${body}</article>${pageNavigation(previous, next, context)}</main>`;
@@ -346,7 +338,7 @@ function articleBody(
   context: FolioStaticBuildContext,
 ): string {
   const body = canonicalizeInternalHtmlLinks(
-    renderFolioMarkdown(doc.source, { removeH1: true }),
+    renderFolioMarkdown(doc.body, { removeH1: true }),
     context,
   );
   const articleMain = `<main class="folio-doc-page${doc.headings.length ? " folio-article-main" : ""}"><h1>${folioEscapeHtml(doc.title)}</h1>${doc.description ? `<p class="folio-lede">${folioEscapeHtml(doc.description)}</p>` : ""}${articleByline(doc)}<article class="folio-markdown">${body}</article>${staticSiteAuthors()}${articlePageNavigation(previous, next, context)}</main>`;
@@ -441,7 +433,7 @@ function imageUrl(
   doc: StaticDoc | undefined,
   context: FolioStaticBuildContext,
 ): string {
-  const image = doc?.image?.trim() || "mira-logo.png";
+  const image = doc?.cover?.trim() || "mira-logo.png";
   if (/^https?:\/\//i.test(image)) return image;
   return folioAbsoluteAssetUrl(
     context.config.siteUrl || "",
@@ -621,7 +613,7 @@ function routes(context: FolioStaticBuildContext): FolioStaticRoute[] {
           ? articleBody(doc, previous, next, context)
           : documentBody(doc, previous, next, context, docs),
       type: "article",
-      image: doc.image,
+      image: doc.cover,
       jsonLd: documentJsonLd(doc, context),
       doc,
     });
