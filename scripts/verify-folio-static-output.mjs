@@ -7,7 +7,8 @@ const root = process.cwd();
 const pagesRoot = resolve(root, "src/pages");
 const distRoot = resolve(root, "dist");
 const siteUrl = "https://mira.tomz.io";
-const expectedBase = `/${(process.env.EXPECTED_BASE || "uichat-mira-docs").replace(/^\/+|\/+$/g, "")}`;
+const baseSegment = (process.env.EXPECTED_BASE ?? "uichat-mira-docs").replace(/^\/+|\/+$/g, "");
+const expectedBase = baseSegment ? `/${baseSegment}` : "";
 
 function markdownFiles(directory) {
   if (!existsSync(directory)) return [];
@@ -97,14 +98,18 @@ if (existsSync(legacyMobileMarkdown)) {
   failures.push("Mira Mobile landing page 不应再由 Markdown 实现");
 }
 
-const legacyHrefPattern =
-  /href="(?:https:\/\/mira\.tomz\.io)?\/(?:(?:docs\/about)(?:\/|")|about\/|(?:docs\/)?(?:philosophy|product|configuration|status|architecture|engineering)(?:\/|"))/;
+function isLegacyDocPath(path) {
+  const normalized = path.replace(/\/+$/, "");
+  return normalized.startsWith("/about/") ||
+    normalized === "/docs/about" ||
+    normalized.startsWith("/docs/about/") ||
+    legacyDocRoots.some((root) => [root, `/docs${root}`].some(
+      (prefix) => normalized === prefix || normalized.startsWith(`${prefix}/`),
+    ));
+}
 
 for (const route of visibleRoutes) {
-  if (
-    route.startsWith("/about/") ||
-    legacyDocRoots.some((root) => route === root || route.startsWith(`${root}/`))
-  ) {
+  if (isLegacyDocPath(route)) {
     failures.push(`仍生成旧文档路由: ${route}`);
   }
   const file = routeFile(route);
@@ -113,17 +118,18 @@ for (const route of visibleRoutes) {
     continue;
   }
   const html = readFileSync(file, "utf8");
-  if (legacyHrefPattern.test(html)) {
-    failures.push(`静态页面仍包含旧文档链接: ${route}`);
-  }
   const internalHrefs = [...html.matchAll(/href="([^"]+)"/g)].map((match) => match[1]);
   for (const href of internalHrefs) {
-    if (!href.startsWith("/")) continue;
-    const [hrefPath] = href.split(/[?#]/, 1);
+    const localHref = href.startsWith(`${siteUrl}/`) ? href.slice(siteUrl.length) : href;
+    if (!localHref.startsWith("/") || localHref.startsWith("//")) continue;
+    const [hrefPath] = localHref.split(/[?#]/, 1);
     const withoutBase =
-      expectedBase !== "/" && hrefPath.startsWith(`${expectedBase}/`)
+      expectedBase && hrefPath.startsWith(`${expectedBase}/`)
         ? hrefPath.slice(expectedBase.length)
         : hrefPath;
+    if (isLegacyDocPath(withoutBase)) {
+      failures.push(`静态页面仍包含旧文档链接: ${route} -> ${withoutBase}`);
+    }
     if (
       withoutBase !== "/" &&
       visibleRoutes.has(withoutBase) &&
