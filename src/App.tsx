@@ -8,8 +8,8 @@ import {
 } from "react";
 import { marked } from "marked";
 import {
+  FolioArticleReader,
   FolioHeader,
-  FolioMarkdown,
   FolioPageNav,
   FolioShareButton,
   FolioToc,
@@ -1114,7 +1114,6 @@ function BlogPostPage({
   next?: Doc;
 }) {
   const location = useLocation();
-  const mobileTocRef = useRef<HTMLDetailsElement>(null);
 
   return (
     <div className="mira-folio-article">
@@ -1124,29 +1123,17 @@ function BlogPostPage({
         </Link>
         <FolioShareButton title={doc.title} text={doc.description} />
       </div>
-      <div className={doc.headings.length ? "folio-article-layout" : undefined}>
-        {doc.headings.length ? (
-          <details ref={mobileTocRef} className="folio-article-mobile-toc">
-            <summary>本页目录</summary>
-            <FolioToc headings={doc.headings} onNavigate={() => {
-              if (mobileTocRef.current) mobileTocRef.current.open = false;
-            }} />
-          </details>
-        ) : null}
-        <main className={`folio-doc-page${doc.headings.length ? " folio-article-main" : ""}`}>
-          <h1>{doc.title}</h1>
-          {doc.description ? <p className="folio-lede">{doc.description}</p> : null}
-          <ArticleByline doc={doc} />
-          <FolioMarkdown source={doc.body} options={{ removeH1: true }} />
-          <SiteAuthors />
-          <FolioPageNav
-            previous={previous}
-            next={next}
-            ariaLabel="博客文章分页"
-          />
-        </main>
-        {doc.headings.length ? <FolioToc headings={doc.headings} title="本文目录" /> : null}
-      </div>
+      <FolioArticleReader
+        doc={doc}
+        metadata={<ArticleByline doc={doc} />}
+        desktopTocTitle="本文目录"
+        footer={
+          <>
+            <SiteAuthors />
+            <FolioPageNav previous={previous} next={next} ariaLabel="博客文章分页" />
+          </>
+        }
+      />
     </div>
   );
 }

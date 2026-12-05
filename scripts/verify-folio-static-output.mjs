@@ -363,6 +363,28 @@ if (blogEntry) {
   }
 }
 
+const articleBylineFixtures = new Map([
+  ["/blogs/engineering/when-agents-write-code-what-should-we-govern", ["Tomz Dang", "Mira"]],
+  ["/blogs/dev-log/mira-stability-weekly-2026-11-27", ["Mira"]],
+]);
+for (const [route, expectedAuthors] of articleBylineFixtures) {
+  const file = routeFile(route);
+  if (!existsSync(file)) {
+    failures.push(`博客署名验收缺少页面: ${route}`);
+    continue;
+  }
+  const html = readFileSync(file, "utf8");
+  const bylineStart = html.indexOf('class="folio-doc-meta mira-article-byline"');
+  const bodyStart = html.indexOf('<article class="folio-markdown">', bylineStart);
+  const authorsStart = html.indexOf('class="mira-site-authors"', bodyStart);
+  const byline = html.slice(bylineStart, bodyStart);
+  const authors = [...byline.matchAll(/class="folio-doc-meta__name">([^<]+)</g)].map((match) => match[1]);
+  if (bylineStart < 0 || bodyStart < bylineStart || authorsStart < bodyStart ||
+      JSON.stringify(authors) !== JSON.stringify(expectedAuthors)) {
+    failures.push(`博客静态阅读器没有保留独立的文章署名/本站作者及顺序: ${route}`);
+  }
+}
+
 if (existsSync(sitemapPath)) {
   const sitemap = readFileSync(sitemapPath, "utf8");
   for (const route of visibleRoutes) {
