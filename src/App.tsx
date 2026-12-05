@@ -3,6 +3,7 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
   type KeyboardEvent as ReactKeyboardEvent,
   type SyntheticEvent,
 } from "react";
@@ -536,11 +537,28 @@ function SearchOverlay({
   );
 }
 
+// Folio 0.3 puts its built-in share tool in the mobile menu. Use the
+// header's actions slot only above the same breakpoint for desktop sharing.
+const desktopHeaderQuery = "(width > 780px)";
+function subscribeDesktopHeader(onChange: () => void) {
+  const media = window.matchMedia(desktopHeaderQuery);
+  media.addEventListener("change", onChange);
+  return () => media.removeEventListener("change", onChange);
+}
+const getDesktopHeader = () => window.matchMedia(desktopHeaderQuery).matches;
+
 function RoutedApp() {
   const location = useLocation();
   const navigate = useNavigate();
   const currentPath = decodedPathname(location.pathname);
   const currentDoc = allDocs.find((doc) => doc.path === currentPath);
+  const hasDesktopHeader = useSyncExternalStore(subscribeDesktopHeader, getDesktopHeader, () => false);
+  const article = currentDoc?.root === "blogs" ? currentDoc : undefined;
+  const navigation = useMemo(() => article && location.search
+    ? headerConfig.navigation.map((item) => item.href === "/blogs"
+      ? { ...item, href: `/blogs/${location.search}`, activeMatch: ["/blogs"] }
+      : item)
+    : headerConfig.navigation, [article, location.search]);
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [darkMode, setDarkMode] = useState(() => {
@@ -589,7 +607,11 @@ function RoutedApp() {
     <>
       <FolioHeader
         config={headerConfig}
+        navigation={navigation}
         currentDoc={currentDoc}
+        actions={article && hasDesktopHeader
+          ? <FolioShareButton title={article.title} text={article.description} className="folio-icon-button" compact />
+          : undefined}
         shareEnabled={Boolean(currentDoc && currentDoc.path !== mobileLandingMeta.path)}
         onSearch={openSearch}
         onToggleTheme={toggleTheme}
@@ -899,9 +921,11 @@ function DocsLayout() {
         {!isBlogArea && currentArea ? (
           <AreaDocNav area={currentArea} current={currentPath} />
         ) : null}
-        <main className={`doc-main${isBlogArea ? " blog-main" : ""}${currentDoc?.root === "blogs" ? " blog-article-frame" : ""}`}>
-          <Outlet />
-        </main>
+        {currentDoc?.root === "blogs" ? <Outlet /> : (
+          <main className={`doc-main${isBlogArea ? " blog-main" : ""}`}>
+            <Outlet />
+          </main>
+        )}
         {!isBlogArea && currentDoc ? <FolioToc headings={currentDoc.legacyHeadings} /> : null}
       </div>
       {isBlogArea && <Footer className="blog-footer" />}
@@ -1113,28 +1137,18 @@ function BlogPostPage({
   previous?: Doc;
   next?: Doc;
 }) {
-  const location = useLocation();
-
   return (
-    <div className="mira-folio-article">
-      <div className="mira-folio-article__topline">
-        <Link className="mira-folio-article__back" to={{ pathname: "/blogs", search: location.search }}>
-          ← 返回博客
-        </Link>
-        <FolioShareButton title={doc.title} text={doc.description} />
-      </div>
-      <FolioArticleReader
-        doc={doc}
-        metadata={<ArticleByline doc={doc} />}
-        desktopTocTitle="本文目录"
-        footer={
-          <>
-            <SiteAuthors />
-            <FolioPageNav previous={previous} next={next} ariaLabel="博客文章分页" />
-          </>
-        }
-      />
-    </div>
+    <FolioArticleReader
+      doc={doc}
+      metadata={<ArticleByline doc={doc} />}
+      desktopTocTitle="本文目录"
+      footer={
+        <>
+          <SiteAuthors />
+          <FolioPageNav previous={previous} next={next} ariaLabel="博客文章分页" />
+        </>
+      }
+    />
   );
 }
 function AreaPage({ area }: { area: SiteArea }) {

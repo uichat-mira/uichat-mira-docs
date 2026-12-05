@@ -1,38 +1,4 @@
-/* Mira blog detail now consumes Folio's native article reading surfaces.
-   This file only owns the host bridge and Mira's two-author editorial credit. */
-
-.mira-folio-article{
-  --folio-header-height:var(--top-nav-height);
-  padding-top:22px;
-}
-
-.mira-folio-article__topline{
-  display:flex;
-  width:min(1180px,calc(100% - 48px));
-  margin:0 auto 4px;
-  align-items:center;
-  justify-content:space-between;
-  gap:16px;
-}
-
-.mira-folio-article__back{
-  color:var(--muted);
-  font-size:13px;
-}
-
-.mira-folio-article__back:hover{color:var(--ink)}
-
-.mira-folio-article .folio-doc-page{
-  padding-top:36px;
-}
-
-.mira-folio-article .folio-doc-page>h1{
-  color:var(--ink);
-}
-
-.mira-folio-article .folio-lede{
-  color:var(--muted);
-}
+/* Mira-specific article byline and site-author credits. */
 
 .mira-article-byline{
   margin-top:18px;
@@ -98,27 +64,16 @@
   line-height:1.65;
 }
 
-@media(max-width:1000px){
-  .mira-folio-article__topline{
-    width:min(820px,calc(100% - 32px));
-  }
-}
-
-@media(max-width:760px){
-  /* Folio's reader already supplies the mobile article gutters. */
-  .docs-app .blog-article-frame{padding:0}
-  .mira-folio-article__topline{display:none}
-}
-
 @media(max-width:640px){
-  .mira-folio-article{
-    padding-top:14px;
-  }
-  .mira-folio-article .folio-doc-page{
-    padding-top:28px;
-  }
   .mira-site-authors__grid{
     grid-template-columns:1fr;
     gap:24px;
   }
+}
+
+/* The pre-rendered header has no menu toggle. Keep its existing blog link
+   visible on narrow article pages without adding another return control. */
+@media(max-width:820px){
+  .seo-static-header:has(+ .blog-app) .menu{display:flex}
+  .seo-static-header:has(+ .blog-app) .menu li:not(:has(a[href$="/blogs/"])){display:none}
 }
