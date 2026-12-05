@@ -361,6 +361,9 @@ if (blogEntry) {
     if (html.includes("mira-folio-article__topline")) {
       failures.push(`博客静态页仍包含自写返回条: ${route}`);
     }
+    if (!/<nav class="folio-page-nav" aria-label="博客文章分页">.*?href="[^"]+"/.test(html)) {
+      failures.push(`博客静态页缺少文章翻页链接: ${route}`);
+    }
     if (doc.date && !html.includes(String(doc.date))) {
       failures.push(`博客静态页缺少发布日期: ${route}`);
     }

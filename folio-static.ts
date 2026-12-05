@@ -8,6 +8,7 @@ import {
   folioAbsoluteRouteUrl,
   folioEscapeHtml,
   renderFolioStaticArticleReader,
+  renderFolioStaticPageNav,
   renderFolioStaticToc,
   type FolioStaticBuildContext,
   type FolioStaticBuildOptions,
@@ -264,21 +265,6 @@ function documentBody(
   return `${staticSiteHeader(context)}<div class="docs-app seo-static-docs-app"><div class="docs-shell">${staticDocNav(doc, docs, context)}${main}${renderFolioStaticToc(doc.headings)}</div></div>`;
 }
 
-function articlePageNavigation(
-  previous: StaticDoc | undefined,
-  next: StaticDoc | undefined,
-  context: FolioStaticBuildContext,
-): string {
-  if (!previous && !next) return "";
-  const previousLink = previous
-    ? `<a class="folio-page-nav__previous" href="${docHref(previous.path, context)}"><span>上一篇</span><strong>${folioEscapeHtml(previous.title)}</strong></a>`
-    : "<span></span>";
-  const nextLink = next
-    ? `<a class="folio-page-nav__next" href="${docHref(next.path, context)}"><span>下一篇</span><strong>${folioEscapeHtml(next.title)}</strong></a>`
-    : "<span></span>";
-  return `<nav class="folio-page-nav" aria-label="博客文章分页">${previousLink}${nextLink}</nav>`;
-}
-
 function articleByline(doc: StaticDoc): string {
   const authors = doc.authors
     .map(
@@ -311,7 +297,10 @@ function articleBody(
   const reading = renderFolioStaticArticleReader(doc, {
     markdownHtml: body,
     metadataHtml: articleByline(doc),
-    footerHtml: staticSiteAuthors() + articlePageNavigation(previous, next, context),
+    footerHtml: staticSiteAuthors() + renderFolioStaticPageNav(context, doc, {
+      pageNeighbors: { previous, next },
+      ariaLabel: "博客文章分页",
+    }),
     mobileTocTitle: "本文目录",
     desktopTocTitle: "本文目录",
   });
