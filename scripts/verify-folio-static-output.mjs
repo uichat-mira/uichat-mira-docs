@@ -374,6 +374,7 @@ if (blogEntry) {
 }
 
 const articleBylineFixtures = new Map([
+  ["/blogs/dev-log/mira-october-development-retrospective", ["Mira", "Tomz Dang"]],
   ["/blogs/engineering/when-agents-write-code-what-should-we-govern", ["Tomz Dang", "Mira"]],
   ["/blogs/dev-log/mira-stability-weekly-2026-11-27", ["Mira"]],
 ]);
@@ -392,6 +393,13 @@ for (const [route, expectedAuthors] of articleBylineFixtures) {
   if (bylineStart < 0 || bodyStart < bylineStart || authorsStart < bodyStart ||
       JSON.stringify(authors) !== JSON.stringify(expectedAuthors)) {
     failures.push(`博客静态阅读器没有保留独立的文章署名/本站作者及顺序: ${route}`);
+  }
+  const articleSchema = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+    .map((match) => JSON.parse(match[1]))
+    .find((entry) => Array.isArray(entry.author));
+  const structuredAuthors = articleSchema?.author.map((author) => author.name);
+  if (JSON.stringify(structuredAuthors) !== JSON.stringify(expectedAuthors)) {
+    failures.push(`博客的结构化署名顺序与文章不一致: ${route}`);
   }
 }
 

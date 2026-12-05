@@ -88,7 +88,7 @@ function staticDocs(docs: FolioDoc[]): StaticDoc[] {
       ...doc,
       root: doc.path.split("/")[1] || "docs",
       authors:
-        dataString(doc.data, "writingMode") === "co-authored"
+        dataString(doc.data, "writingMode") === "co-authored" && new Set(explicitAuthors).size < 2
           ? [MIRA_AUTHORS.tomz.name, MIRA_AUTHORS.mira.name]
           : explicitAuthors.length
             ? explicitAuthors
