@@ -354,6 +354,13 @@ if (blogEntry) {
     if (!html.includes('class="top-nav docs-header seo-static-header"')) {
       failures.push(`博客静态页缺少站点导航: ${route}`);
     }
+    const blogIndexHref = expectedBase === "/" ? "/blogs/" : `${expectedBase}/blogs/`;
+    if (!html.includes(`<a href="${blogIndexHref}">博客</a>`)) {
+      failures.push(`博客静态页的站点导航缺少博客入口: ${route}`);
+    }
+    if (html.includes("mira-folio-article__topline")) {
+      failures.push(`博客静态页仍包含自写返回条: ${route}`);
+    }
     if (doc.date && !html.includes(String(doc.date))) {
       failures.push(`博客静态页缺少发布日期: ${route}`);
     }
