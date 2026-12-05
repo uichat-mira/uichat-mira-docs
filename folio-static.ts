@@ -7,6 +7,7 @@ import {
   folioAbsoluteAssetUrl,
   folioAbsoluteRouteUrl,
   folioEscapeHtml,
+  renderFolioStaticArticleReader,
   renderFolioStaticToc,
   type FolioStaticBuildContext,
   type FolioStaticBuildOptions,
@@ -307,11 +308,13 @@ function articleBody(
     renderFolioMarkdown(doc.body, { removeH1: true }),
     context,
   );
-  const articleMain = `<main class="folio-doc-page${doc.headings.length ? " folio-article-main" : ""}"><h1>${folioEscapeHtml(doc.title)}</h1>${doc.description ? `<p class="folio-lede">${folioEscapeHtml(doc.description)}</p>` : ""}${articleByline(doc)}<article class="folio-markdown">${body}</article>${staticSiteAuthors()}${articlePageNavigation(previous, next, context)}</main>`;
-  const toc = renderFolioStaticToc(doc.headings, { title: "本文目录" });
-  const reading = toc
-    ? `<div class="folio-article-layout"><details class="folio-article-mobile-toc"><summary>本页目录</summary>${toc}</details>${articleMain}${toc}</div>`
-    : articleMain;
+  const reading = renderFolioStaticArticleReader(doc, {
+    markdownHtml: body,
+    metadataHtml: articleByline(doc),
+    footerHtml: staticSiteAuthors() + articlePageNavigation(previous, next, context),
+    mobileTocTitle: "本文目录",
+    desktopTocTitle: "本文目录",
+  });
   const main = `<div class="doc-main seo-static-content mira-folio-article blog-article-frame"><div class="mira-folio-article__topline"><a class="mira-folio-article__back" href="${docHref("/blogs", context)}">← 返回博客</a></div>${reading}</div>`;
   return `${staticSiteHeader(context)}<div class="docs-app blog-app seo-static-docs-app"><div class="docs-shell blog-shell">${main}</div></div>`;
 }
