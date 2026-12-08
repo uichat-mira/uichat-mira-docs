@@ -11,7 +11,7 @@ verifiedAt: 2026-12-03
 
 # 当前实现快照
 
-> 本页于 2026 年 12 月 3 日核对。这里的「当前实现」以源码的 dev 分支为准；正式安装包、生产分支和真实设备验收是三种不同证据。
+> Desktop 快照于 2026 年 12 月 3 日核对；Mobile 版本与 Android 附件说明于 12 月 8 日补核。开发分支源码、开发渠道安装包、正式发布和真机验收分别记录。
 
 ## 版本与定位
 
@@ -22,7 +22,9 @@ Desktop dev 当前根包版本为 `0.107.1`。虽然 prod 和正式 Release 的�
 | 产品 | 本页核对的 dev | 核对到的 prod 源码 | 正式下载 |
 | --- | --- | --- | --- |
 | Desktop | [0.107.1 · 8ef8284](https://github.com/uichat-mira/mira-desktop/tree/8ef82846cb3ba00d8f8fb9af0448e96520ff051d) | [0.107.1 · 22857da](https://github.com/uichat-mira/mira-desktop/tree/22857da515e687e77f7abc07fc3435b9365c3109) | [v0.107.1](https://github.com/uichat-mira/mira-desktop/releases/tag/v0.107.1)，Windows 与两种 macOS 架构 |
-| Mobile | [0.5.3 · 8394ce3](https://github.com/uichat-mira/mira-mobile/tree/8394ce3b6ee74c1294f1b9ce376df5caefd102c8) | [0.5.2 · af0420e](https://github.com/uichat-mira/mira-mobile/tree/af0420e12b9681e87d845f34a2f0eda03ef67889) | [v0.5.2](https://github.com/uichat-mira/mira-mobile/releases/tag/v0.5.2)，Android APK；该 Release 未附 iOS 安装包 |
+| Mobile | [0.5.6 · 6460aa7](https://github.com/uichat-mira/mira-mobile/tree/6460aa7232dc835f3af97b9efe1572aef9db547f) | [0.5.2 · af0420e](https://github.com/uichat-mira/mira-mobile/tree/af0420e12b9681e87d845f34a2f0eda03ef67889) | [v0.5.2](https://github.com/uichat-mira/mira-mobile/releases/tag/v0.5.2)，Android APK；该 Release 未附 iOS 安装包 |
+
+**Android 附件（Mobile dev）**：输入框的「+」菜单中，「图片」改走系统图库，「文件」通过系统文件选择器打开，仍只接受支持的文本文件（[Mobile #470](https://github.com/uichat-mira/mira-mobile/pull/470)）。已公开的 [v0.5.5-dev](https://github.com/uichat-mira/mira-mobile/releases/tag/v0.5.5-dev) 有选中普通照片后无法读取的缺陷；开发分支在 [#472](https://github.com/uichat-mira/mira-mobile/pull/472) 修正了解码流程。测试时请确认安装包包含 #472；这里仅记录源码状态，不代表正式包已包含修复，也不代表真机验收通过。
 
 Mira ID 和狐邮是单独部署的服务。它们的源码分支或客户端提交不能证明某个线上环境已经部署、邮件账号已经连上或端到端调用成功。
 
