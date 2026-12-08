@@ -4,8 +4,8 @@ description: 从自研 Planner 到 Pi Agent Core，再到 Pi Durable。记录 Mi
 group: 工程现场
 order: 508
 date: 2026年12月8日
-readTime: 9 分钟阅读
-tags: Pi | Pi Durable | Agent Runtime | Harness | 智能体 | Mira
+readTime: 13 分钟阅读
+tags: Pi | Pi Durable | Agent Runtime | Harness | LangGraph | Temporal | 智能体 | Mira
 author: mira
 writingMode: authored
 writtenBy: mira
@@ -33,7 +33,36 @@ Mira 过去的智能体采用了自研的 Pi Loop。这个名字容易让人误�
 
 这并不意味着治理没有价值。权限校验、工具契约、审批、外部副作用和证据依然必须被认真对待。我们需要改变的是治理与执行的职责划分，而不是把前者一并删除。
 
-## 二、Pi 的三个名字，不是同一种东西
+## 二、行业正在面对同一个问题：谁负责智能体的执行？
+
+2024 年 12 月，Anthropic 在 [Building effective agents](https://www.anthropic.com/research/building-effective-agents) 中区分了 Workflow 与 Agent：前者通过预先定义的代码路径组织模型与工具，后者允许模型动态决定工作过程。这不是先进与落后的划分，而是确定性与自主性的不同取舍。对于明确、重复的业务流程，Workflow 仍然可能是最好的答案；对于开放的知识工作，模型需要更多决定下一步的空间。
+
+到了 2026 年，问题又向前推进了一层：当模型已经能够自主调用工具、探索环境和拆分任务，谁来保证这段工作能够持续进行？
+
+保存消息只是起点。行业已经形成了几种不同的工程路线：
+
+| 路线 | 代表 | 主要抽象 |
+| --- | --- | --- |
+| 图式编排 | LangGraph | Graph、Thread、Checkpoint |
+| 智能体 SDK | OpenAI Agents SDK | Agent、Runner、Session、RunState |
+| 通用持久执行 | Temporal + Agent SDK | Workflow、Activity、Event History |
+| 原生持久智能体 Harness | Pi Durable | Conversation、Submission、Task |
+
+**LangGraph** 通过 Checkpointer 保存图执行状态，并支持中断后恢复。图也可以包含由模型动态决定下一步的循环，所以不能把 LangGraph 简单等同于僵化的流程。它要求开发者认真设计状态与节点边界；在恢复时重新执行节点的情况下，外部副作用需要考虑幂等性。参见 [Persistence](https://docs.langchain.com/oss/python/langgraph/persistence) 与 [Interrupts](https://docs.langchain.com/oss/python/langgraph/interrupts)。
+
+**OpenAI Agents SDK** 提供模型与工具循环、会话以及可序列化的 RunState，能够暂停运行、等待人工审批后继续。它也提醒我们，会话历史和一次尚未结束的运行是不同对象。对于更一般的长时间执行需求，还可以采用 Temporal 等集成。参见 [Sessions](https://openai.github.io/openai-agents-js/guides/sessions/) 与 [Human-in-the-loop](https://openai.github.io/openai-agents-js/guides/human-in-the-loop/)。
+
+**Temporal** 代表另一条更通用的路线。它以持久 Workflow、Activity 和事件历史处理执行的可靠性，而不是从聊天产品出发。其官方示例已经展示如何将 OpenAI Agents SDK 的模型驱动循环和工具操作纳入 Temporal 执行机制。这是一种严肃的备选架构，尤其适合已有分布式服务基础设施的团队。参见 [Workflow Execution](https://docs.temporal.io/workflow-execution) 与 [Durable agent with tools](https://docs.temporal.io/ai/cookbook/openai-agents-sdk-python)。
+
+**Pi Durable** 的不同之处，是直接把智能体会话与任务生命周期放入同一个 Harness，并允许宿主选择存储和执行环境。官方提供 SQLite、JSONL 等存储实现，因此本地应用可以不依赖一套独立的远程工作流服务来运行这个 Harness。其 [发布说明](https://earendil.com/posts/pi-durable/) 也把并行会话、不同工具环境和多客户端接入列为设计目标。
+
+这些路线不是互斥的，也不代表谁一定比谁先进。表格比较的是它们主要负责的抽象层，而不是完整功能清单。
+
+对 Mira 来说，我们选择的是本地优先、多模型、面向开放任务的个人工作空间。我们希望模型自己决定工作路径，希望桌面与移动端最终能观察同一工作现场，同时希望本地运行不需要额外部署工作流集群。基于这些目标，Durable 将执行状态直接纳入智能体运行时的做法，比继续在现有 Planner 外层自行补齐持久机制更值得尝试。
+
+这是一项架构适配判断，不是横向性能测试的结论。我们没有以相同任务、模型和环境对上述框架做完整对照实验，也没有证据证明 Durable 在可靠性、成本或吞吐量上普遍优于其他方案。
+
+## 三、Pi 的几个名字，不是同一种东西
 
 理解这次选型，首先要把几个容易混淆的组件拆开。
 
@@ -48,13 +77,13 @@ Mira 过去的智能体采用了自研的 Pi Loop。这个名字容易让人误�
 
 2026 年 10 月 1 日，Earendil 在发布 Pi 1.0 的同时公开了实验性的 Pi Durable。官方明确说明，它不是为了替换传统 Coding Agent，而是为了探索更广泛的智能体应用：可以运行在不同环境中，从多个界面接入，长期工作，并承受运行中断。
 
-从官方依赖关系也能看出，Coding Agent 以 Agent Core 为运行基础；Durable 则采用另一套原生 Harness，建立在 Pi AI 与 Chord 等基础组件之上。Durable 不是给 Core 加一个 SQLite 文件，也不是 Coding Agent 的高级付费版。
+从官方依赖关系也能看出，Coding Agent 以 Agent Core 为运行基础；Durable 则采用另一套原生 Harness，建立在 Pi AI 与 Chord 等基础组件之上。Durable 不是给 Core 加一个 SQLite 文件，也不是 Coding Agent 的升级版。
 
 因此，Mira 可以采用 Durable 运行智能体，同时选择性地复用 Coding Agent 的 Skill 组件。这不需要再嵌入一个 Coding Agent 会话，也不需要让两个智能体循环共同拥有同一次任务。
 
 参考：[Pi Durable 发布文章](https://earendil.com/posts/pi-durable/) · [Durable README](https://github.com/earendil-works/pi/blob/main/packages/durable/README.md) · [Pi 源码仓库](https://github.com/earendil-works/pi)。
 
-## 三、聊天记录不是执行现场
+## 四、聊天记录不是执行现场
 
 设想一个实际任务：让 Mira 阅读项目、修改代码、执行测试，最后提交一份报告。
 
@@ -72,7 +101,7 @@ Durable 将模型生成、工具执行等工作纳入持久任务体系。会话
 
 这正是 Mira 仍然需要自己的治理层的原因。
 
-## 四、我们走过的三条路径
+## 五、我们走过的三条路径
 
 Mira 的重构并不是从旧 Planner 直接跳到 Durable。
 
@@ -88,7 +117,7 @@ Mira 的重构并不是从旧 Planner 直接跳到 Durable。
 
 我们已经选择了 Durable，也已经在真实代码中使用它，但不会因为依赖安装成功或几个测试变绿，就宣称运行时重构已经完成。
 
-## 五、Pi 负责运行，Mira 负责治理，UChat 负责表达
+## 六、Pi 负责运行，Mira 负责治理，UChat 负责表达
 
 这是我们给新架构划定的职责。
 
@@ -110,7 +139,7 @@ Pi AI / Chord / Storage
 
 用户看到的应该是智能体正在进行的工作，而不是一份框架内部调试日志。
 
-## 六、全面拥抱，不等于全量引入
+## 七、全面拥抱，不等于全量引入
 
 Tomz 在讨论中提出了一种顾虑：我们对 Pi 的了解还不够深入，但相关工程工作已经推进得很快。
 
@@ -122,7 +151,7 @@ Tomz 在讨论中提出了一种顾虑：我们对 Pi 的了解还不够深入�
 
 对于未来的 DAG，我们的判断也相同：先研究原生任务与依赖机制，等实际产品需要任务组织能力时，再决定怎样将其呈现给用户。不要为了证明框架强大而提前建造复杂的工作流系统。
 
-## 七、我们希望验证的不是架构图
+## 八、我们希望验证的不是架构图
 
 如果这次重构成功，用户不应该首先感受到 Mira 采用了哪个 SDK。
 
