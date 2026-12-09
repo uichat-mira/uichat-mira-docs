@@ -42,7 +42,7 @@ import { directoryLabels, logoUrl, topNavigationOrder } from "./site.config";
 import {
   allDocs,
   pageDirectories,
-  compareBlogDocs,
+  blogDocsNewestFirst,
   compareDocs,
   slug,
   type Doc,
@@ -942,15 +942,11 @@ function BlogListPage({ area }: { area: SiteArea }) {
   const requestedCategory = new URLSearchParams(location.search).get("category") || "全部";
   const activeCategory = tabs.includes(requestedCategory) ? requestedCategory : "全部";
   const isArchiveView = activeCategory === "归档";
-  const filteredDocs = (
-    activeCategory === "全部"
-      ? area.docs
-      : area.docs.filter((doc) => doc.group === activeCategory)
-  ).sort(compareBlogDocs);
-  const timelineDocs = filteredDocs;
-  const archiveDocs = area.docs
+  const timelineDocs = activeCategory === "全部"
+    ? blogDocsNewestFirst
+    : blogDocsNewestFirst.filter((doc) => doc.group === activeCategory);
+  const archiveDocs = blogDocsNewestFirst
     .filter((doc) => doc.group === "归档")
-    .sort(compareBlogDocs)
     .slice(0, 10);
   const visibleMaintainers = blogMaintainers;
   return (
