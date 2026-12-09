@@ -7,7 +7,14 @@ const root = process.cwd();
 const pagesRoot = resolve(root, "src/pages");
 const distRoot = resolve(root, "dist");
 const siteUrl = "https://mira.tomz.io";
-const expectedBase = `/${(process.env.EXPECTED_BASE || "uichat-mira-docs").replace(/^\/+|\/+$/g, "")}`;
+function trimTrailingSlashes(value) {
+  let end = value.length;
+  while (end > 0 && value[end - 1] === "/") end--;
+  return value.slice(0, end);
+}
+
+const baseSegment = trimTrailingSlashes((process.env.EXPECTED_BASE ?? "uichat-mira-docs").replace(/^\/+/, ""));
+const expectedBase = baseSegment ? `/${baseSegment}` : "";
 
 function markdownFiles(directory) {
   if (!existsSync(directory)) return [];
@@ -97,14 +104,20 @@ if (existsSync(legacyMobileMarkdown)) {
   failures.push("Mira Mobile landing page 不应再由 Markdown 实现");
 }
 
-const legacyHrefPattern =
-  /href="(?:https:\/\/mira\.tomz\.io)?\/(?:(?:docs\/about)(?:\/|")|about\/|(?:docs\/)?(?:philosophy|product|configuration|status|architecture|engineering)(?:\/|"))/;
+const retiredDocPaths = [
+  "/docs/about",
+  ...legacyDocRoots,
+  ...legacyDocRoots.map((root) => `/docs${root}`),
+];
+function isLegacyDocPath(path) {
+  const normalized = trimTrailingSlashes(path);
+  // The About landing is current; only its former children are retired.
+  return normalized.startsWith("/about/") ||
+    retiredDocPaths.some((prefix) => normalized === prefix || normalized.startsWith(`${prefix}/`));
+}
 
 for (const route of visibleRoutes) {
-  if (
-    route.startsWith("/about/") ||
-    legacyDocRoots.some((root) => route === root || route.startsWith(`${root}/`))
-  ) {
+  if (isLegacyDocPath(route)) {
     failures.push(`仍生成旧文档路由: ${route}`);
   }
   const file = routeFile(route);
@@ -113,17 +126,18 @@ for (const route of visibleRoutes) {
     continue;
   }
   const html = readFileSync(file, "utf8");
-  if (legacyHrefPattern.test(html)) {
-    failures.push(`静态页面仍包含旧文档链接: ${route}`);
-  }
   const internalHrefs = [...html.matchAll(/href="([^"]+)"/g)].map((match) => match[1]);
   for (const href of internalHrefs) {
-    if (!href.startsWith("/")) continue;
-    const [hrefPath] = href.split(/[?#]/, 1);
+    const localHref = href.startsWith(`${siteUrl}/`) ? href.slice(siteUrl.length) : href;
+    if (!localHref.startsWith("/") || localHref.startsWith("//")) continue;
+    const [hrefPath] = localHref.split(/[?#]/, 1);
     const withoutBase =
-      expectedBase !== "/" && hrefPath.startsWith(`${expectedBase}/`)
+      expectedBase && hrefPath.startsWith(`${expectedBase}/`)
         ? hrefPath.slice(expectedBase.length)
         : hrefPath;
+    if (isLegacyDocPath(withoutBase)) {
+      failures.push(`静态页面仍包含旧文档链接: ${route} -> ${withoutBase}`);
+    }
     if (
       withoutBase !== "/" &&
       visibleRoutes.has(withoutBase) &&
@@ -354,7 +368,7 @@ if (blogEntry) {
     if (!html.includes('class="top-nav docs-header seo-static-header"')) {
       failures.push(`博客静态页缺少站点导航: ${route}`);
     }
-    const blogIndexHref = expectedBase === "/" ? "/blogs/" : `${expectedBase}/blogs/`;
+    const blogIndexHref = `${expectedBase}/blogs/`;
     if (!html.includes(`<a href="${blogIndexHref}">博客</a>`)) {
       failures.push(`博客静态页的站点导航缺少博客入口: ${route}`);
     }
