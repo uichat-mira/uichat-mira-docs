@@ -7,7 +7,13 @@ const root = process.cwd();
 const pagesRoot = resolve(root, "src/pages");
 const distRoot = resolve(root, "dist");
 const siteUrl = "https://mira.tomz.io";
-const baseSegment = (process.env.EXPECTED_BASE ?? "uichat-mira-docs").replace(/^\/+|\/+$/g, "");
+function trimTrailingSlashes(value) {
+  let end = value.length;
+  while (end > 0 && value[end - 1] === "/") end--;
+  return value.slice(0, end);
+}
+
+const baseSegment = trimTrailingSlashes((process.env.EXPECTED_BASE ?? "uichat-mira-docs").replace(/^\/+/, ""));
 const expectedBase = baseSegment ? `/${baseSegment}` : "";
 
 function markdownFiles(directory) {
@@ -104,7 +110,7 @@ const retiredDocPaths = [
   ...legacyDocRoots.map((root) => `/docs${root}`),
 ];
 function isLegacyDocPath(path) {
-  const normalized = path.replace(/\/+$/, "");
+  const normalized = trimTrailingSlashes(path);
   // The About landing is current; only its former children are retired.
   return normalized.startsWith("/about/") ||
     retiredDocPaths.some((prefix) => normalized === prefix || normalized.startsWith(`${prefix}/`));
