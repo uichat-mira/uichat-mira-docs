@@ -47,3 +47,6 @@
 .markdown .folio-code-frame{margin:0}
 .markdown .folio-code-frame__header{display:none}
 .markdown .folio-table-scroll{max-width:100%;overflow-x:auto}
+
+/* Legacy deep links retain the same header clearance as native headings. */
+.mira-document-fragment{display:block;scroll-margin-top:var(--docs-anchor-offset)}

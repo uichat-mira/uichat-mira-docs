@@ -31,6 +31,7 @@ import {
   authorProfile,
 } from "./src/content/authors";
 
+import { renderMiraDocumentMarkdown } from "./src/content/document-fragments";
 import { mergeFolioHandbookDocs } from "./src/content/folio-handbook";
 
 const homeProductDescription =
@@ -243,7 +244,7 @@ function documentBody(
   docs: StaticDoc[],
 ): string {
   const body = canonicalizeInternalHtmlLinks(
-    renderFolioMarkdown(doc.body, { removeH1: true }),
+    renderMiraDocumentMarkdown(doc.path, doc.body),
     context,
   );
   const pager = renderFolioStaticPageNav(context, doc, {

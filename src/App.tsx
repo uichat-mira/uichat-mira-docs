@@ -15,7 +15,6 @@ import {
   FolioToc,
   FolioTreeNav,
   type FolioContentTree,
-  renderFolioMarkdown,
   searchFolioDocs,
 } from "@uichat-mira/folio";
 import {
@@ -45,7 +44,6 @@ import {
   pageDirectories,
   blogDocsNewestFirst,
   compareDocs,
-  slug,
   type Doc,
 } from "./content/folio-adapter";
 import {
@@ -58,6 +56,7 @@ import {
   MIRA_AUTHOR_KEYS,
   type AuthorKey,
 } from "./content/authors";
+import { renderMiraDocumentMarkdown } from "./content/document-fragments";
 import HomePage from "./pages/HomePage";
 import MobileLandingPage from "./pages/MobileLandingPage";
 import AboutLandingPage from "./pages/AboutLandingPage";
@@ -217,23 +216,6 @@ function canonicalizeInternalHtmlLinks(html: string) {
   return html.replace(/href="(\/[^"]*)"/g, (_match, href: string) => {
     return `href="${canonicalRoutePath(href)}"`;
   });
-}
-function renderMarkdown(source: string) {
-  // The React reader keeps its published fragment IDs, including repeated hyphens.
-  const html = renderFolioMarkdown(source, { removeH1: true, headingAnchors: false });
-  const withAnchors = html.replace(
-    /<h([23])((?:\s[^>]*)?)>([\s\S]*?)<\/h\1>/g,
-    (_, level, attributes, text) => {
-      if (/\bid\s*=\s*["'][^"']+["']/i.test(attributes)) {
-        return `<h${level}${attributes}>${text}</h${level}>`;
-      }
-      const id = slug(text);
-      return id
-        ? `<h${level}${attributes} id="${id}">${text}<a class="md-anchor" href="#${id}">#</a></h${level}>`
-        : `<h${level}${attributes}>${text}</h${level}>`;
-    },
-  );
-  return canonicalizeInternalHtmlLinks(withAnchors);
 }
 function RenderedMarkdown({ html, className = "markdown" }: { html: string; className?: string }) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -521,8 +503,20 @@ function RoutedApp() {
     window.localStorage.setItem("mira-theme", darkMode ? "dark" : "light");
   }, [darkMode]);
   useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [location.pathname]);
+    if (!location.hash) {
+      window.scrollTo(0, 0);
+      return;
+    }
+    let fragment = location.hash.slice(1);
+    try {
+      fragment = decodeURIComponent(fragment);
+    } catch {
+      // Keep the literal fragment for URLs with malformed escape sequences.
+    }
+    const target = document.getElementById(fragment);
+    if (target) target.scrollIntoView();
+    else window.scrollTo(0, 0);
+  }, [location.pathname, location.hash]);
   useEffect(() => {
     document.title = `${getPageTitle(location.pathname)} · ${siteTitle}`;
   }, [location.pathname]);
@@ -812,7 +806,7 @@ function AreaDocNav({ area, current }: { area: SiteArea; current: string }) {
   );
 }
 function MobileDocsBar({ currentDoc, tocOpen, onMenu, onToc }: { currentDoc?: Doc; tocOpen: boolean; onMenu: () => void; onToc: () => void }) {
-  const hasToc = Boolean(currentDoc?.legacyHeadings.length);
+  const hasToc = Boolean(currentDoc?.directoryHeadings.length);
   return <div className="docs-mobile-bar">
     <button type="button" onClick={onMenu} aria-label="打开文档菜单"><Menu size={15} aria-hidden="true" />菜单</button>
     <button type="button" onClick={onToc} disabled={!hasToc} aria-expanded={hasToc ? tocOpen : undefined} aria-controls={hasToc ? "mobile-page-toc" : undefined}>
@@ -833,7 +827,7 @@ function MobilePageToc({ doc, onClose }: { doc: Doc; onClose: () => void }) {
           <X size={17} aria-hidden="true" />
         </button>
       </div>
-      <FolioToc headings={doc.legacyHeadings} title="页面导航" onNavigate={onClose} />
+      <FolioToc headings={doc.directoryHeadings} title="页面导航" onNavigate={onClose} />
     </div>
   );
 }
@@ -868,7 +862,7 @@ function DocsLayout() {
             <Outlet />
           </main>
         )}
-        {!isBlogArea && currentDoc ? <FolioToc headings={currentDoc.legacyHeadings} /> : null}
+        {!isBlogArea && currentDoc ? <FolioToc headings={currentDoc.directoryHeadings} /> : null}
       </div>
       {isBlogArea && <Footer className="blog-footer" />}
     </div>
@@ -1157,8 +1151,8 @@ function DocPage({ path }: { path: string }) {
   const previous = index > 0 ? scopedArticleDocs[index - 1] : undefined;
   const next = index >= 0 ? scopedArticleDocs[index + 1] : undefined;
   const html = useMemo(
-    () => doc.root === "blogs" ? "" : renderMarkdown(doc.body),
-    [doc.root, doc.body],
+    () => doc.root === "blogs" ? "" : canonicalizeInternalHtmlLinks(renderMiraDocumentMarkdown(doc.path, doc.body)),
+    [doc.root, doc.path, doc.body],
   );
   if (doc.root === "blogs") {
     return <BlogPostPage doc={doc} previous={previous} next={next} />;
