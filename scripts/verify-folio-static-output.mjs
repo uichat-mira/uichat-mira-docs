@@ -50,7 +50,7 @@ function verifyDocumentShell(route, expectedTitle) {
     'class="docs-shell"',
     'class="docnav"',
     '<nav class="folio-toc" aria-label="本页目录">',
-    'class="page-nav"',
+    '<nav class="folio-page-nav" aria-label="文档分页">',
   ];
   for (const marker of requiredClasses) {
     if (!html.includes(marker)) {
