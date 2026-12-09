@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "verify:folio": "node --experimental-strip-types --test scripts/folio-handbook.test.mjs scripts/blog-chronology.test.mjs && node scripts/verify-folio-compat.mjs",
+    "verify:folio": "node --experimental-strip-types --test scripts/folio-handbook.test.mjs scripts/blog-chronology.test.mjs scripts/document-fragments.test.mjs && node scripts/verify-folio-compat.mjs",
     "verify:static-output": "node scripts/verify-folio-static-output.mjs && node scripts/verify-agent-core-benchmark-static.mjs",
     "verify:feed": "node --test scripts/blog-feed.test.mjs && node scripts/blog-feed.mjs verify",
     "comic:inspect": "node scripts/comic-pipeline/inspect.mjs",

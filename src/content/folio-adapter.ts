@@ -17,14 +17,6 @@ export type WritingMode = "authored" | "co-authored";
 
 export const pageDirectories = folioRoots;
 
-export function slug(value: string): string {
-  return value
-    .replace(/<[^>]+>/g, "")
-    .replace(/[\s/]+/g, "-")
-    .replace(/[^\w\u4e00-\u9fff-]/g, "")
-    .toLowerCase();
-}
-
 export type Doc = FolioDoc & {
   readTime?: string;
   root: string;
@@ -34,7 +26,7 @@ export type Doc = FolioDoc & {
   mergeIndex?: boolean;
   author?: AuthorKey[];
   writingMode?: WritingMode;
-  legacyHeadings: FolioHeading[];
+  directoryHeadings: FolioHeading[];
 };
 
 function dataString(data: Record<string, unknown>, key: string): string | undefined {
@@ -101,21 +93,13 @@ function inferDocAuthors(
   };
 }
 
-function legacyLevelTwoHeadings(headings: readonly FolioHeading[]): Doc["legacyHeadings"] {
+function directoryLevelTwoHeadings(headings: readonly FolioHeading[]): FolioHeading[] {
   const seen = new Set<string>();
-  return headings
-    .filter((heading: FolioHeading) => heading.depth === 2)
-    .filter((heading: FolioHeading) => {
-      const id = slug(heading.text);
-      if (!id || seen.has(id)) return false;
-      seen.add(id);
-      return true;
-    })
-    .map((heading: FolioHeading) => ({
-      depth: 2,
-      text: heading.text,
-      id: slug(heading.text),
-    }));
+  return headings.filter((heading) => {
+    if (heading.depth !== 2 || seen.has(heading.text)) return false;
+    seen.add(heading.text);
+    return true;
+  });
 }
 
 function adaptSiteDoc(core: FolioDoc): Doc {
@@ -142,7 +126,7 @@ function adaptSiteDoc(core: FolioDoc): Doc {
     merge: dataString(core.data, "merge"),
     mergeIndex: dataString(core.data, "mergeIndex") === "true",
     ...authorInfo,
-    legacyHeadings: legacyLevelTwoHeadings(core.headings),
+    directoryHeadings: directoryLevelTwoHeadings(core.headings),
   };
 }
 
@@ -175,7 +159,7 @@ const specialDocs = [
     author: ["tomz"],
     writingMode: "authored",
     headings: [],
-    legacyHeadings: [],
+    directoryHeadings: [],
   } as unknown as Doc,
 ];
 
@@ -186,7 +170,7 @@ const parsedDocs = [
 
 export const allDocs = mergeFolioHandbookDocs(parsedDocs, compareDocs)
   .map((doc) => doc.merge
-    ? { ...doc, legacyHeadings: legacyLevelTwoHeadings(doc.headings) }
+    ? { ...doc, directoryHeadings: directoryLevelTwoHeadings(doc.headings) }
     : doc)
   .sort(compareDocs);
 

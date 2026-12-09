@@ -15,6 +15,7 @@
     "scripts/blog-taxonomy-check.ts",
     "src/content/blog-taxonomy.ts",
     "src/content/folio-handbook.ts",
+    "src/content/document-fragments.ts",
     "src/content/mobile-landing.ts",
     "src/content/about-landing.ts",
     "src/content/authors.ts",
