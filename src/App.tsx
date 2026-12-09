@@ -1239,22 +1239,7 @@ function DocPage({ path }: { path: string }) {
       {path === "/guide/sitemap" ? (
         <DynamicSitemap />
       ) : (
-        <div className="page-nav">
-          {previous ? (
-            <Link to={previous.path}>
-              <span className="dir">上一篇</span>
-              <span className="to">← {previous.title}</span>
-            </Link>
-          ) : (
-            <span />
-          )}
-          {next ? (
-            <Link className="next" to={next.path}>
-              <span className="dir">下一篇</span>
-              <span className="to">{next.title} →</span>
-            </Link>
-          ) : null}
-        </div>
+        <FolioPageNav previous={previous} next={next} />
       )}
     </>
   );

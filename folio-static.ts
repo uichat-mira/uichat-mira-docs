@@ -136,21 +136,6 @@ function logicalStaticAreaKey(root: string): string {
   return root;
 }
 
-function pageNavigation(
-  previous: StaticDoc | undefined,
-  next: StaticDoc | undefined,
-  context: FolioStaticBuildContext,
-): string {
-  if (!previous && !next) return "";
-  const previousLink = previous
-    ? `<a href="${docHref(previous.path, context)}"><span class="dir">上一篇</span><span class="to">← ${folioEscapeHtml(previous.title)}</span></a>`
-    : "<span></span>";
-  const nextLink = next
-    ? `<a class="next" href="${docHref(next.path, context)}"><span class="dir">下一篇</span><span class="to">${folioEscapeHtml(next.title)} →</span></a>`
-    : "";
-  return `<div class="page-nav">${previousLink}${nextLink}</div>`;
-}
-
 function staticSiteHeader(context: FolioStaticBuildContext): string {
   const links = [
     ["首页", "/"],
@@ -261,7 +246,10 @@ function documentBody(
     renderFolioMarkdown(doc.body, { removeH1: true }),
     context,
   );
-  const main = `<main class="doc-main seo-static-content"><div class="doc-eyebrow">${folioEscapeHtml(doc.group)} · ${String(doc.order).padStart(2, "0")}</div><div class="doc-title-block"><h1>${folioEscapeHtml(doc.title)}</h1>${doc.description ? `<p class="doc-lede">${folioEscapeHtml(doc.description)}</p>` : ""}</div><article class="markdown">${body}</article>${pageNavigation(previous, next, context)}</main>`;
+  const pager = renderFolioStaticPageNav(context, doc, {
+    pageNeighbors: { previous, next },
+  });
+  const main = `<main class="doc-main seo-static-content"><div class="doc-eyebrow">${folioEscapeHtml(doc.group)} · ${String(doc.order).padStart(2, "0")}</div><div class="doc-title-block"><h1>${folioEscapeHtml(doc.title)}</h1>${doc.description ? `<p class="doc-lede">${folioEscapeHtml(doc.description)}</p>` : ""}</div><article class="markdown">${body}</article>${pager}</main>`;
   return `${staticSiteHeader(context)}<div class="docs-app seo-static-docs-app"><div class="docs-shell">${staticDocNav(doc, docs, context)}${main}${renderFolioStaticToc(doc.headings)}</div></div>`;
 }
 
