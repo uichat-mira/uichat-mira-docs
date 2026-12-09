@@ -62,7 +62,7 @@ import MobileLandingPage from "./pages/MobileLandingPage";
 import AboutLandingPage from "./pages/AboutLandingPage";
 import { mobileLandingMeta } from "./content/mobile-landing";
 import { aboutLandingMeta } from "./content/about-landing";
-import { PwaUpdatePrompt, ShareButton } from "./components/SiteActions";
+import { PwaUpdatePrompt } from "./components/SiteActions";
 
 type LinkItem = { label: string; href: string };
 type SiteArea = {
@@ -1233,7 +1233,6 @@ function DocPage({ path }: { path: string }) {
       <div className="doc-title-block">
         <h1>{doc.title}</h1>
         {doc.description ? <p className="doc-lede">{doc.description}</p> : null}
-        <ShareButton title={doc.title} text={doc.description} />
       </div>
       <RenderedMarkdown html={html} />
       {path === "/guide/sitemap" ? (

@@ -601,8 +601,7 @@
 
 
     .mobile-menu-button,
-    .mobile-header-panel,
-    .mobile-doc-share {
+    .mobile-header-panel {
       display: none;
     }
 
@@ -624,29 +623,6 @@
 
       .nav-right {
         gap: 8px;
-      }
-
-      .mobile-doc-share {
-        display: block;
-      }
-
-      .mobile-doc-share .share-button {
-        display: inline-flex;
-        width: 34px;
-        height: 34px;
-        align-items: center;
-        justify-content: center;
-        margin: 0;
-        padding: 0;
-        border: 0;
-        background: transparent;
-        box-shadow: none;
-        color: var(--ink);
-        font-size: 0;
-      }
-
-      .doc-title-block > .share-button {
-        display: none;
       }
 
       .nav-right > .theme-toggle,
@@ -1407,9 +1383,7 @@
 .not-found-actions button{font:inherit}
 .not-found-doc-link{padding:10px 4px;color:var(--primary-active);font-size:14px;font-weight:600}
 .not-found-doc-link:hover{color:var(--ink)}
-.share-button{display:inline-flex;align-items:center;gap:7px;margin-top:18px}
 @media(max-width:560px){.not-found-page{min-height:calc(100vh - 56px);padding:48px 20px 72px}.not-found-number{margin-bottom:-10px}.not-found-card>p{font-size:15px}.not-found-actions{width:100%;flex-direction:column}.not-found-actions .btn{width:100%}.not-found-doc-link{margin-top:2px}}
-@media(min-width:821px){.share-button{display:none!important}}
 .docs-mobile-bar,.mobile-docs-overlay,.mobile-page-toc{display:none}
     footer h5 {
       font-size: 12px;
