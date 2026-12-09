@@ -1349,6 +1349,10 @@
       max-width: none;
     }
 .docs-sitemap-grid{margin-top:28px}
+/* The Mira reader shell positions the sidebar; Folio owns its tree rows. */
+.docnav > .folio-tree-nav{position:static;height:auto;overflow:visible;padding:0;border:0;scrollbar-gutter:auto}
+/* Site-wide editorial section spacing does not apply to directory groups. */
+.docnav > .folio-tree-nav section{padding:0;border:0}
 .docs-app>.docs-shell>.docnav{top:64px;height:calc(100dvh - 64px);max-height:calc(100dvh - 64px)}
 
 .blog-app{display:flex;min-height:calc(100vh - var(--top-nav-height));flex-direction:column}

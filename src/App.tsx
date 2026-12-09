@@ -13,6 +13,8 @@ import {
   FolioPageNav,
   FolioShareButton,
   FolioToc,
+  FolioTreeNav,
+  type FolioContentTree,
   renderFolioMarkdown,
   searchFolioDocs,
 } from "@uichat-mira/folio";
@@ -779,38 +781,34 @@ function BlogMaintainersSection({
   );
 }
 function AreaDocNav({ area, current }: { area: SiteArea; current: string }) {
-  const groups = docsByDirectory(area.docs);
+  // The published directory taxonomy is site data, not Folio's route hierarchy.
+  const tree = useMemo<FolioContentTree>(() => ({
+    rootPath: area.path,
+    roots: docsByDirectory(area.docs).map(({ directory, docs }) => ({
+      path: `section:${directory}`,
+      title: directory ? directoryTitle(directory) : "文档",
+      kind: "section",
+      children: docs.map((doc) => {
+        const path = canonicalRoutePath(doc.path);
+        return { path, title: doc.title, doc: { ...doc, path }, children: [] };
+      }),
+    })),
+  }), [area]);
   return (
-    <nav className="docnav">
+    <aside className="docnav">
       <h5>目录</h5>
       <div className="docnav-group">
         <h5>
           <Link
-            className={current === area.path ? "active" : ""}
+            aria-current={current === area.path ? "page" : undefined}
             to={canonicalRoutePath(area.path)}
           >
             {area.title}
           </Link>
         </h5>
       </div>
-      {groups.map((group) => (
-        <div className="docnav-group" key={group.directory || "root"}>
-          <h5>{group.directory ? directoryTitle(group.directory) : "文档"}</h5>
-          <ul>
-            {group.docs.map((doc) => (
-              <li key={doc.path}>
-                <Link
-                  className={current === doc.path ? "active" : ""}
-                  to={canonicalRoutePath(doc.path)}
-                >
-                  {doc.title}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
-    </nav>
+      <FolioTreeNav tree={tree} currentPath={canonicalRoutePath(current)} collapsible={false} />
+    </aside>
   );
 }
 function MobileDocsBar({ currentDoc, tocOpen, onMenu, onToc }: { currentDoc?: Doc; tocOpen: boolean; onMenu: () => void; onToc: () => void }) {
