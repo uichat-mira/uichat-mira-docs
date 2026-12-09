@@ -62,7 +62,6 @@ import MobileLandingPage from "./pages/MobileLandingPage";
 import AboutLandingPage from "./pages/AboutLandingPage";
 import { mobileLandingMeta } from "./content/mobile-landing";
 import { aboutLandingMeta } from "./content/about-landing";
-import { PwaUpdatePrompt } from "./components/SiteActions";
 
 type LinkItem = { label: string; href: string };
 type SiteArea = {
@@ -665,7 +664,6 @@ function RoutedApp() {
           onClose={closeSearch}
         />
       )}
-      <PwaUpdatePrompt />
     </>
   );
 }
