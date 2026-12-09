@@ -16,6 +16,7 @@
     "src/content/blog-taxonomy.ts",
     "src/content/folio-handbook.ts",
     "src/content/document-fragments.ts",
+    "src/content/document-links.ts",
     "src/content/mobile-landing.ts",
     "src/content/about-landing.ts",
     "src/content/authors.ts",
