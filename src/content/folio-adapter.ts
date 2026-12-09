@@ -11,6 +11,7 @@ import {
 } from "./mobile-landing";
 import type { AuthorKey } from "./authors";
 import { mergeFolioHandbookDocs } from "./folio-handbook";
+import { orderBlogDocs } from "./blog-chronology";
 
 export type WritingMode = "authored" | "co-authored";
 
@@ -153,22 +154,6 @@ export function compareDocs(a: Doc, b: Doc): number {
   );
 }
 
-function parseChineseDate(value?: string): number {
-  if (!value) return 0;
-  const match = value.match(/(\d{4})年(\d{1,2})月(\d{1,2})日/);
-  if (!match) return 0;
-  const [, year, month, day] = match;
-  return new Date(Number(year), Number(month) - 1, Number(day)).getTime();
-}
-
-export function compareBlogDocs(a: Doc, b: Doc): number {
-  return (
-    parseChineseDate(b.date) - parseChineseDate(a.date) ||
-    b.order - a.order ||
-    a.path.localeCompare(b.path)
-  );
-}
-
 const specialDocs = [
   {
     path: mobileLandingMeta.path,
@@ -204,3 +189,5 @@ export const allDocs = mergeFolioHandbookDocs(parsedDocs, compareDocs)
     ? { ...doc, legacyHeadings: legacyLevelTwoHeadings(doc.headings) }
     : doc)
   .sort(compareDocs);
+
+export const blogDocsNewestFirst = orderBlogDocs(allDocs.filter((doc) => doc.root === "blogs"));
