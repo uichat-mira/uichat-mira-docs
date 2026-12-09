@@ -98,14 +98,16 @@ if (existsSync(legacyMobileMarkdown)) {
   failures.push("Mira Mobile landing page 不应再由 Markdown 实现");
 }
 
+const retiredDocPaths = [
+  "/docs/about",
+  ...legacyDocRoots,
+  ...legacyDocRoots.map((root) => `/docs${root}`),
+];
 function isLegacyDocPath(path) {
   const normalized = path.replace(/\/+$/, "");
+  // The About landing is current; only its former children are retired.
   return normalized.startsWith("/about/") ||
-    normalized === "/docs/about" ||
-    normalized.startsWith("/docs/about/") ||
-    legacyDocRoots.some((root) => [root, `/docs${root}`].some(
-      (prefix) => normalized === prefix || normalized.startsWith(`${prefix}/`),
-    ));
+    retiredDocPaths.some((prefix) => normalized === prefix || normalized.startsWith(`${prefix}/`));
 }
 
 for (const route of visibleRoutes) {
@@ -360,7 +362,7 @@ if (blogEntry) {
     if (!html.includes('class="top-nav docs-header seo-static-header"')) {
       failures.push(`博客静态页缺少站点导航: ${route}`);
     }
-    const blogIndexHref = expectedBase === "/" ? "/blogs/" : `${expectedBase}/blogs/`;
+    const blogIndexHref = `${expectedBase}/blogs/`;
     if (!html.includes(`<a href="${blogIndexHref}">博客</a>`)) {
       failures.push(`博客静态页的站点导航缺少博客入口: ${route}`);
     }
