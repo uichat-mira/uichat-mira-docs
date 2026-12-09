@@ -150,7 +150,7 @@ max inputs: 32
 max characters: 60,000
 ```
 
-入库和查询都解析全局默认 Embedding role。
+入库和查询都解析全局默认 Embedding role。Desktop dev 通过 Provider Proxy 使用已绑定的模型，不再带内置 ONNX/WASM 向量模型；用户自行运行的 Ollama 仍通过 Provider Connection 接入。
 
 Knowledge Base schema 虽然有 embeddingModelConfigId，但它尚未驱动实际 per-KB 模型选择。
 
@@ -277,7 +277,7 @@ fallback-missing-provider-or-model
 fallback-provider-call-failed
 ```
 
-所有 fallback 都继续使用 Retrieval 顺序，不制造本地假分数，也不阻断 Generate。
+这些 fallback 继续使用 Retrieval 顺序，不制造本地假分数，也不阻断 Generate。Desktop dev 不回退到已经退役的内置 ONNX/WASM Rerank 模型。
 
 ## Generate 与无来源路径
 

@@ -1,17 +1,19 @@
+/* The site keeps its existing CSS/Tailwind names. Shared foundations follow
+   the Folio preset and light/dark state; branding stays local. */
 [data-theme="claude"] {
   --primary: #cc785c;
   --primary-active: #a9583e;
   --primary-disabled: #e6dfd8;
-  --ink: #141413;
-  --body-c: #3d3d3a;
-  --body-strong: #252523;
-  --muted: #6c6a64;
-  --muted-soft: #8e8b82;
-  --hairline: #e6dfd8;
-  --hairline-soft: #ebe6df;
-  --canvas: #faf9f5;
-  --surface-soft: #f5f0e8;
-  --surface-card: #efe9de;
+  --ink: var(--folio-ink);
+  --body-c: var(--folio-body);
+  --body-strong: var(--folio-body-strong);
+  --muted: var(--folio-muted);
+  --muted-soft: var(--folio-muted-soft);
+  --hairline: var(--folio-hairline);
+  --hairline-soft: var(--folio-hairline-soft);
+  --canvas: var(--folio-canvas);
+  --surface-soft: var(--folio-surface-soft);
+  --surface-card: var(--folio-surface-card);
   --surface-cream-strong: #e8e0d2;
   --surface-dark: #181715;
   --surface-dark-elevated: #252320;
@@ -39,11 +41,11 @@
   --font-size-caption: 13px;
   --font-size-code: 14px;
   --r-xs: 4px;
-  --r-sm: 6px;
-  --r-md: 8px;
-  --r-lg: 12px;
-  --r-xl: 16px;
-  --r-pill: 999px;
+  --r-sm: var(--folio-radius-sm);
+  --r-md: var(--folio-radius-md);
+  --r-lg: var(--folio-radius-lg);
+  --r-xl: var(--folio-radius-xl);
+  --r-pill: var(--folio-radius-pill);
   --sp-xxs: 4px;
   --sp-xs: 8px;
   --sp-sm: 12px;
@@ -58,16 +60,6 @@
   --primary: #cc785c;
   --primary-active: #e09a82;
   --primary-disabled: #5f443a;
-  --ink: #faf9f5;
-  --body-c: #ebe6df;
-  --body-strong: #f5f0e8;
-  --muted: #c0b8ad;
-  --muted-soft: #9e958b;
-  --hairline: #514940;
-  --hairline-soft: #403a34;
-  --canvas: #181715;
-  --surface-soft: #1f1e1b;
-  --surface-card: #252320;
   --surface-cream-strong: #2e2a25;
   --surface-dark: #11100f;
   --surface-dark-elevated: #252320;

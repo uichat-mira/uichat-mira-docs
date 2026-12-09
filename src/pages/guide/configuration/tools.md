@@ -7,7 +7,7 @@ order: 13
 
 # 工具工作台
 
-工具页是 Mira 内置 Tool 的管理与调试入口。
+从「扩展 → 能力」查看和调试工具；外部 MCP 的连接和权限在「扩展 → 连接器」管理。下面描述 Desktop dev，不用于解释旧安装包中的工具名。
 
 它可以展示已注册工具、参数、工作空间、调用事件、Artifact 和结构化结果，但需要先记住一条边界：
 
@@ -17,55 +17,28 @@ Mira 会分别判断注册、公共工具面、当前可用性、Tool Exposure �
 
 ## 当前核心公共工具面
 
-截至 2026 年 7 月 30 日，Main Agent 的核心公共工具不再是六月那套六个 `read_*` 加一个 `edit_file` 的旧矩阵。
+Main Agent 使用以下公开工具类别。工作台的调试能力、Agent 已发现的能力和本轮可调用的工具需要分别判断。
 
 ### 阅读与代码理解
 
-```text
-read_discover
-├─ mode: list
-└─ mode: locate
+- **`list`**：查看工作空间内的目录。
+- **`glob`**：按路径模式查找文件；不读取正文。
+- **`grep`**：搜索文本、代码符号、配置键和引用。
+- **`read`**：打开已知文件，核验实际内容。
 
-grep
-read_open
-codebase_explore
-```
-
-- **`read_discover`**：列目录、找路径和文件名候选，不搜索正文，也不打开文件；
-- **`grep`**：搜索字面文本、代码符号、引用、配置键和文档正文；
-- **`read_open`**：打开已知文件或已披露的 Skill Resource，可读取指定范围；
-- **`codebase_explore`**：探索架构、调用关系和影响面，并回到当前工作空间核验原文。
-
-旧的 `read_list`、`read_locate`、`read_extract`、`read_slice` 和 `read` 仍可能作为内部 primitive 或历史兼容实现存在，但不再是当前 Planner 公共合同。
+Desktop dev 已退役托管 CodeGraph。分析调用链仍可组合上述通用工具；旧 `read_*` 和 `codebase_explore` 名称不要用于编写当前操作说明。
 
 ### 文件编辑
 
-```text
-write_file
-replace_block
-delete_path
-move_path
-```
-
-- **`write_file`**：创建文件，或在明确允许覆盖时写入完整内容；
-- **`replace_block`**：使用唯一匹配的旧文本进行局部替换；
-- **`delete_path`**：删除文件或目录，目录递归删除必须显式声明；
-- **`move_path`**：移动或重命名文件、目录，默认不覆盖目标。
-
-这四个工具都会改变真实文件，因此都需要审批，并受工作空间边界约束。旧的 `edit_file` 和 `workspace_mutation` 只保留兼容用途。
+当前公开编辑面是 `write`、`edit`、`delete`、`move`。它们由统一的文件修改运行时处理，不会因为工具可见而跳过工作空间、参数和审批检查。
 
 ### 搜索
 
-Mira 当前区分两个不同数据源：
-
-- **`web_search`**：搜索当前公共互联网；
-- **`news_search`**：查询本地 News Hub 已经收集的新闻缓存。
-
-它们不能因为用户说了“新闻”就互相偷换。公网搜索可能获得最新资料；本地新闻搜索则依赖已经同步到设备的数据。
+`web_search` 用于搜索公共互联网，需要其配置和网络可用。旧桌面观澜的本地新闻缓存与 `news_search` 已从 dev 退役。
 
 ### 终端
 
-当前唯一 Terminal 工具是 `terminal_session`。
+当前公共终端入口是 `terminal`。
 
 它不是只能跑一条短命令的简化沙箱，而是完整 Host Runtime，支持：
 
@@ -82,7 +55,7 @@ Mira 还会根据真实服务状态注册或开放其他能力，例如：
 
 - Managed Computer Use Browser；
 - 用户已连接浏览器的 Attached Browser；
-- 邮件查询；
+- 在实际连通且授权的 MCP 服务中提供的能力；
 - GitHub 仓库、Issue、Pull Request 和 Actions；
 - 问策的外部专家；
 - 已连接并允许 Agent 使用的 External MCP Tools。
@@ -91,21 +64,9 @@ Mira 还会根据真实服务状态注册或开放其他能力，例如：
 
 ## Tool Exposure 如何形成
 
-Harness 先排除内部兼容工具，并检查明确的可用性条件，然后才处理模型上下文预算。
+Harness 先按能力范围、运行时可用性和授权过滤，然后提供紧凑的能力元数据。在匹配具体请求后，渐进解析只披露所需工具的完整参数 Schema；候选目录不等于本轮可调用的工具列表。
 
-```text
-公共且当前可用的工具不超过 20 个
-→ 全部暴露给 Planner
-→ 不运行语义排名
-
-公共且当前可用的工具超过 20 个
-→ embedding / rerank
-→ 暴露前 20 个
-```
-
-这里的排名只是为了控制模型上下文大小，不是权限判断，也不是 Harness 在替 Planner 猜任务阶段。
-
-用户在界面选择一个工具包，目前只会为排名增加偏好并记录可用状态，不会自动扩大权限、缩小工具面或直接触发执行。
+工具包偏好和搜索结果都不会自动扩大权限，也不会直接触发调用。遇到工具不可用，先查能力页、服务连接和权限，不要重复执行来碰运气。
 
 ## Workspace Root
 

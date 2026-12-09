@@ -1,5 +1,4 @@
 import {
-  extractHeadings,
   type FolioDoc,
   type FolioHeading,
 } from "@uichat-mira/folio";
@@ -11,6 +10,8 @@ import {
   mobileLandingSearchText,
 } from "./mobile-landing";
 import type { AuthorKey } from "./authors";
+import { mergeFolioHandbookDocs } from "./folio-handbook";
+import { orderBlogDocs } from "./blog-chronology";
 
 export type WritingMode = "authored" | "co-authored";
 
@@ -33,7 +34,7 @@ export type Doc = FolioDoc & {
   mergeIndex?: boolean;
   author?: AuthorKey[];
   writingMode?: WritingMode;
-  legacyHeadings: { text: string; id: string }[];
+  legacyHeadings: FolioHeading[];
 };
 
 function dataString(data: Record<string, unknown>, key: string): string | undefined {
@@ -111,6 +112,7 @@ function legacyLevelTwoHeadings(headings: readonly FolioHeading[]): Doc["legacyH
       return true;
     })
     .map((heading: FolioHeading) => ({
+      depth: 2,
       text: heading.text,
       id: slug(heading.text),
     }));
@@ -152,22 +154,6 @@ export function compareDocs(a: Doc, b: Doc): number {
   );
 }
 
-function parseChineseDate(value?: string): number {
-  if (!value) return 0;
-  const match = value.match(/(\d{4})年(\d{1,2})月(\d{1,2})日/);
-  if (!match) return 0;
-  const [, year, month, day] = match;
-  return new Date(Number(year), Number(month) - 1, Number(day)).getTime();
-}
-
-export function compareBlogDocs(a: Doc, b: Doc): number {
-  return (
-    parseChineseDate(b.date) - parseChineseDate(a.date) ||
-    b.order - a.order ||
-    a.path.localeCompare(b.path)
-  );
-}
-
 const specialDocs = [
   {
     path: mobileLandingMeta.path,
@@ -198,21 +184,10 @@ const parsedDocs = [
   ...specialDocs,
 ];
 
-export const allDocs = parsedDocs
-  .filter((doc) => !doc.merge || doc.mergeIndex)
-  .map((doc) => {
-    if (!doc.merge) return doc;
-    const mergedSource = parsedDocs
-      .filter((section) => section.merge === doc.merge)
-      .sort(compareDocs)
-      .map((section) => section.body)
-      .join("\n\n");
-    const headings = extractHeadings(mergedSource);
-    return {
-      ...doc,
-      body: mergedSource,
-      headings,
-      legacyHeadings: legacyLevelTwoHeadings(headings),
-    };
-  })
+export const allDocs = mergeFolioHandbookDocs(parsedDocs, compareDocs)
+  .map((doc) => doc.merge
+    ? { ...doc, legacyHeadings: legacyLevelTwoHeadings(doc.headings) }
+    : doc)
   .sort(compareDocs);
+
+export const blogDocsNewestFirst = orderBlogDocs(allDocs.filter((doc) => doc.root === "blogs"));

@@ -260,28 +260,13 @@ evaluation role 已配置
 
 ### 向量模型
 
-远程 Embedding 必须使用对应协议，不能用普通 Chat 模型名称替代。
+知识库使用在模型设置中绑定的 Embedding Provider，普通聊天模型不能替代它。Desktop dev 已退役随客户端安装的 ONNX/WASM 模型包；如需要机器本地计算，可以连接用户自己运行的 Ollama 并选择支持向量化的模型。
 
-Mira 同时存在一个独立的内置本地 Embedding Runtime：
-
-```text
-multilingual-e5-small
-384 dimensions
-ONNX / WASM
-```
-
-“内置本地能力可用”和“远程 Embedding 已绑定”是两种不同状态。
+模型和向量维度需与已有索引一致。不要因为保存成功就认为旧索引已经用新模型重建。
 
 ### 排序模型
 
-Rerank 是独立协议能力，不能从 Chat 兼容性推断。
-
-Mira 也有一个可选内置本地 Rerank Runtime：
-
-```text
-ms-marco-MiniLM-L-6-v2
-ONNX / WASM
-```
+Rerank 是可选的独立能力，不能从 Chat 兼容性推断。使用明确支持 Rerank 的 Provider 配置；Desktop dev 不再从内置 ONNX/WASM 排序模型取得回退。未配置时，不要把候选的检索排序当作已执行模型重排。
 
 ## Image Generation 与 TTS
 

@@ -257,21 +257,9 @@ Provider Template 显式提供 rerank adapter
 
 ## 内置本地模型 Runtime
 
-Mira 还有一条不经过 Provider Connection 的本地 ONNX / WASM 路径：
+Desktop dev 已退役随客户端安装的 ONNX/WASM Embedding 与 Rerank 路径（DSK-023）。知识库继续通过 Provider Proxy 调用已绑定的向量或排序模型。用户自己运行的 Ollama 等仍通过 Provider Connection 接入，不是内置模型执行。
 
-| 用途 | 模型 | 当前说明 |
-| --- | --- | --- |
-| Embedding | `multilingual-e5-small` | 384 维内置本地能力 |
-| Rerank | `ms-marco-MiniLM-L-6-v2` | 可选内置本地能力 |
-
-本地调用在 Observation 中使用：
-
-```text
-providerCode: local
-endpoint: local:model-runtime
-```
-
-它与远程角色绑定不是同一个状态源。
+模型身份和索引维度约束不变。切换 Embedding 不会让以前的向量在后台自动改用新模型重建。
 
 ## 参数与 Provider 特判
 

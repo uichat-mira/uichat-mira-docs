@@ -1,5 +1,4 @@
 import {
-  extractHeadings,
   renderFolioMarkdown,
   type FolioDoc,
   type FolioConfig,
@@ -8,6 +7,8 @@ import {
   folioAbsoluteAssetUrl,
   folioAbsoluteRouteUrl,
   folioEscapeHtml,
+  renderFolioStaticArticleReader,
+  renderFolioStaticPageNav,
   renderFolioStaticToc,
   type FolioStaticBuildContext,
   type FolioStaticBuildOptions,
@@ -29,6 +30,8 @@ import {
   MIRA_AUTHOR_KEYS,
   authorProfile,
 } from "./src/content/authors";
+
+import { mergeFolioHandbookDocs } from "./src/content/folio-handbook";
 
 const homeProductDescription =
   "UIChat Mira 是一个本地优先、桌面优先、多 Provider 的个人 AI 工作台，以聊天为入口，让模型、知识库、角色、Agent、MCP、工具与微应用在同一工作环境中协作。";
@@ -96,21 +99,7 @@ function staticDocs(docs: FolioDoc[]): StaticDoc[] {
     };
   });
 
-  return parsed
-    .filter((doc: StaticDoc) => !doc.merge || doc.mergeIndex)
-    .map((doc: StaticDoc) => {
-      if (!doc.merge) return doc;
-      const source = parsed
-        .filter((section: StaticDoc) => section.merge === doc.merge)
-        .sort((left: StaticDoc, right: StaticDoc) => left.order - right.order)
-        .map((section: StaticDoc) => section.body)
-        .join("\n\n");
-      return {
-        ...doc,
-        body: source,
-        headings: extractHeadings(source),
-      };
-    });
+  return mergeFolioHandbookDocs(parsed, (left, right) => left.order - right.order);
 }
 
 function basePath(base: string): string {
@@ -145,21 +134,6 @@ const VISUAL_CONTENT_ROOT = "design-md";
 const VISUAL_NAV_DIRECTORY = "视觉";
 function logicalStaticAreaKey(root: string): string {
   return root;
-}
-
-function pageNavigation(
-  previous: StaticDoc | undefined,
-  next: StaticDoc | undefined,
-  context: FolioStaticBuildContext,
-): string {
-  if (!previous && !next) return "";
-  const previousLink = previous
-    ? `<a href="${docHref(previous.path, context)}"><span class="dir">上一篇</span><span class="to">← ${folioEscapeHtml(previous.title)}</span></a>`
-    : "<span></span>";
-  const nextLink = next
-    ? `<a class="next" href="${docHref(next.path, context)}"><span class="dir">下一篇</span><span class="to">${folioEscapeHtml(next.title)} →</span></a>`
-    : "";
-  return `<div class="page-nav">${previousLink}${nextLink}</div>`;
 }
 
 function staticSiteHeader(context: FolioStaticBuildContext): string {
@@ -261,17 +235,6 @@ function staticDocNav(
   return `<nav class="docnav"><h5>目录</h5><div class="docnav-group"><h5><a href="${docHref(rootPath, context)}">${folioEscapeHtml(rootTitle)}</a></h5></div>${sections}</nav>`;
 }
 
-function staticDocToc(doc: StaticDoc): string {
-  if (!doc.headings.length) return "";
-  const links = doc.headings
-    .map(
-      (heading) =>
-        `<li class="toc-depth-${heading.depth}"><a href="#${folioEscapeHtml(heading.id)}">${folioEscapeHtml(heading.text)}</a></li>`,
-    )
-    .join("");
-  return `<aside class="toc"><h5>本页目录</h5><ul>${links}</ul></aside>`;
-}
-
 function documentBody(
   doc: StaticDoc,
   previous: StaticDoc | undefined,
@@ -283,23 +246,11 @@ function documentBody(
     renderFolioMarkdown(doc.body, { removeH1: true }),
     context,
   );
-  const main = `<main class="doc-main seo-static-content"><div class="doc-eyebrow">${folioEscapeHtml(doc.group)} · ${String(doc.order).padStart(2, "0")}</div><div class="doc-title-block"><h1>${folioEscapeHtml(doc.title)}</h1>${doc.description ? `<p class="doc-lede">${folioEscapeHtml(doc.description)}</p>` : ""}</div><article class="markdown">${body}</article>${pageNavigation(previous, next, context)}</main>`;
-  return `${staticSiteHeader(context)}<div class="docs-app seo-static-docs-app"><div class="docs-shell">${staticDocNav(doc, docs, context)}${main}${staticDocToc(doc)}</div></div>`;
-}
-
-function articlePageNavigation(
-  previous: StaticDoc | undefined,
-  next: StaticDoc | undefined,
-  context: FolioStaticBuildContext,
-): string {
-  if (!previous && !next) return "";
-  const previousLink = previous
-    ? `<a class="folio-page-nav__previous" href="${docHref(previous.path, context)}"><span>上一篇</span><strong>${folioEscapeHtml(previous.title)}</strong></a>`
-    : "<span></span>";
-  const nextLink = next
-    ? `<a class="folio-page-nav__next" href="${docHref(next.path, context)}"><span>下一篇</span><strong>${folioEscapeHtml(next.title)}</strong></a>`
-    : "<span></span>";
-  return `<nav class="folio-page-nav" aria-label="博客文章分页">${previousLink}${nextLink}</nav>`;
+  const pager = renderFolioStaticPageNav(context, doc, {
+    pageNeighbors: { previous, next },
+  });
+  const main = `<main class="doc-main seo-static-content"><div class="doc-eyebrow">${folioEscapeHtml(doc.group)} · ${String(doc.order).padStart(2, "0")}</div><div class="doc-title-block"><h1>${folioEscapeHtml(doc.title)}</h1>${doc.description ? `<p class="doc-lede">${folioEscapeHtml(doc.description)}</p>` : ""}</div><article class="markdown">${body}</article>${pager}</main>`;
+  return `${staticSiteHeader(context)}<div class="docs-app seo-static-docs-app"><div class="docs-shell">${staticDocNav(doc, docs, context)}${main}${renderFolioStaticToc(doc.headings)}</div></div>`;
 }
 
 function articleByline(doc: StaticDoc): string {
@@ -331,13 +282,17 @@ function articleBody(
     renderFolioMarkdown(doc.body, { removeH1: true }),
     context,
   );
-  const articleMain = `<main class="folio-doc-page${doc.headings.length ? " folio-article-main" : ""}"><h1>${folioEscapeHtml(doc.title)}</h1>${doc.description ? `<p class="folio-lede">${folioEscapeHtml(doc.description)}</p>` : ""}${articleByline(doc)}<article class="folio-markdown">${body}</article>${staticSiteAuthors()}${articlePageNavigation(previous, next, context)}</main>`;
-  const toc = renderFolioStaticToc(doc.headings, { title: "本文目录" });
-  const reading = toc
-    ? `<div class="folio-article-layout"><details class="folio-article-mobile-toc"><summary>本页目录</summary>${toc}</details>${articleMain}${toc}</div>`
-    : articleMain;
-  const main = `<div class="doc-main seo-static-content mira-folio-article"><div class="mira-folio-article__topline"><a class="mira-folio-article__back" href="${docHref("/blogs", context)}">← 返回博客</a></div>${reading}</div>`;
-  return `${staticSiteHeader(context)}<div class="docs-app blog-app seo-static-docs-app"><div class="docs-shell blog-shell">${main}</div></div>`;
+  const reading = renderFolioStaticArticleReader(doc, {
+    markdownHtml: body,
+    metadataHtml: articleByline(doc),
+    footerHtml: staticSiteAuthors() + renderFolioStaticPageNav(context, doc, {
+      pageNeighbors: { previous, next },
+      ariaLabel: "博客文章分页",
+    }),
+    mobileTocTitle: "本文目录",
+    desktopTocTitle: "本文目录",
+  });
+  return `${staticSiteHeader(context)}<div class="docs-app blog-app seo-static-docs-app"><div class="docs-shell blog-shell">${reading}</div></div>`;
 }
 function areaBody(
   root: string,

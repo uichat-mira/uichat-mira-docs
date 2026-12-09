@@ -50,8 +50,8 @@ function verifyDocumentShell(route, expectedTitle) {
     'class="docs-app seo-static-docs-app"',
     'class="docs-shell"',
     'class="docnav"',
-    'class="toc"',
-    'class="page-nav"',
+    '<nav class="folio-toc" aria-label="本页目录">',
+    '<nav class="folio-page-nav" aria-label="文档分页">',
   ];
   for (const marker of requiredClasses) {
     if (!html.includes(marker)) {
@@ -360,12 +360,44 @@ if (blogEntry) {
     if (!html.includes('class="top-nav docs-header seo-static-header"')) {
       failures.push(`博客静态页缺少站点导航: ${route}`);
     }
+    const blogIndexHref = expectedBase === "/" ? "/blogs/" : `${expectedBase}/blogs/`;
+    if (!html.includes(`<a href="${blogIndexHref}">博客</a>`)) {
+      failures.push(`博客静态页的站点导航缺少博客入口: ${route}`);
+    }
+    if (html.includes("mira-folio-article__topline")) {
+      failures.push(`博客静态页仍包含自写返回条: ${route}`);
+    }
+    if (!/<nav class="folio-page-nav" aria-label="博客文章分页">.*?href="[^"]+"/.test(html)) {
+      failures.push(`博客静态页缺少文章翻页链接: ${route}`);
+    }
     if (doc.date && !html.includes(String(doc.date))) {
       failures.push(`博客静态页缺少发布日期: ${route}`);
     }
     if (doc.group && !html.includes(String(doc.group))) {
       failures.push(`博客静态页缺少文章分类: ${route}`);
     }
+  }
+}
+
+const articleBylineFixtures = new Map([
+  ["/blogs/engineering/when-agents-write-code-what-should-we-govern", ["Tomz Dang", "Mira"]],
+  ["/blogs/dev-log/mira-stability-weekly-2026-11-27", ["Mira"]],
+]);
+for (const [route, expectedAuthors] of articleBylineFixtures) {
+  const file = routeFile(route);
+  if (!existsSync(file)) {
+    failures.push(`博客署名验收缺少页面: ${route}`);
+    continue;
+  }
+  const html = readFileSync(file, "utf8");
+  const bylineStart = html.indexOf('class="folio-doc-meta mira-article-byline"');
+  const bodyStart = html.indexOf('<article class="folio-markdown">', bylineStart);
+  const authorsStart = html.indexOf('class="mira-site-authors"', bodyStart);
+  const byline = html.slice(bylineStart, bodyStart);
+  const authors = [...byline.matchAll(/class="folio-doc-meta__name">([^<]+)</g)].map((match) => match[1]);
+  if (bylineStart < 0 || bodyStart < bylineStart || authorsStart < bodyStart ||
+      JSON.stringify(authors) !== JSON.stringify(expectedAuthors)) {
+    failures.push(`博客静态阅读器没有保留独立的文章署名/本站作者及顺序: ${route}`);
   }
 }
 

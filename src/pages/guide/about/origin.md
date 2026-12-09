@@ -30,7 +30,7 @@ UIChat Mira 是一个**本地优先、桌面优先、多 Provider 的个人 AI �
 
 UIChat Mira 是一个**本地优先、桌面优先、多 Provider 的个人 AI 工作台**。
 
-聊天是主要入口。模型、知识库、角色、Agent、工具、MCP、微应用和集成在同一工作环境中协作，并共享用户身份、配置、运行状态和审计边界。
+聊天是主要入口。桌面端把模型、知识库、角色、Agent、工具、MCP、微应用和集成带进同一个工作环境。手机可以用自己的模型，也可以连接桌面 Host；两条路径的会话、凭据和可执行范围不同。
 
 ```text
 Desktop Workspace
@@ -53,8 +53,9 @@ Desktop Workspace
 | 知识与评测 | 文档入库、分段、索引、检索、RAG 与质量评测 | 知识库、评测中心 |
 | 角色 | 管理可复用的提示词原型与生成参数 | 角色工作台 |
 | Agent 与工具 | 规划下一步、执行受治理的具体动作、形成 Evidence 与 Artifact | Chat、工具工作台 |
-| MCP | 发现和调用外部工具，Mira 当前以 MCP Host 为主 | MCP 设置 |
+| MCP | 桌面既可连接外部 MCP Server，也有独立鉴权的 Desktop MCP 服务入口 | 扩展 → 连接器；远程访问 |
 | MicroApps Hub | 提供独立 Studio、领域 Runtime、连接和企业集成入口 | 微应用、企业集成 |
+| 移动端与云身份 | 手机本地模型和桌面远程会话分开；Mira ID 管理云账号、设备及应用授权 | [Mira Mobile](/guide/about/mobile)、桌面端远程访问 |
 
 ## 运行边界
 
@@ -67,7 +68,7 @@ React / Vite Renderer
 → SQLite / Local Artifact / External Provider
 ```
 
-基础状态优先保存在用户侧。云端模型、MCP Server、企业平台和外部服务可以被接入，但它们不自动取得全部数据或执行权限。
+桌面对话与工作空间仍由本地运行环境持有。连接手机和使用第三方服务并不改变这一点。Mira ID 不接管本地模型凭据；服务如需邮箱等业务数据，由服务自己的授权和数据政策决定。
 
 ## 当前原则
 
@@ -85,7 +86,7 @@ React / Vite Renderer
 
 ### Evidence 先于完成声明
 
-检索、Tool Result、SubAgent Result 和 Artifact 必须先形成可追踪证据，再由 Main Planner 判断用户目标是否完成。
+对于依赖检索、工具、子任务或产物的工作，Main Planner 依据可追踪结果判断完成；运行结束或单次调用成功不等于整个用户目标已经完成。
 
 ## 当前非目标
 
