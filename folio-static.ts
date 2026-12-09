@@ -32,6 +32,7 @@ import {
 } from "./src/content/authors";
 
 import { renderMiraDocumentMarkdown } from "./src/content/document-fragments";
+import { canonicalizeInternalHtmlLinks, miraDocumentHref } from "./src/content/document-links";
 import { mergeFolioHandbookDocs } from "./src/content/folio-handbook";
 
 const homeProductDescription =
@@ -103,32 +104,8 @@ function staticDocs(docs: FolioDoc[]): StaticDoc[] {
   return mergeFolioHandbookDocs(parsed, (left, right) => left.order - right.order);
 }
 
-function basePath(base: string): string {
-  return base === "/" ? "" : base.replace(/\/$/, "");
-}
-
-function canonicalRoutePath(path: string): string {
-  const match = path.match(/^([^?#]*)([?#].*)?$/);
-  const pathname = match?.[1] || path;
-  const suffix = match?.[2] || "";
-  const canonicalPath =
-    pathname === "/" || pathname.endsWith("/") || /\/[^/]+\.[^/]+$/.test(pathname)
-      ? pathname
-      : `${pathname}/`;
-  return `${canonicalPath}${suffix}`;
-}
-
 function docHref(path: string, context: FolioStaticBuildContext): string {
-  return `${basePath(context.base)}${canonicalRoutePath(path)}`;
-}
-
-function canonicalizeInternalHtmlLinks(
-  html: string,
-  context: FolioStaticBuildContext,
-): string {
-  return html.replace(/href="(\/[^"]*)"/g, (_match, href: string) => {
-    return `href="${docHref(href, context)}"`;
-  });
+  return miraDocumentHref(path, context.base);
 }
 
 const VISUAL_CONTENT_ROOT = "design-md";
@@ -245,7 +222,7 @@ function documentBody(
 ): string {
   const body = canonicalizeInternalHtmlLinks(
     renderMiraDocumentMarkdown(doc.path, doc.body),
-    context,
+    context.base,
   );
   const pager = renderFolioStaticPageNav(context, doc, {
     pageNeighbors: { previous, next },
@@ -281,7 +258,7 @@ function articleBody(
 ): string {
   const body = canonicalizeInternalHtmlLinks(
     renderFolioMarkdown(doc.body, { removeH1: true }),
-    context,
+    context.base,
   );
   const reading = renderFolioStaticArticleReader(doc, {
     markdownHtml: body,
@@ -372,7 +349,7 @@ function aboutLandingBody(context: FolioStaticBuildContext): string {
 }
 
 function notFoundBody(context: FolioStaticBuildContext): string {
-  const main = `<main class="doc-main seo-static-content"><div class="doc-not-found"><h1>这条路径没有内容</h1><p>页面可能已经移动、被删除，或者地址输入有误。</p><a class="btn btn-primary" href="${basePath(context.base)}/">返回首页</a></div></main>`;
+  const main = `<main class="doc-main seo-static-content"><div class="doc-not-found"><h1>这条路径没有内容</h1><p>页面可能已经移动、被删除，或者地址输入有误。</p><a class="btn btn-primary" href="${docHref("/", context)}">返回首页</a></div></main>`;
   return `${staticSiteHeader(context)}${main}`;
 }
 

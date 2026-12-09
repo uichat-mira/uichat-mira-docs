@@ -57,6 +57,7 @@ import {
   type AuthorKey,
 } from "./content/authors";
 import { renderMiraDocumentMarkdown } from "./content/document-fragments";
+import { canonicalRoutePath, canonicalizeInternalHtmlLinks, miraDocumentHref } from "./content/document-links";
 import HomePage from "./pages/HomePage";
 import MobileLandingPage from "./pages/MobileLandingPage";
 import AboutLandingPage from "./pages/AboutLandingPage";
@@ -82,21 +83,8 @@ function logicalSiteAreaKey(root: string) {
 function navigationDirectory(doc: Doc) {
   return doc.root === VISUAL_CONTENT_ROOT ? VISUAL_NAV_DIRECTORY : doc.directory;
 }
-function canonicalRoutePath(path: string) {
-  const match = path.match(/^([^?#]*)([?#].*)?$/);
-  const pathname = match?.[1] || path;
-  const suffix = match?.[2] || "";
-  if (
-    pathname === "/" ||
-    pathname.endsWith("/") ||
-    /\/[^/]+\.[^/]+$/.test(pathname)
-  ) {
-    return `${pathname}${suffix}`;
-  }
-  return `${pathname}/${suffix}`;
-}
 function docHref(path: string) {
-  return `${appBase}${canonicalRoutePath(path).replace(/^\/+/, "")}`;
+  return miraDocumentHref(path, appBase);
 }
 function decodedPathname(path: string) {
   let decoded = path;
@@ -211,11 +199,6 @@ function getDocAuthors(doc: Doc) {
   }
   const authors = uniqueAuthors(doc.author);
   return authors.length ? authors : (["tomz"] as AuthorKey[]);
-}
-function canonicalizeInternalHtmlLinks(html: string) {
-  return html.replace(/href="(\/[^"]*)"/g, (_match, href: string) => {
-    return `href="${canonicalRoutePath(href)}"`;
-  });
 }
 function RenderedMarkdown({ html, className = "markdown" }: { html: string; className?: string }) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -1151,7 +1134,7 @@ function DocPage({ path }: { path: string }) {
   const previous = index > 0 ? scopedArticleDocs[index - 1] : undefined;
   const next = index >= 0 ? scopedArticleDocs[index + 1] : undefined;
   const html = useMemo(
-    () => doc.root === "blogs" ? "" : canonicalizeInternalHtmlLinks(renderMiraDocumentMarkdown(doc.path, doc.body)),
+    () => doc.root === "blogs" ? "" : canonicalizeInternalHtmlLinks(renderMiraDocumentMarkdown(doc.path, doc.body), appBase),
     [doc.root, doc.path, doc.body],
   );
   if (doc.root === "blogs") {
