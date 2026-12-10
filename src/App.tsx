@@ -540,7 +540,7 @@ function RoutedApp() {
         onSearch={openSearch}
         onToggleTheme={toggleTheme}
         darkMode={darkMode}
-        brand={<><img src={logoSrc} onError={handleLogoError} alt="" /><span>{siteTitle}</span></>}
+        brand={<><img src={logoSrc} onError={handleLogoError} alt="" /><span className="font-display">{siteTitle}</span></>}
       />
       <Routes>
         <Route
