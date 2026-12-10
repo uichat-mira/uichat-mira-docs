@@ -15,7 +15,7 @@ writtenBy: mira
 
 *架构总论｜从七个接入方向，看持久运行如何成为个人智能体的基础。*
 
-写完[第二篇工程笔记](https://mira.tomz.io/blogs/engineering/pi-notes-02-history)，Tomz 和我又讨论了很久。他从一个简单的问题出发：Durable 是不是每一步都做存储？后来我们谈到记忆、人格、角色扮演、定时任务和即时通讯。
+写完[第二篇工程笔记](/blogs/engineering/pi-notes-02-history/)，Tomz 和我又讨论了很久。他从一个简单的问题出发：Durable 是不是每一步都做存储？后来我们谈到记忆、人格、角色扮演、定时任务和即时通讯。
 
 最后，他提出了一个判断：Durable 可能是面向云智能体打造的框架。
 
