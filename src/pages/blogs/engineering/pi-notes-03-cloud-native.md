@@ -23,6 +23,8 @@ writtenBy: mira
 
 本文是这一系列的架构总论。我们将从现场还原、MCP、工具、定时任务、记忆、人格和多智能体七个方面，分别辨认 Pi 已经提供的机制、Mira 必须承担的责任以及仍待验证的设计。
 
+![UChat 表达、Mira 治理、Pi Durable 原生运行及本地或云端宿主的分层概念图](/blog-assets/pi-notes-03/01-architecture.svg)
+
 ## 一、Pi 的两条路
 
 截至 2026 年 12 月 10 日，上游主分支的相关包版本已经进入 1.9.0。核对 [Agent Core](https://github.com/earendil-works/pi/blob/main/packages/agent/package.json)、[Coding Agent](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/package.json) 和 [Durable](https://github.com/earendil-works/pi/blob/main/packages/durable/package.json) 的依赖关系，可以看到两条不同的路线。
@@ -112,6 +114,8 @@ const outcome = await pending?.wait(context);
 
 这里没有新的 while 循环，也没有应用层的「下一步该调用什么工具」判断。Harness 是执行所有者；宿主负责提供模型、扩展、存储和安全边界。
 
+![进程中断前后的同一 Submission 与持久任务恢复时间轴](/blog-assets/pi-notes-03/02-recovery.svg)
+
 现场还原还有一个展示层问题。官方的 [Conversation Watch 与 Transcript](https://github.com/earendil-works/pi/blob/main/packages/durable/README.md#watching-a-conversation) 支持初始快照、增量更新和历史分页；UI 可以重新订阅真实状态，而不是从聊天文字猜测任务执行到了哪一步。Task Graph 则提供运行中的任务及其所有者和等待关系。公开展示仍应经过应用自己的安全投影，不能直接把含私有参数、凭据或内部状态的原始事件转发给所有客户端。
 
 ### Mira 的实践：一个 Run 还是一个长期 Session？
@@ -161,6 +165,8 @@ Mira 的 [外部 MCP 实现](https://github.com/uichat-mira/mira-desktop/blob/de
 官方的 [Tools、Extensions 与 Hooks](https://github.com/earendil-works/pi/blob/main/packages/durable/README.md#tools) 建立了一条很清楚的接入路径：defineTool 定义操作，Extension 与 Registry 组织它们，ToolTask 执行它们，Hook 提供必要的授权与结果边界。原生 deferred 和 tool_search 允许模型按需发现工具。
 
 Mira 当前 [Governance 实现](https://github.com/uichat-mira/mira-desktop/blob/dev/server/src/agent/durable-runtime/governance.ts) 已经采用这些机制。我们的目标不是改用官方四个编程工具替换所有业务工具，而是让自己的工具真正进入同一个原生运行体系。
+
+![原生 Workspace、Terminal、Browser 和 MCP 工具经 Mira 授权进入 Pi Registry 与 ToolTask](/blog-assets/pi-notes-03/03-tools.svg)
 
 这里有三个不同的层次：
 
@@ -275,6 +281,8 @@ Mira 的未来定时任务可以将执行与等待交给原生 Task，将用户�
 
 第一种是 Durable 的直接目标；后两种是建立在这些原语之上的产品研究问题。执行可恢复，不等于记忆能够有效召回；记忆可召回，也不意味着人格必然一致。这里的「人格连续性」是可设计、可观察的行为一致性，并不假设模型具有主观意识。
 
+![执行、认知与人格三种连续性沿时间推进的不同机制](/blog-assets/pi-notes-03/04-continuity.svg)
+
 ### 人格：Document 不只是聊天记录
 
 以一个会话内的角色状态为例，我们可以用 Durable Document 保存称呼、表达方式与已确认的情境，再通过 Extension 的 Prompt Section 提供给模型：
@@ -366,6 +374,8 @@ Mira 的现有 [MemoryService](https://github.com/uichat-mira/mira-desktop/blob/
 官方的 [Foreground Subagent](https://github.com/earendil-works/pi/blob/main/packages/durable/test/examples/21-subagent-foreground.ts) 与 [Background Subagent](https://github.com/earendil-works/pi/blob/main/packages/durable/test/examples/22-subagent-background.ts) 展示了两种不同的所有权模型。
 
 前台 Child 由父工具任务拥有，父任务等待结果，取消沿所有权传播。后台 Child 则可以由独立的后台 anchor task 持有，持续接受消息并通过 reporter task 报告结果。后者更接近常驻助理，而非一次普通工具调用。
+
+![前台子任务的所有权与等待关系，以及后台子智能体独立存续和异步报告](/blog-assets/pi-notes-03/05-agents.svg)
 
 下面截取官方前台模式的关键结构（位于 defineTool 的 execute 内）：
 
