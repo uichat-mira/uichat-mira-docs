@@ -194,10 +194,11 @@ function uniqueAuthors(authors?: AuthorKey[]) {
   return [...new Set((authors || []).filter(Boolean))] as AuthorKey[];
 }
 function getDocAuthors(doc: Doc) {
-  if (doc.writingMode === "co-authored") {
+  const authors = uniqueAuthors(doc.author);
+  // The article controls the order when both credits are explicit.
+  if (doc.writingMode === "co-authored" && authors.length < 2) {
     return ["tomz", "mira"] as AuthorKey[];
   }
-  const authors = uniqueAuthors(doc.author);
   return authors.length ? authors : (["tomz"] as AuthorKey[]);
 }
 function RenderedMarkdown({ html, className = "markdown" }: { html: string; className?: string }) {
