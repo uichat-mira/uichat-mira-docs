@@ -11,7 +11,7 @@ verifiedAt: 2026-12-03
 
 # 当前实现快照
 
-> 本页于 2026 年 12 月 3 日核对。这里的「当前实现」以源码的 dev 分支为准；正式安装包、生产分支和真实设备验收是三种不同证据。
+> Desktop 快照于 2026 年 12 月 3 日核对；Mobile 版本与 Android 附件说明于 12 月 9 日补核。开发分支源码、开发渠道安装包、正式发布和真机验收分别记录。
 
 ## 版本与定位
 
@@ -22,7 +22,9 @@ Desktop dev 当前根包版本为 `0.107.1`。虽然 prod 和正式 Release 的�
 | 产品 | 本页核对的 dev | 核对到的 prod 源码 | 正式下载 |
 | --- | --- | --- | --- |
 | Desktop | [0.107.1 · 8ef8284](https://github.com/uichat-mira/mira-desktop/tree/8ef82846cb3ba00d8f8fb9af0448e96520ff051d) | [0.107.1 · 22857da](https://github.com/uichat-mira/mira-desktop/tree/22857da515e687e77f7abc07fc3435b9365c3109) | [v0.107.1](https://github.com/uichat-mira/mira-desktop/releases/tag/v0.107.1)，Windows 与两种 macOS 架构 |
-| Mobile | [0.5.3 · 8394ce3](https://github.com/uichat-mira/mira-mobile/tree/8394ce3b6ee74c1294f1b9ce376df5caefd102c8) | [0.5.2 · af0420e](https://github.com/uichat-mira/mira-mobile/tree/af0420e12b9681e87d845f34a2f0eda03ef67889) | [v0.5.2](https://github.com/uichat-mira/mira-mobile/releases/tag/v0.5.2)，Android APK；该 Release 未附 iOS 安装包 |
+| Mobile | [0.5.7 · 8a06c93](https://github.com/uichat-mira/mira-mobile/tree/8a06c93acb4452879bf878d5e5c3fbf84186a746) | [0.5.2 · af0420e](https://github.com/uichat-mira/mira-mobile/tree/af0420e12b9681e87d845f34a2f0eda03ef67889) | [v0.5.2](https://github.com/uichat-mira/mira-mobile/releases/tag/v0.5.2)，Android APK；该 Release 未附 iOS 安装包 |
+
+**Android 附件（Mobile dev）**：输入框的「+」菜单中，「图片」改走系统图库，「文件」通过系统文件选择器打开，仍只接受支持的文本文件（[Mobile #470](https://github.com/uichat-mira/mira-mobile/pull/470)）。[v0.5.5-dev](https://github.com/uichat-mira/mira-mobile/releases/tag/v0.5.5-dev) 有选中普通照片后无法读取的缺陷；0.5.6-dev 修正图像解码（[Mobile #472](https://github.com/uichat-mira/mira-mobile/pull/472)）。[v0.5.7-dev](https://github.com/uichat-mira/mira-mobile/releases/tag/v0.5.7-dev) 另修复本地会话里已发图片不显示、重开会话也看不到的问题（[Mobile #474](https://github.com/uichat-mira/mira-mobile/pull/474)）。后者只涉及本地会话的发送记录，不改变远端会话的附件规则。两项均已打入 0.5.7-dev Android APK，尚无这版的 Android 真机验收记录，不代表正式安装包已包含修复。
 
 Mira ID 和狐邮是单独部署的服务。它们的源码分支或客户端提交不能证明某个线上环境已经部署、邮件账号已经连上或端到端调用成功。
 
