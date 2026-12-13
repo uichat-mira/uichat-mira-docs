@@ -23,7 +23,7 @@ server 基于 Fastify，承载 API、数据库访问、Provider、知识、评�
 
 ## docs
 
-docs 不只是说明书，还包含架构入口、area map、current contract、知识系统规范和工程任务记录。packages/docs-site 则负责源码文档索引。
+在桌面端主仓库的 `dev` 分支，工程文档继续维护在 [`docs/`](https://github.com/uichat-mira/mira-desktop/blob/dev/docs/README.md)，直接在 GitHub 阅读 Markdown。这里仍有架构入口、模块地图、现行契约、文档规范和工程任务记录。原先的 `packages/docs-site` 与独立索引已在 `dev` 退役；这不影响 Mira 官网的公开指南和 API 文档。
 
 ## 推荐阅读顺序
 
