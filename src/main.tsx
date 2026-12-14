@@ -1,7 +1,7 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import {BrowserRouter} from "react-router-dom";
-import {registerSW} from "virtual:pwa-register";
+import { useFolioPwaUpdate } from "@uichat-mira/folio/pwa/react";
 import "@fontsource/public-sans/400.css";
 import "@fontsource/public-sans/500.css";
 import "@fontsource/public-sans/600.css";
@@ -42,22 +42,20 @@ if (normalizedBuildBase !== "/" && window.location.pathname === normalizedBuildB
 }
 
 
-const updateSW = registerSW({
-  immediate: true,
-  onNeedRefresh() {
-    window.dispatchEvent(new Event("mira:pwa-update-available"));
-  },
-});
-
-window.addEventListener("mira:pwa-update-confirmed", () => {
-  void updateSW();
-});
+// Keep the existing auto-update worker and its offline cache contract.
+function SitePwaRegistration() {
+  useFolioPwaUpdate();
+  return null;
+}
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
-  <React.StrictMode>
-    <BrowserRouter basename={buildBase}>
-      <App />
-      <ReleaseDownloadEnhancer />
-    </BrowserRouter>
-  </React.StrictMode>,
+  <>
+    <SitePwaRegistration />
+    <React.StrictMode>
+      <BrowserRouter basename={buildBase}>
+        <App />
+        <ReleaseDownloadEnhancer />
+      </BrowserRouter>
+    </React.StrictMode>
+  </>,
 );

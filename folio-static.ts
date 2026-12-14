@@ -31,6 +31,8 @@ import {
   authorProfile,
 } from "./src/content/authors";
 
+import { renderMiraDocumentMarkdown } from "./src/content/document-fragments";
+import { canonicalizeInternalHtmlLinks, miraDocumentHref } from "./src/content/document-links";
 import { mergeFolioHandbookDocs } from "./src/content/folio-handbook";
 
 const homeProductDescription =
@@ -102,53 +104,14 @@ function staticDocs(docs: FolioDoc[]): StaticDoc[] {
   return mergeFolioHandbookDocs(parsed, (left, right) => left.order - right.order);
 }
 
-function basePath(base: string): string {
-  return base === "/" ? "" : base.replace(/\/$/, "");
-}
-
-function canonicalRoutePath(path: string): string {
-  const match = path.match(/^([^?#]*)([?#].*)?$/);
-  const pathname = match?.[1] || path;
-  const suffix = match?.[2] || "";
-  const canonicalPath =
-    pathname === "/" || pathname.endsWith("/") || /\/[^/]+\.[^/]+$/.test(pathname)
-      ? pathname
-      : `${pathname}/`;
-  return `${canonicalPath}${suffix}`;
-}
-
 function docHref(path: string, context: FolioStaticBuildContext): string {
-  return `${basePath(context.base)}${canonicalRoutePath(path)}`;
-}
-
-function canonicalizeInternalHtmlLinks(
-  html: string,
-  context: FolioStaticBuildContext,
-): string {
-  return html.replace(/href="(\/[^"]*)"/g, (_match, href: string) => {
-    return `href="${docHref(href, context)}"`;
-  });
+  return miraDocumentHref(path, context.base);
 }
 
 const VISUAL_CONTENT_ROOT = "design-md";
 const VISUAL_NAV_DIRECTORY = "视觉";
 function logicalStaticAreaKey(root: string): string {
   return root;
-}
-
-function pageNavigation(
-  previous: StaticDoc | undefined,
-  next: StaticDoc | undefined,
-  context: FolioStaticBuildContext,
-): string {
-  if (!previous && !next) return "";
-  const previousLink = previous
-    ? `<a href="${docHref(previous.path, context)}"><span class="dir">上一篇</span><span class="to">← ${folioEscapeHtml(previous.title)}</span></a>`
-    : "<span></span>";
-  const nextLink = next
-    ? `<a class="next" href="${docHref(next.path, context)}"><span class="dir">下一篇</span><span class="to">${folioEscapeHtml(next.title)} →</span></a>`
-    : "";
-  return `<div class="page-nav">${previousLink}${nextLink}</div>`;
 }
 
 function staticSiteHeader(context: FolioStaticBuildContext): string {
@@ -258,10 +221,13 @@ function documentBody(
   docs: StaticDoc[],
 ): string {
   const body = canonicalizeInternalHtmlLinks(
-    renderFolioMarkdown(doc.body, { removeH1: true }),
-    context,
+    renderMiraDocumentMarkdown(doc.path, doc.body),
+    context.base,
   );
-  const main = `<main class="doc-main seo-static-content"><div class="doc-eyebrow">${folioEscapeHtml(doc.group)} · ${String(doc.order).padStart(2, "0")}</div><div class="doc-title-block"><h1>${folioEscapeHtml(doc.title)}</h1>${doc.description ? `<p class="doc-lede">${folioEscapeHtml(doc.description)}</p>` : ""}</div><article class="markdown">${body}</article>${pageNavigation(previous, next, context)}</main>`;
+  const pager = renderFolioStaticPageNav(context, doc, {
+    pageNeighbors: { previous, next },
+  });
+  const main = `<main class="doc-main seo-static-content"><div class="doc-eyebrow">${folioEscapeHtml(doc.group)} · ${String(doc.order).padStart(2, "0")}</div><div class="doc-title-block"><h1>${folioEscapeHtml(doc.title)}</h1>${doc.description ? `<p class="doc-lede">${folioEscapeHtml(doc.description)}</p>` : ""}</div><article class="markdown">${body}</article>${pager}</main>`;
   return `${staticSiteHeader(context)}<div class="docs-app seo-static-docs-app"><div class="docs-shell">${staticDocNav(doc, docs, context)}${main}${renderFolioStaticToc(doc.headings)}</div></div>`;
 }
 
@@ -292,7 +258,7 @@ function articleBody(
 ): string {
   const body = canonicalizeInternalHtmlLinks(
     renderFolioMarkdown(doc.body, { removeH1: true }),
-    context,
+    context.base,
   );
   const reading = renderFolioStaticArticleReader(doc, {
     markdownHtml: body,
@@ -383,7 +349,7 @@ function aboutLandingBody(context: FolioStaticBuildContext): string {
 }
 
 function notFoundBody(context: FolioStaticBuildContext): string {
-  const main = `<main class="doc-main seo-static-content"><div class="doc-not-found"><h1>这条路径没有内容</h1><p>页面可能已经移动、被删除，或者地址输入有误。</p><a class="btn btn-primary" href="${basePath(context.base)}/">返回首页</a></div></main>`;
+  const main = `<main class="doc-main seo-static-content"><div class="doc-not-found"><h1>这条路径没有内容</h1><p>页面可能已经移动、被删除，或者地址输入有误。</p><a class="btn btn-primary" href="${docHref("/", context)}">返回首页</a></div></main>`;
   return `${staticSiteHeader(context)}${main}`;
 }
 

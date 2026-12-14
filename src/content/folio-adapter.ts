@@ -11,18 +11,11 @@ import {
 } from "./mobile-landing";
 import type { AuthorKey } from "./authors";
 import { mergeFolioHandbookDocs } from "./folio-handbook";
+import { orderBlogDocs } from "./blog-chronology";
 
 export type WritingMode = "authored" | "co-authored";
 
 export const pageDirectories = folioRoots;
-
-export function slug(value: string): string {
-  return value
-    .replace(/<[^>]+>/g, "")
-    .replace(/[\s/]+/g, "-")
-    .replace(/[^\w\u4e00-\u9fff-]/g, "")
-    .toLowerCase();
-}
 
 export type Doc = FolioDoc & {
   readTime?: string;
@@ -33,7 +26,7 @@ export type Doc = FolioDoc & {
   mergeIndex?: boolean;
   author?: AuthorKey[];
   writingMode?: WritingMode;
-  legacyHeadings: FolioHeading[];
+  directoryHeadings: FolioHeading[];
 };
 
 function dataString(data: Record<string, unknown>, key: string): string | undefined {
@@ -100,21 +93,13 @@ function inferDocAuthors(
   };
 }
 
-function legacyLevelTwoHeadings(headings: readonly FolioHeading[]): Doc["legacyHeadings"] {
+function directoryLevelTwoHeadings(headings: readonly FolioHeading[]): FolioHeading[] {
   const seen = new Set<string>();
-  return headings
-    .filter((heading: FolioHeading) => heading.depth === 2)
-    .filter((heading: FolioHeading) => {
-      const id = slug(heading.text);
-      if (!id || seen.has(id)) return false;
-      seen.add(id);
-      return true;
-    })
-    .map((heading: FolioHeading) => ({
-      depth: 2,
-      text: heading.text,
-      id: slug(heading.text),
-    }));
+  return headings.filter((heading) => {
+    if (heading.depth !== 2 || seen.has(heading.text)) return false;
+    seen.add(heading.text);
+    return true;
+  });
 }
 
 function adaptSiteDoc(core: FolioDoc): Doc {
@@ -141,7 +126,7 @@ function adaptSiteDoc(core: FolioDoc): Doc {
     merge: dataString(core.data, "merge"),
     mergeIndex: dataString(core.data, "mergeIndex") === "true",
     ...authorInfo,
-    legacyHeadings: legacyLevelTwoHeadings(core.headings),
+    directoryHeadings: directoryLevelTwoHeadings(core.headings),
   };
 }
 
@@ -149,22 +134,6 @@ export function compareDocs(a: Doc, b: Doc): number {
   return (
     a.order - b.order ||
     a.directory.localeCompare(b.directory) ||
-    a.path.localeCompare(b.path)
-  );
-}
-
-function parseChineseDate(value?: string): number {
-  if (!value) return 0;
-  const match = value.match(/(\d{4})年(\d{1,2})月(\d{1,2})日/);
-  if (!match) return 0;
-  const [, year, month, day] = match;
-  return new Date(Number(year), Number(month) - 1, Number(day)).getTime();
-}
-
-export function compareBlogDocs(a: Doc, b: Doc): number {
-  return (
-    parseChineseDate(b.date) - parseChineseDate(a.date) ||
-    b.order - a.order ||
     a.path.localeCompare(b.path)
   );
 }
@@ -190,7 +159,7 @@ const specialDocs = [
     author: ["tomz"],
     writingMode: "authored",
     headings: [],
-    legacyHeadings: [],
+    directoryHeadings: [],
   } as unknown as Doc,
 ];
 
@@ -201,6 +170,8 @@ const parsedDocs = [
 
 export const allDocs = mergeFolioHandbookDocs(parsedDocs, compareDocs)
   .map((doc) => doc.merge
-    ? { ...doc, legacyHeadings: legacyLevelTwoHeadings(doc.headings) }
+    ? { ...doc, directoryHeadings: directoryLevelTwoHeadings(doc.headings) }
     : doc)
   .sort(compareDocs);
+
+export const blogDocsNewestFirst = orderBlogDocs(allDocs.filter((doc) => doc.root === "blogs"));

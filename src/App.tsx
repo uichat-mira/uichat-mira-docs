@@ -7,16 +7,16 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type SyntheticEvent,
 } from "react";
-import { marked } from "marked";
 import {
   FolioArticleReader,
   FolioHeader,
   FolioPageNav,
   FolioShareButton,
   FolioToc,
+  FolioTreeNav,
+  type FolioContentTree,
   searchFolioDocs,
 } from "@uichat-mira/folio";
-import hljs from "highlight.js/lib/common";
 import {
   ChevronDown,
   Code2,
@@ -42,9 +42,8 @@ import { directoryLabels, logoUrl, topNavigationOrder } from "./site.config";
 import {
   allDocs,
   pageDirectories,
-  compareBlogDocs,
+  blogDocsNewestFirst,
   compareDocs,
-  slug,
   type Doc,
 } from "./content/folio-adapter";
 import {
@@ -57,12 +56,13 @@ import {
   MIRA_AUTHOR_KEYS,
   type AuthorKey,
 } from "./content/authors";
+import { renderMiraDocumentMarkdown } from "./content/document-fragments";
+import { canonicalRoutePath, canonicalizeInternalHtmlLinks, miraDocumentHref } from "./content/document-links";
 import HomePage from "./pages/HomePage";
 import MobileLandingPage from "./pages/MobileLandingPage";
 import AboutLandingPage from "./pages/AboutLandingPage";
 import { mobileLandingMeta } from "./content/mobile-landing";
 import { aboutLandingMeta } from "./content/about-landing";
-import { PwaUpdatePrompt, ShareButton } from "./components/SiteActions";
 
 type LinkItem = { label: string; href: string };
 type SiteArea = {
@@ -83,21 +83,8 @@ function logicalSiteAreaKey(root: string) {
 function navigationDirectory(doc: Doc) {
   return doc.root === VISUAL_CONTENT_ROOT ? VISUAL_NAV_DIRECTORY : doc.directory;
 }
-function canonicalRoutePath(path: string) {
-  const match = path.match(/^([^?#]*)([?#].*)?$/);
-  const pathname = match?.[1] || path;
-  const suffix = match?.[2] || "";
-  if (
-    pathname === "/" ||
-    pathname.endsWith("/") ||
-    /\/[^/]+\.[^/]+$/.test(pathname)
-  ) {
-    return `${pathname}${suffix}`;
-  }
-  return `${pathname}/${suffix}`;
-}
 function docHref(path: string) {
-  return `${appBase}${canonicalRoutePath(path).replace(/^\/+/, "")}`;
+  return miraDocumentHref(path, appBase);
 }
 function decodedPathname(path: string) {
   let decoded = path;
@@ -213,81 +200,6 @@ function getDocAuthors(doc: Doc) {
     return ["tomz", "mira"] as AuthorKey[];
   }
   return authors.length ? authors : (["tomz"] as AuthorKey[]);
-}
-function escapeHtml(value: string) {
-  return value.replace(/[&<>"']/g, (character) => (
-    {
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#39;",
-    }[character] || character
-  ));
-}
-function removeMarkdownH1(source: string) {
-  let inFence = false;
-  return source
-    .split(/\r?\n/)
-    .filter((line) => {
-      if (/^\s*```/.test(line)) {
-        inFence = !inFence;
-        return true;
-      }
-      return inFence || !/^#\s+/.test(line);
-    })
-    .join("\n");
-}
-function canonicalizeInternalHtmlLinks(html: string) {
-  return html.replace(/href="(\/[^"]*)"/g, (_match, href: string) => {
-    return `href="${canonicalRoutePath(href)}"`;
-  });
-}
-function renderMarkdown(source: string) {
-  const withoutTitles = removeMarkdownH1(source);
-  const htmlBlocks: string[] = [];
-  const prepared = withoutTitles.replace(
-    /::: tip ([\s\S]*?):::/g,
-    '<div class="md-custom-block"><strong>提示</strong><p>$1</p></div>',
-  ).replace(
-    /::: html\s*([\s\S]*?):::/g,
-    (_, html) => {
-      const index = htmlBlocks.push(html.trim()) - 1;
-      return `MIRA_HTML_BLOCK_${index}`;
-    },
-  );
-  const renderer = new marked.Renderer();
-  renderer.code = ({ text, lang }) => {
-    const language = lang?.trim().toLowerCase();
-    if (language === "mermaid") {
-      return `<div class="markdown-mermaid" data-mermaid data-mermaid-source="${escapeHtml(text)}"></div>`;
-    }
-    const highlighted = language && hljs.getLanguage(language)
-      ? hljs.highlight(text, { language, ignoreIllegals: true }).value
-      : hljs.highlightAuto(text).value;
-    const languageClass = language && /^[a-z0-9-]+$/.test(language)
-      ? ` language-${language}`
-      : "";
-    return `<pre><code class="hljs${languageClass}">${highlighted}</code></pre>`;
-  };
-  let html = marked.parse(prepared, { gfm: true, renderer }) as string;
-  htmlBlocks.forEach((block, index) => {
-    const placeholder = `MIRA_HTML_BLOCK_${index}`;
-    html = html.replace(new RegExp(`<p>${placeholder}<\\/p>|${placeholder}`, "g"), block);
-  });
-  const withAnchors = html.replace(
-    /<h([23])((?:\s[^>]*)?)>([\s\S]*?)<\/h\1>/g,
-    (_, level, attributes, text) => {
-      if (/\bid\s*=\s*["'][^"']+["']/i.test(attributes)) {
-        return `<h${level}${attributes}>${text}</h${level}>`;
-      }
-      const id = slug(text);
-      return id
-        ? `<h${level}${attributes} id="${id}">${text}<a class="md-anchor" href="#${id}">#</a></h${level}>`
-        : `<h${level}${attributes}>${text}</h${level}>`;
-    },
-  );
-  return canonicalizeInternalHtmlLinks(withAnchors);
 }
 function RenderedMarkdown({ html, className = "markdown" }: { html: string; className?: string }) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -575,8 +487,20 @@ function RoutedApp() {
     window.localStorage.setItem("mira-theme", darkMode ? "dark" : "light");
   }, [darkMode]);
   useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [location.pathname]);
+    if (!location.hash) {
+      window.scrollTo(0, 0);
+      return;
+    }
+    let fragment = location.hash.slice(1);
+    try {
+      fragment = decodeURIComponent(fragment);
+    } catch {
+      // Keep the literal fragment for URLs with malformed escape sequences.
+    }
+    const target = document.getElementById(fragment);
+    if (target) target.scrollIntoView();
+    else window.scrollTo(0, 0);
+  }, [location.pathname, location.hash]);
   useEffect(() => {
     document.title = `${getPageTitle(location.pathname)} · ${siteTitle}`;
   }, [location.pathname]);
@@ -617,7 +541,7 @@ function RoutedApp() {
         onSearch={openSearch}
         onToggleTheme={toggleTheme}
         darkMode={darkMode}
-        brand={<><img src={logoSrc} onError={handleLogoError} alt="" /><span>{siteTitle}</span></>}
+        brand={<><img src={logoSrc} onError={handleLogoError} alt="" /><span className="font-display">{siteTitle}</span></>}
       />
       <Routes>
         <Route
@@ -666,7 +590,6 @@ function RoutedApp() {
           onClose={closeSearch}
         />
       )}
-      <PwaUpdatePrompt />
     </>
   );
 }
@@ -836,42 +759,38 @@ function BlogMaintainersSection({
   );
 }
 function AreaDocNav({ area, current }: { area: SiteArea; current: string }) {
-  const groups = docsByDirectory(area.docs);
+  // The published directory taxonomy is site data, not Folio's route hierarchy.
+  const tree = useMemo<FolioContentTree>(() => ({
+    rootPath: area.path,
+    roots: docsByDirectory(area.docs).map(({ directory, docs }) => ({
+      path: `section:${directory}`,
+      title: directory ? directoryTitle(directory) : "文档",
+      kind: "section",
+      children: docs.map((doc) => {
+        const path = canonicalRoutePath(doc.path);
+        return { path, title: doc.title, doc: { ...doc, path }, children: [] };
+      }),
+    })),
+  }), [area]);
   return (
-    <nav className="docnav">
+    <aside className="docnav">
       <h5>目录</h5>
       <div className="docnav-group">
         <h5>
           <Link
-            className={current === area.path ? "active" : ""}
+            aria-current={current === area.path ? "page" : undefined}
             to={canonicalRoutePath(area.path)}
           >
             {area.title}
           </Link>
         </h5>
       </div>
-      {groups.map((group) => (
-        <div className="docnav-group" key={group.directory || "root"}>
-          <h5>{group.directory ? directoryTitle(group.directory) : "文档"}</h5>
-          <ul>
-            {group.docs.map((doc) => (
-              <li key={doc.path}>
-                <Link
-                  className={current === doc.path ? "active" : ""}
-                  to={canonicalRoutePath(doc.path)}
-                >
-                  {doc.title}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
-    </nav>
+      <FolioTreeNav tree={tree} currentPath={canonicalRoutePath(current)} collapsible={false} />
+    </aside>
   );
 }
 function MobileDocsBar({ currentDoc, tocOpen, onMenu, onToc }: { currentDoc?: Doc; tocOpen: boolean; onMenu: () => void; onToc: () => void }) {
-  const hasToc = Boolean(currentDoc?.legacyHeadings.length);
+  const hasToc = Boolean(currentDoc?.directoryHeadings.length);
   return <div className="docs-mobile-bar">
     <button type="button" onClick={onMenu} aria-label="打开文档菜单"><Menu size={15} aria-hidden="true" />菜单</button>
     <button type="button" onClick={onToc} disabled={!hasToc} aria-expanded={hasToc ? tocOpen : undefined} aria-controls={hasToc ? "mobile-page-toc" : undefined}>
@@ -892,7 +811,7 @@ function MobilePageToc({ doc, onClose }: { doc: Doc; onClose: () => void }) {
           <X size={17} aria-hidden="true" />
         </button>
       </div>
-      <FolioToc headings={doc.legacyHeadings} title="页面导航" onNavigate={onClose} />
+      <FolioToc headings={doc.directoryHeadings} title="页面导航" onNavigate={onClose} />
     </div>
   );
 }
@@ -927,7 +846,7 @@ function DocsLayout() {
             <Outlet />
           </main>
         )}
-        {!isBlogArea && currentDoc ? <FolioToc headings={currentDoc.legacyHeadings} /> : null}
+        {!isBlogArea && currentDoc ? <FolioToc headings={currentDoc.directoryHeadings} /> : null}
       </div>
       {isBlogArea && <Footer className="blog-footer" />}
     </div>
@@ -945,15 +864,11 @@ function BlogListPage({ area }: { area: SiteArea }) {
   const requestedCategory = new URLSearchParams(location.search).get("category") || "全部";
   const activeCategory = tabs.includes(requestedCategory) ? requestedCategory : "全部";
   const isArchiveView = activeCategory === "归档";
-  const filteredDocs = (
-    activeCategory === "全部"
-      ? area.docs
-      : area.docs.filter((doc) => doc.group === activeCategory)
-  ).sort(compareBlogDocs);
-  const timelineDocs = filteredDocs;
-  const archiveDocs = area.docs
+  const timelineDocs = activeCategory === "全部"
+    ? blogDocsNewestFirst
+    : blogDocsNewestFirst.filter((doc) => doc.group === activeCategory);
+  const archiveDocs = blogDocsNewestFirst
     .filter((doc) => doc.group === "归档")
-    .sort(compareBlogDocs)
     .slice(0, 10);
   const visibleMaintainers = blogMaintainers;
   return (
@@ -1220,8 +1135,8 @@ function DocPage({ path }: { path: string }) {
   const previous = index > 0 ? scopedArticleDocs[index - 1] : undefined;
   const next = index >= 0 ? scopedArticleDocs[index + 1] : undefined;
   const html = useMemo(
-    () => doc.root === "blogs" ? "" : renderMarkdown(doc.body),
-    [doc.root, doc.body],
+    () => doc.root === "blogs" ? "" : canonicalizeInternalHtmlLinks(renderMiraDocumentMarkdown(doc.path, doc.body), appBase),
+    [doc.root, doc.path, doc.body],
   );
   if (doc.root === "blogs") {
     return <BlogPostPage doc={doc} previous={previous} next={next} />;
@@ -1234,28 +1149,12 @@ function DocPage({ path }: { path: string }) {
       <div className="doc-title-block">
         <h1>{doc.title}</h1>
         {doc.description ? <p className="doc-lede">{doc.description}</p> : null}
-        <ShareButton title={doc.title} text={doc.description} />
       </div>
       <RenderedMarkdown html={html} />
       {path === "/guide/sitemap" ? (
         <DynamicSitemap />
       ) : (
-        <div className="page-nav">
-          {previous ? (
-            <Link to={previous.path}>
-              <span className="dir">上一篇</span>
-              <span className="to">← {previous.title}</span>
-            </Link>
-          ) : (
-            <span />
-          )}
-          {next ? (
-            <Link className="next" to={next.path}>
-              <span className="dir">下一篇</span>
-              <span className="to">{next.title} →</span>
-            </Link>
-          ) : null}
-        </div>
+        <FolioPageNav previous={previous} next={next} />
       )}
     </>
   );

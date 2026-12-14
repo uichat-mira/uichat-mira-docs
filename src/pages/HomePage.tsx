@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { ArrowUpRight, Download, GitBranch } from "lucide-react";
 import { Link } from "react-router-dom";
 import { CoreCapabilities, type CapabilityItem } from "../CoreCapabilities";
-import { allDocs, compareBlogDocs } from "../content/folio-adapter";
+import { blogDocsNewestFirst } from "../content/folio-adapter";
 
 const appBase = import.meta.env.BASE_URL;
 const desktopRepoUrl = "https://github.com/uichat-mira/mira-desktop";
@@ -81,9 +81,8 @@ const nowItems = [
   },
 ] as const;
 
-const recentPosts = allDocs
-  .filter((doc) => doc.root === "blogs" && doc.group !== "归档")
-  .sort(compareBlogDocs)
+const recentPosts = blogDocsNewestFirst
+  .filter((doc) => doc.group !== "归档")
   .slice(0, 3);
 
 type HomePageProps = {
