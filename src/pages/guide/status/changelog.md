@@ -1,6 +1,6 @@
 ---
 title: 更新日志
-description: Mira Desktop 最新正式 Release 为 v0.105.0；官网仅推荐 Electron 下载，保留历史发布记录。
+description: 查询 Mira Desktop 正式发布、各平台安装包与历史版本记录。
 group: 现状与方向
 order: 19
 ---
@@ -9,13 +9,25 @@ order: 19
 
 > 这里是 Mira Desktop 面向用户的发布摘要。正式版本事实以 [Desktop CHANGELOG](https://github.com/uichat-mira/mira-desktop/blob/prod/CHANGELOG.md) 和 [GitHub Releases](https://github.com/uichat-mira/mira-desktop/releases) 为准。
 
+## v0.107.1 · 已正式发布
+
+2026 年 11 月 26 日发布。[v0.107.1 GitHub Release](https://github.com/uichat-mira/mira-desktop/releases/tag/v0.107.1) 提供 Windows Electron 安装包（EXE），以及 Apple Silicon、Intel 两种 macOS DMG。升级前可查看 [Desktop 最新正式发布](https://github.com/uichat-mira/mira-desktop/releases/latest)；开发分支的新功能不一定已进入安装包。
+
+这一版更新了 Desktop Remote MCP，并将云端远程工作空间及执行生命周期与对话线程绑定。
+
+## 其他近期正式版本
+
+- [v0.107.0](https://github.com/uichat-mira/mira-desktop/releases/tag/v0.107.0)（11 月 24 日）：直连配对收敛为 Tailscale，发布 Apple Silicon 原生 DMG。
+- [v0.106.2](https://github.com/uichat-mira/mira-desktop/releases/tag/v0.106.2)（11 月 21 日）：修复被撤销授权的云设备重新登记。
+- [v0.106.1](https://github.com/uichat-mira/mira-desktop/releases/tag/v0.106.1)（11 月 17 日）：修复 Electron 安装包内随附 Node 后端的打包问题。
+
 ## v0.105.0 · 已正式发布
 
 2026 年 10 月 22 日发布。正式发布包与更新内容以 [v0.105.0 GitHub Release](https://github.com/uichat-mira/mira-desktop/releases/tag/v0.105.0) 为准；本站不根据未经核验的版本差异补写功能说明。
 
 ### 当前官网下载政策
 
-Windows 统一推荐 **Electron Setup（EXE）**，macOS Intel 继续提供 Electron DMG（尚未进行 Apple Developer ID 签名及公证）。首页下载菜单保留 GitHub 与 Cloudflare R2 镜像来源，不再提供 Tauri 安装包入口。
+官网不再提供 Tauri 安装包入口。旧安装包保留在对应的 GitHub Release，当前可下载的平台以发布资产为准。
 
 请注意：v0.105.0 发布于 Tauri 退役之前，因此其历史 GitHub Release 中仍包含 Tauri NSIS 安装资产。2026 年 10 月 31 日，Desktop [DSK-011 / PR #445](https://github.com/uichat-mira/mira-desktop/pull/445) 已将 Tauri 从 **dev 开发主线**退役；这不表示 v0.105.0 的已发布二进制包被重新构建，也不表示旧 Release 文件已经删除。未来正式发布沿 Electron-only 构建链交付。
 
