@@ -289,15 +289,17 @@ if (existsSync(designSystemPath)) {
   if (!html.includes("Mira 的设计系统")) {
     failures.push("产品设计系统静态页缺少合并后的正文内容");
   }
-  const docnav = html.match(/<nav class="docnav">[\s\S]*?<\/nav>/)?.[0] || "";
-  if (!docnav.includes(">视觉</a>")) {
+  const docnav = html.match(/<aside class="docnav">[\s\S]*?<\/aside>/)?.[0] || "";
+  if (!docnav.includes(`<a href="${expectedBase}/design-md/">视觉</a>`)) {
     failures.push("视觉文档侧栏缺少视觉根入口");
   }
-  if (!docnav.includes("<h5>视觉</h5>")) {
-    failures.push("视觉文档侧栏缺少统一视觉分组");
+  const tree = docnav.match(/<nav class="folio-tree-nav[^"]*"[^>]*>[\s\S]*?<\/nav>/)?.[0] || "";
+  const groups = [...tree.matchAll(/<h2>([^<]+)<\/h2>/g)].map((match) => match[1]);
+  if (groups.length !== 1 || groups[0] !== "视觉") {
+    failures.push("视觉文档侧栏必须保留唯一视觉分组");
   }
-  if (docnav.includes("<h5>主题</h5>") || docnav.includes("<h5>产品设计系统</h5>")) {
-    failures.push("视觉文档侧栏仍残留迁移前的拆分目录");
+  if (!tree.includes(`aria-current="page" href="${expectedBase}${designSystemRoute}/"`)) {
+    failures.push("视觉文档侧栏缺少当前页面标记");
   }
 }
 verifyDocumentShell(designSystemRoute, "产品设计系统");
