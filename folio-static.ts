@@ -1,5 +1,6 @@
 import {
   renderFolioMarkdown,
+  type FolioContentTree,
   type FolioDoc,
   type FolioConfig,
 } from "@uichat-mira/folio";
@@ -10,6 +11,7 @@ import {
   renderFolioStaticArticleReader,
   renderFolioStaticPageNav,
   renderFolioStaticToc,
+  renderFolioStaticTreeNav,
   type FolioStaticBuildContext,
   type FolioStaticBuildOptions,
   type FolioStaticRoute,
@@ -194,23 +196,22 @@ function staticDocNav(
           .find(Boolean) ||
         doc.group ||
         logicalRoot;
-  const sections = [...groups.entries()]
-    .sort(([left], [right]) => {
-      if (left === VISUAL_NAV_DIRECTORY) return 1;
-      if (right === VISUAL_NAV_DIRECTORY) return -1;
-      return 0;
-    })
-    .map(([directory, items]) => {
-      const links = items
-        .map(
-          (item) =>
-            `<li><a${item.path === doc.path ? ' class="active" aria-current="page"' : ""} href="${docHref(item.path, context)}">${folioEscapeHtml(item.title)}</a></li>`,
-        )
-        .join("");
-      return `<div class="docnav-group"><h5>${folioEscapeHtml(staticDirectoryTitle(directory))}</h5><ul>${links}</ul></div>`;
-    })
-    .join("");
-  return `<nav class="docnav"><h5>目录</h5><div class="docnav-group"><h5><a href="${docHref(rootPath, context)}">${folioEscapeHtml(rootTitle)}</a></h5></div>${sections}</nav>`;
+  const tree: FolioContentTree = {
+    rootPath,
+    roots: [...groups.entries()]
+      .sort(([left], [right]) => {
+        if (left === VISUAL_NAV_DIRECTORY) return 1;
+        if (right === VISUAL_NAV_DIRECTORY) return -1;
+        return 0;
+      })
+      .map(([directory, items]) => ({
+        path: `section:${directory}`,
+        kind: "section",
+        title: staticDirectoryTitle(directory),
+        children: items.map((item) => ({ path: item.path, title: item.title, doc: item, children: [] })),
+      })),
+  };
+  return `<aside class="docnav"><h5>目录</h5><div class="docnav-group"><h5><a href="${docHref(rootPath, context)}">${folioEscapeHtml(rootTitle)}</a></h5></div>${renderFolioStaticTreeNav(context, doc, { tree })}</aside>`;
 }
 
 function documentBody(
