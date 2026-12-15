@@ -82,6 +82,8 @@ export default defineConfig(({ mode }) => {
         workbox: {
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
           cleanupOutdatedCaches: true,
+          // Keep cached pages, but let missing URLs reach the server's real 404.
+          navigateFallback: undefined,
         },
       }),
     ],
