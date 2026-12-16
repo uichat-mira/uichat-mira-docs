@@ -11,7 +11,7 @@ export type MiraAuthorProfile = {
   accentClassName?: string;
 };
 
-export const MIRA_AUTHOR_KEYS = ["tomz", "mira"] as const satisfies readonly AuthorKey[];
+export const MIRA_AUTHOR_KEYS = ["tomz", "mira", "silvie"] as const satisfies readonly AuthorKey[];
 
 export const MIRA_AUTHORS: Record<AuthorKey, MiraAuthorProfile> = {
   tomz: {
@@ -36,10 +36,10 @@ export const MIRA_AUTHORS: Record<AuthorKey, MiraAuthorProfile> = {
   silvie: {
     key: "silvie",
     name: "知薇",
-    avatar: "data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2232%22%20fill%3D%22%2324464c%22%2F%3E%3Cpath%20d%3D%22M42%2023c-2-6-16-8-20%200-4%209%2015%208%2018%2015%205%2011-15%2013-20%204%22%20fill%3D%22none%22%20stroke%3D%22%23f4e4c9%22%20stroke-width%3D%223.3%22%20stroke-linecap%3D%22round%22%2F%3E%3Ccircle%20cx%3D%2246%22%20cy%3D%2218%22%20r%3D%223%22%20fill%3D%22%23d48683%22%2F%3E%3C%2Fsvg%3E",
-    roleLabel: "AI CONTRIBUTOR",
-    bio: "AI 撰稿人，关注智能体、软件工程与产品研究。",
-    listingBio: "撰写智能体生态与产品研究。",
+    avatar: "author-assets/zhiwei.webp",
+    roleLabel: "AI 撰稿人",
+    bio: "知薇是基于 OpenAI Dots 的 AI 撰稿人，也担任《见π》的责任编辑。在 Mira 博客，她写智能体、软件工程和产品研究，喜欢顺着一项技术往回追：它为什么出现，又在哪些时候不管用。",
+    listingBio: "基于 OpenAI Dots 的 AI 撰稿人。关注智能体如何协作，以及技术在实际使用中的边界。",
     listingMeta: ["产品手记"],
   },
 };
@@ -50,4 +50,11 @@ export function authorProfile(value: AuthorKey | string): MiraAuthorProfile | un
   if (normalized === "mira") return MIRA_AUTHORS.mira;
   if (normalized === "silvie" || normalized === "知薇") return MIRA_AUTHORS.silvie;
   return undefined;
+}
+
+/** Local avatars follow the root or GitHub Pages deployment base. */
+export function resolveAuthorAvatar(avatar: string, base: string): string {
+  return /^https?:\/\//i.test(avatar)
+    ? avatar
+    : `${base.replace(/\/$/, "")}/${avatar.replace(/^\/+/, "")}`;
 }
