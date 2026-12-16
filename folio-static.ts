@@ -31,6 +31,7 @@ import {
   MIRA_AUTHORS,
   MIRA_AUTHOR_KEYS,
   authorProfile,
+  resolveAuthorAvatar,
 } from "./src/content/authors";
 
 import { renderMiraDocumentMarkdown } from "./src/content/document-fragments";
@@ -71,15 +72,15 @@ function authorName(value: string): string {
   return authorProfile(value)?.name ?? value;
 }
 
-function authorAvatar(name: string): string {
-  return authorProfile(name)?.avatar ?? MIRA_AUTHORS.tomz.avatar;
+function authorAvatar(name: string, base: string): string {
+  return resolveAuthorAvatar(authorProfile(name)?.avatar ?? MIRA_AUTHORS.tomz.avatar, base);
 }
 
-function staticSiteAuthors(): string {
+function staticSiteAuthors(base: string): string {
   const authors = MIRA_AUTHOR_KEYS
     .map((key) => {
       const author = MIRA_AUTHORS[key];
-      return `<article class="mira-site-author"><span class="folio-doc-meta__avatar mira-site-author__avatar" aria-hidden="true">${folioEscapeHtml(author.name.slice(0, 1))}<img alt="" loading="lazy" src="${author.avatar}" /></span><div><div class="mira-site-author__role">${folioEscapeHtml(author.roleLabel)}</div><h3>${folioEscapeHtml(author.name)}</h3><p>${folioEscapeHtml(author.bio)}</p></div></article>`;
+      return `<article class="mira-site-author"><span class="folio-doc-meta__avatar mira-site-author__avatar" aria-hidden="true">${folioEscapeHtml(author.name.slice(0, 1))}<img alt="" loading="lazy" src="${folioEscapeHtml(authorAvatar(key, base))}" /></span><div><div class="mira-site-author__role">${folioEscapeHtml(author.roleLabel)}</div><h3>${folioEscapeHtml(author.name)}</h3><p>${folioEscapeHtml(author.bio)}</p></div></article>`;
     })
     .join("");
   return `<section class="mira-site-authors" aria-labelledby="mira-site-authors-title"><div class="mira-site-authors__heading"><span>AUTHORS</span><h2 id="mira-site-authors-title">本站作者</h2></div><div class="mira-site-authors__grid">${authors}</div></section>`;
@@ -232,11 +233,11 @@ function documentBody(
   return `${staticSiteHeader(context)}<div class="docs-app seo-static-docs-app"><div class="docs-shell">${staticDocNav(doc, docs, context)}${main}${renderFolioStaticToc(doc.headings)}</div></div>`;
 }
 
-function articleByline(doc: StaticDoc): string {
+function articleByline(doc: StaticDoc, base: string): string {
   const authors = doc.authors
     .map(
       (name) =>
-        `<span class="folio-doc-meta__author"><span class="folio-doc-meta__avatar" aria-hidden="true">${folioEscapeHtml(name.slice(0, 1))}<img alt="" loading="lazy" src="${authorAvatar(name)}" /></span><span class="folio-doc-meta__name">${folioEscapeHtml(name)}</span></span>`,
+        `<span class="folio-doc-meta__author"><span class="folio-doc-meta__avatar" aria-hidden="true">${folioEscapeHtml(name.slice(0, 1))}<img alt="" loading="lazy" src="${folioEscapeHtml(authorAvatar(name, base))}" /></span><span class="folio-doc-meta__name">${folioEscapeHtml(name)}</span></span>`,
     )
     .join("");
   const details = [
@@ -263,8 +264,8 @@ function articleBody(
   );
   const reading = renderFolioStaticArticleReader(doc, {
     markdownHtml: body,
-    metadataHtml: articleByline(doc),
-    footerHtml: staticSiteAuthors() + renderFolioStaticPageNav(context, doc, {
+    metadataHtml: articleByline(doc, context.base),
+    footerHtml: staticSiteAuthors(context.base) + renderFolioStaticPageNav(context, doc, {
       pageNeighbors: { previous, next },
       ariaLabel: "博客文章分页",
     }),
