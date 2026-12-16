@@ -10,6 +10,7 @@ import {
 import {
   FolioArticleReader,
   FolioHeader,
+  FolioDocsShell,
   FolioPageNav,
   FolioShareButton,
   FolioToc,
@@ -498,7 +499,11 @@ function RoutedApp() {
       // Keep the literal fragment for URLs with malformed escape sequences.
     }
     const target = document.getElementById(fragment);
-    if (target) target.scrollIntoView();
+    // Keep published aliases, but use the heading's scroll clearance.
+    const anchor = target?.matches(".mira-document-fragment")
+      ? target.closest("h2,h3,h4") ?? target
+      : target;
+    if (anchor) anchor.scrollIntoView();
     else window.scrollTo(0, 0);
   }, [location.pathname, location.hash]);
   useEffect(() => {
@@ -758,7 +763,12 @@ function BlogMaintainersSection({
     </section>
   );
 }
-function AreaDocNav({ area, current }: { area: SiteArea; current: string }) {
+function AreaDocNav({ area, current, onNavigate, className = "docnav" }: {
+  area: SiteArea;
+  current: string;
+  onNavigate?: () => void;
+  className?: string;
+}) {
   // The published directory taxonomy is site data, not Folio's route hierarchy.
   const tree = useMemo<FolioContentTree>(() => ({
     rootPath: area.path,
@@ -773,19 +783,20 @@ function AreaDocNav({ area, current }: { area: SiteArea; current: string }) {
     })),
   }), [area]);
   return (
-    <aside className="docnav">
+    <aside className={className}>
       <h5>目录</h5>
       <div className="docnav-group">
         <h5>
           <Link
             aria-current={current === area.path ? "page" : undefined}
             to={canonicalRoutePath(area.path)}
+            onClick={onNavigate}
           >
             {area.title}
           </Link>
         </h5>
       </div>
-      <FolioTreeNav tree={tree} currentPath={canonicalRoutePath(current)} collapsible={false} />
+      <FolioTreeNav tree={tree} currentPath={canonicalRoutePath(current)} collapsible={false} onNavigate={onNavigate} />
     </aside>
   );
 }
@@ -832,6 +843,11 @@ function DocsLayout() {
     setMobileMenuOpen(false);
     setMobileTocOpen(false);
   }, [location.pathname]);
+  // Ordinary document routes own their Folio reader. Section landing pages
+  // and the sitemap retain their existing composition.
+  if (currentDoc && currentArea && !isBlogArea && currentPath !== "/guide/sitemap") {
+    return <Outlet />;
+  }
   return (
     <div className={`docs-app${isBlogArea ? " blog-app" : ""}`}>
       {!isBlogArea && <MobileDocsBar currentDoc={currentDoc} tocOpen={mobileTocOpen} onMenu={() => setMobileMenuOpen(true)} onToc={() => setMobileTocOpen((value) => !value)} />}
@@ -1140,6 +1156,23 @@ function DocPage({ path }: { path: string }) {
   );
   if (doc.root === "blogs") {
     return <BlogPostPage doc={doc} previous={previous} next={next} />;
+  }
+  const area = siteAreas.find((candidate) => candidate.key === logicalSiteAreaKey(doc.root));
+  if (area && path !== "/guide/sitemap") {
+    return (
+      <div className="docs-app folio-docs-container">
+        <FolioDocsShell
+          doc={{ ...doc, headings: doc.directoryHeadings }}
+          docs={area.docs}
+          renderNav={({ onNavigate }) => (
+            <AreaDocNav area={area} current={doc.path} className="folio-tree-nav" onNavigate={onNavigate} />
+          )}
+          pageNeighbors={{ previous, next }}
+        >
+          <RenderedMarkdown html={html} className="markdown folio-markdown" />
+        </FolioDocsShell>
+      </div>
+    );
   }
   return (
     <>
