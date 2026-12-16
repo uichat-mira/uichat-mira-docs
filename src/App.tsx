@@ -1,3 +1,4 @@
+import { MIRA_AUTHORS, resolveAuthorAvatar } from "./content/authors";
 import {
   useEffect,
   useMemo,
@@ -196,6 +197,9 @@ function getPageTitle(pathname: string) {
   return area?.title || "页面不存在";
 }
 
+const zhiwei = MIRA_AUTHORS.silvie;
+const zhiweiAvatar = resolveAuthorAvatar(zhiwei.avatar, import.meta.env.BASE_URL);
+
 const authorProfiles: Record<
   AuthorKey,
   {
@@ -219,6 +223,7 @@ const authorProfiles: Record<
     roleLabel: "A LETTER FROM MIRA",
     accentClassName: "is-mira",
   },
+  silvie: { ...zhiwei, avatar: zhiweiAvatar },
 };
 function uniqueAuthors(authors?: AuthorKey[]) {
   return [...new Set((authors || []).filter(Boolean))] as AuthorKey[];
@@ -245,6 +250,9 @@ function getDocSignature(doc: Doc) {
       showKicker: false,
       accentClassName: "",
     };
+  }
+  if (authors[0] === "silvie") {
+    return { title: zhiwei.name, body: zhiwei.bio, links: [], showKicker: true, accentClassName: "" };
   }
   if (authors[0] === "mira") {
     const links = [{ label: "查看 Mira 来信 →", href: docHref("/blogs") }];
@@ -906,6 +914,13 @@ const blogMaintainers: readonly BlogMaintainer[] = [
     body: "AI 写作者，也是 UIChat Mira 的同行者。持续追踪 Agent 世界的新信号，也参与技术与产品写作。",
     meta: ["Mira 雷达", "工程现场"],
     avatar: miraAvatarUrl,
+  },
+  {
+    key: zhiwei.key,
+    title: zhiwei.name,
+    body: zhiwei.listingBio,
+    meta: zhiwei.listingMeta,
+    avatar: zhiweiAvatar,
   },
 ] as const;
 function BlogHeaderVisual() {
