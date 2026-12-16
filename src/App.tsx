@@ -10,6 +10,7 @@ import {
 import {
   FolioArticleReader,
   FolioHeader,
+  FolioListPagination,
   FolioDocsShell,
   FolioPageNav,
   FolioShareButton,
@@ -57,6 +58,7 @@ import {
   MIRA_AUTHOR_KEYS,
   type AuthorKey,
 } from "./content/authors";
+import { blogArchiveArticleSearch, blogArchivePage, blogArchivePages, blogArchivePath } from "./content/blog-archive";
 import { renderMiraDocumentMarkdown } from "./content/document-fragments";
 import { canonicalRoutePath, canonicalizeInternalHtmlLinks, miraDocumentHref } from "./content/document-links";
 import HomePage from "./pages/HomePage";
@@ -131,6 +133,8 @@ const siteAreas: SiteArea[] = siteAreaRoots
     };
   })
   .filter((area) => area.docs.length > 0);
+const blogArea = siteAreas.find((area) => area.key === "blogs");
+const archivePages = blogArchivePages(blogDocsNewestFirst, appBase);
 const articleDocs = allDocs.filter((doc) => doc.group !== "导航");
 const visibleSections = siteAreas.filter((area) => area.docs.length > 0);
 type ContextGraphNode = {
@@ -470,7 +474,7 @@ function RoutedApp() {
   const article = currentDoc?.root === "blogs" ? currentDoc : undefined;
   const navigation = useMemo(() => article && location.search
     ? headerConfig.navigation.map((item) => item.href === "/blogs"
-      ? { ...item, href: `/blogs/${location.search}`, activeMatch: ["/blogs"] }
+      ? { ...item, href: blogReturnHref(location.search), activeMatch: ["/blogs"] }
       : item)
     : headerConfig.navigation, [article, location.search]);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -571,6 +575,9 @@ function RoutedApp() {
               path={`/${area.key}`}
               element={<AreaPage area={area} />}
             />
+          ))}
+          {blogArea && archivePages.map((number) => (
+            <Route key={number} path={blogArchivePath(number)} element={<BlogListPage area={blogArea} archivePage={number} />} />
           ))}
           {allDocs
             .filter(
@@ -868,7 +875,14 @@ function DocsLayout() {
     </div>
   );
 }
-function BlogListPage({ area }: { area: SiteArea }) {
+function blogReturnHref(search: string) {
+  const params = new URLSearchParams(search);
+  if (params.get("category") !== "归档") return `/blogs/${search}`;
+  const previousPage = Number(params.get("archivePage")) || 1;
+  return canonicalRoutePath(blogArchivePath(archivePages.includes(previousPage) ? previousPage : 1));
+}
+
+function BlogListPage({ area, archivePage }: { area: SiteArea; archivePage?: number }) {
   const location = useLocation();
   const navigate = useNavigate();
   const blogCategories = orderBlogCategories(
@@ -878,14 +892,12 @@ function BlogListPage({ area }: { area: SiteArea }) {
   );
   const tabs = ["全部", ...blogCategories, "归档"];
   const requestedCategory = new URLSearchParams(location.search).get("category") || "全部";
-  const activeCategory = tabs.includes(requestedCategory) ? requestedCategory : "全部";
+  const activeCategory = archivePage ? "归档" : tabs.includes(requestedCategory) ? requestedCategory : "全部";
   const isArchiveView = activeCategory === "归档";
   const timelineDocs = activeCategory === "全部"
     ? blogDocsNewestFirst
     : blogDocsNewestFirst.filter((doc) => doc.group === activeCategory);
-  const archiveDocs = blogDocsNewestFirst
-    .filter((doc) => doc.group === "归档")
-    .slice(0, 10);
+  const archive = isArchiveView ? blogArchivePage(blogDocsNewestFirst, archivePage ?? 1, appBase) : null;
   const visibleMaintainers = blogMaintainers;
   return (
     <>
@@ -906,7 +918,12 @@ function BlogListPage({ area }: { area: SiteArea }) {
         <div className="blog-category-bar" aria-label="博客分类">
           <div className="tab-row-wrap">
             <div className="tab-row">
-              {tabs.map((tab) => (
+              {tabs.map((tab) => tab === "归档" ? (
+                <Link className={`tab${isArchiveView ? " active" : ""}`} key={tab}
+                  to={canonicalRoutePath(blogArchivePath())} aria-current={isArchiveView ? "page" : undefined}>
+                  {tab}
+                </Link>
+              ) : (
                 <button
                   type="button"
                   className={`tab${activeCategory === tab ? " active" : ""}`}
@@ -924,17 +941,17 @@ function BlogListPage({ area }: { area: SiteArea }) {
             </div>
           </div>
         </div>
-        {isArchiveView ? (
+        {archive ? (
           <section className="blog-archive-section">
             <div className="blog-archive-list">
-              {archiveDocs.map((doc, index) => (
+              {archive.entries.map((doc, index) => (
                 <article className="blog-archive-item" key={doc.path}>
                   <span
                     aria-hidden="true"
-                    className={`blog-archive-dot blog-archive-dot-${index % 5}`}
+                    className={`blog-archive-dot blog-archive-dot-${(archive.offset + index) % 5}`}
                   />
                   <h3>
-                    <Link to={{ pathname: doc.path, search: location.search }}>
+                    <Link to={{ pathname: doc.path, search: blogArchiveArticleSearch(archive.number) }}>
                       {doc.title}
                     </Link>
                   </h3>
@@ -942,6 +959,7 @@ function BlogListPage({ area }: { area: SiteArea }) {
                 </article>
               ))}
             </div>
+            <FolioListPagination page={archive} />
           </section>
         ) : (
           <section className="blog-editorial-band">

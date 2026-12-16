@@ -1,5 +1,8 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import {
   renderFolioMarkdown,
+  FolioListPagination,
   type FolioContentTree,
   type FolioDoc,
   type FolioConfig,
@@ -35,6 +38,8 @@ import {
 
 import { renderMiraDocumentMarkdown } from "./src/content/document-fragments";
 import { canonicalizeInternalHtmlLinks, miraDocumentHref } from "./src/content/document-links";
+import { blogArchiveArticleSearch, blogArchivePage, blogArchivePages, blogArchivePath } from "./src/content/blog-archive";
+import { orderBlogDocs } from "./src/content/blog-chronology";
 import { mergeFolioHandbookDocs } from "./src/content/folio-handbook";
 
 const homeProductDescription =
@@ -299,7 +304,10 @@ function areaBody(
     root === mobileLandingMeta.root
       ? `<li><a href="${docHref(mobileLandingMeta.path, context)}">${folioEscapeHtml(mobileLandingMeta.title)}</a><p>${folioEscapeHtml(mobileLandingMeta.description)}</p></li>`
       : "";
-  const main = `<main class="doc-main seo-static-content"><div class="doc-title-block"><h1>${folioEscapeHtml(title)}</h1></div><section class="docs-sitemap-grid"><section class="area-overview-card"><ol>${links}${specialLinks}</ol></section></section></main>`;
+  const archiveLink = root === "blogs"
+    ? `<p><a href="${docHref(blogArchivePath(), context)}">博客归档（分页）</a></p>`
+    : "";
+  const main = `<main class="doc-main seo-static-content"><div class="doc-title-block"><h1>${folioEscapeHtml(title)}</h1>${archiveLink}</div><section class="docs-sitemap-grid"><section class="area-overview-card"><ol>${links}${specialLinks}</ol></section></section></main>`;
   return `${staticSiteHeader(context)}<div class="docs-app seo-static-docs-app"><div class="docs-shell">${main}</div></div>`;
 }
 
@@ -504,6 +512,27 @@ function routes(context: FolioStaticBuildContext): FolioStaticRoute[] {
       body: areaBody(root, rootDocs, context),
       type: "website",
       jsonLd: websiteJsonLd(context, `/${root}`),
+    });
+  }
+
+  const orderedBlogDocs = orderBlogDocs(docs.filter((doc) => doc.root === "blogs"));
+  for (const number of blogArchivePages(orderedBlogDocs, context.base)) {
+    const page = blogArchivePage(orderedBlogDocs, number, context.base);
+    if (!page) continue;
+    const path = blogArchivePath(number);
+    const heading = number === 1 ? "博客归档" : `博客归档 · 第 ${number} 页`;
+    const rows = page.entries.map((doc, index) => {
+      const href = folioEscapeHtml(docHref(doc.path + blogArchiveArticleSearch(number), context));
+      return `<article class="blog-archive-item"><span aria-hidden="true" class="blog-archive-dot blog-archive-dot-${(page.offset + index) % 5}"></span><h3><a href="${href}">${folioEscapeHtml(doc.title)}</a></h3><span class="blog-archive-date">${folioEscapeHtml(doc.date ?? "")}</span></article>`;
+    }).join("");
+    const pager = renderToStaticMarkup(createElement(FolioListPagination, { page }));
+    result.push({
+      path,
+      title: heading,
+      description: "按时间查阅 Mira 博客文章。",
+      type: "website",
+      jsonLd: websiteJsonLd(context, path),
+      body: `${staticSiteHeader(context)}<div class="docs-app blog-app seo-static-docs-app"><div class="docs-shell blog-shell"><main class="doc-main blog-main"><div class="blog-list-page"><h1>${heading}</h1><p><a href="${docHref("/blogs", context)}">返回博客</a></p><section class="blog-archive-section"><div class="blog-archive-list">${rows}</div>${pager}</section></div></main></div></div>`,
     });
   }
 
