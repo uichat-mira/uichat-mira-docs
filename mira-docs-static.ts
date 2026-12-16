@@ -1,3 +1,4 @@
+import { MIRA_AUTHORS, resolveAuthorAvatar } from "./src/content/authors";
 import {
   extractHeadings,
   renderMiraMarkdown,
@@ -60,10 +61,12 @@ function authorName(value: string): string {
   const normalized = value.trim().toLowerCase();
   if (normalized === "tomz") return "Tomz Dang";
   if (normalized === "mira") return "Mira";
+  if (normalized === "silvie") return MIRA_AUTHORS.silvie.name;
   return value;
 }
 
-function authorAvatar(name: string): string {
+function authorAvatar(name: string, base: string): string {
+  if (name === MIRA_AUTHORS.silvie.name) return resolveAuthorAvatar(MIRA_AUTHORS.silvie.avatar, base);
   return name === "Mira"
     ? "https://assets.tomz.io/images/1784065334968-image-20260715054214404.webp"
     : "https://avatars.githubusercontent.com/u/20751798?s=160&v=4";
@@ -312,11 +315,14 @@ function articleBody(
   const authorAvatars = doc.authors
     .map(
       (name) =>
-        `<img alt="" class="author-signature-avatar" src="${authorAvatar(name)}" />`,
+        `<img alt="" class="author-signature-avatar" src="${miraDocsEscapeHtml(authorAvatar(name, context.base))}" />`,
     )
     .join("");
   const authorCountClass = doc.authors.length > 1 ? "duo" : "solo";
-  const main = `<main class="doc-main seo-static-content blog-post-page"><article class="article-header">${visual}<h1>${miraDocsEscapeHtml(doc.title)}</h1>${doc.description ? `<p class="doc-lede">${miraDocsEscapeHtml(doc.description)}</p>` : ""}<div class="post-meta post-meta-article">${meta}</div></article><div class="article-shell"><div class="article-body markdown blog-markdown">${body}<section class="author-signature author-signature-${authorCountClass}"><div class="author-signature-avatars author-signature-avatars-${doc.authors.length}">${authorAvatars}</div><div class="author-signature-copy"><h4>${miraDocsEscapeHtml(authors)}</h4></div></section>${pageNavigation(previous, next, context)}</div>${articleToc(doc)}</div></main>`;
+  const authorBio = doc.authors.length === 1 && authors === MIRA_AUTHORS.silvie.name
+    ? `<p>${miraDocsEscapeHtml(MIRA_AUTHORS.silvie.bio)}</p>`
+    : "";
+  const main = `<main class="doc-main seo-static-content blog-post-page"><article class="article-header">${visual}<h1>${miraDocsEscapeHtml(doc.title)}</h1>${doc.description ? `<p class="doc-lede">${miraDocsEscapeHtml(doc.description)}</p>` : ""}<div class="post-meta post-meta-article">${meta}</div></article><div class="article-shell"><div class="article-body markdown blog-markdown">${body}<section class="author-signature author-signature-${authorCountClass}"><div class="author-signature-avatars author-signature-avatars-${doc.authors.length}">${authorAvatars}</div><div class="author-signature-copy"><h4>${miraDocsEscapeHtml(authors)}</h4>${authorBio}</div></section>${pageNavigation(previous, next, context)}</div>${articleToc(doc)}</div></main>`;
   return `${staticSiteHeader(context)}<div class="docs-app blog-app seo-static-docs-app"><div class="docs-shell blog-shell">${main}</div></div>`;
 }
 

@@ -397,6 +397,31 @@ if (existsSync(robotsPath)) {
   if (!robots.includes(expected)) failures.push("robots.txt sitemap 地址不正确");
 }
 
+const connectionRoute = "/blogs/product-journal/connection-not-orchestration";
+const connectionFile = routeFile(connectionRoute);
+if (!existsSync(connectionFile)) {
+  failures.push("Missing Connection, not orchestration article");
+} else {
+  const html = readFileSync(connectionFile, "utf8");
+  const prefix = expectedBase === "/" ? "" : expectedBase;
+  const avatar = prefix + "/author-assets/zhiwei.webp";
+  const schemas = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((match) => JSON.parse(match[1]));
+  const authors = schemas.find((schema) => Array.isArray(schema.author))?.author.map(({ name }) => name);
+  if (JSON.stringify(authors) !== JSON.stringify(["知薇"]) || !html.includes("<h4>知薇</h4>") ||
+      !html.includes('src="' + avatar + '"') || !html.includes("《见π》的责任编辑") ||
+      !existsSync(resolve(distRoot, "author-assets/zhiwei.webp"))) {
+    failures.push("Mira article byline, author bio, or avatar does not match 知薇");
+  }
+  const origin = siteUrl + prefix + connectionRoute + "/";
+  for (const svg of ["01-three-boundaries.svg", "02-handoff.svg"]) {
+    const src = [...html.matchAll(/<img[^>]*src="([^"]+)"/g)].map((match) => match[1]).find((url) => url.endsWith(svg));
+    if (!src || new URL(src, origin).pathname !== prefix + "/blog-assets/connection-not-orchestration/" + svg ||
+        !existsSync(resolve(distRoot, "blog-assets/connection-not-orchestration", svg))) {
+      failures.push("Connection diagram has an invalid asset path: " + svg);
+    }
+  }
+}
+
 if (failures.length) {
   console.error("MiraDocs 静态产物检查失败：");
   for (const failure of failures) console.error(`- ${failure}`);

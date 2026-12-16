@@ -11,7 +11,8 @@ import {
   mobileLandingSearchText,
 } from "./mobile-landing";
 
-export type AuthorKey = "tomz" | "mira";
+import type { AuthorKey } from "./authors";
+export type { AuthorKey } from "./authors";
 export type WritingMode = "authored" | "co-authored";
 
 export const pageDirectories = miraDocsRoots;
@@ -62,7 +63,7 @@ function dataList(data: Record<string, unknown>, key: string): string[] {
 
 function normalizeAuthorKey(value?: string): AuthorKey | undefined {
   const lowered = value?.trim().toLowerCase();
-  return lowered === "tomz" || lowered === "mira" ? lowered : undefined;
+  return lowered === "tomz" || lowered === "mira" || lowered === "silvie" ? lowered : undefined;
 }
 
 function inferDocAuthors(
