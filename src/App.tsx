@@ -499,7 +499,11 @@ function RoutedApp() {
       // Keep the literal fragment for URLs with malformed escape sequences.
     }
     const target = document.getElementById(fragment);
-    if (target) target.scrollIntoView();
+    // Keep published aliases, but use the heading's scroll clearance.
+    const anchor = target?.matches(".mira-document-fragment")
+      ? target.closest("h2,h3,h4") ?? target
+      : target;
+    if (anchor) anchor.scrollIntoView();
     else window.scrollTo(0, 0);
   }, [location.pathname, location.hash]);
   useEffect(() => {
