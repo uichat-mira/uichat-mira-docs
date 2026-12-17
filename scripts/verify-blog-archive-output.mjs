@@ -9,7 +9,7 @@ const staticFile = (url) => `dist${url.slice(base.length)}index.html`;
 const read = (url) => readFileSync(staticFile(url), "utf8");
 
 const landing = read(`${base}/blogs/`);
-assert.ok(landing.includes(`href="${archiveRoot}">博客归档（分页）`));
+assert.ok(landing.includes(`href="${archiveRoot}">全部文章`));
 const listed = Array.from(landing.matchAll(/<li><a href="([^"]+)"/g), ([, link]) => link)
   .filter((link) => link.startsWith(`${base}/blogs/`) && link !== `${base}/blogs/` && !link.startsWith(archiveRoot));
 const pages = Math.max(1, Math.ceil(listed.length / 10));

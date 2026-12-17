@@ -39,7 +39,7 @@ import {
 
 import { renderMiraDocumentMarkdown } from "./src/content/document-fragments";
 import { canonicalizeInternalHtmlLinks, miraDocumentHref } from "./src/content/document-links";
-import { blogArchiveArticleSearch, blogArchivePage, blogArchivePages, blogArchivePath } from "./src/content/blog-archive";
+import { BLOG_ARCHIVE_LABEL, blogArchiveArticleSearch, blogArchivePage, blogArchivePages, blogArchivePath } from "./src/content/blog-archive";
 import { orderBlogDocs } from "./src/content/blog-chronology";
 import { mergeFolioHandbookDocs } from "./src/content/folio-handbook";
 
@@ -306,7 +306,7 @@ function areaBody(
       ? `<li><a href="${docHref(mobileLandingMeta.path, context)}">${folioEscapeHtml(mobileLandingMeta.title)}</a><p>${folioEscapeHtml(mobileLandingMeta.description)}</p></li>`
       : "";
   const archiveLink = root === "blogs"
-    ? `<p><a href="${docHref(blogArchivePath(), context)}">博客归档（分页）</a></p>`
+    ? `<p><a href="${docHref(blogArchivePath(), context)}">${BLOG_ARCHIVE_LABEL}</a></p>`
     : "";
   const main = `<main class="doc-main seo-static-content"><div class="doc-title-block"><h1>${folioEscapeHtml(title)}</h1>${archiveLink}</div><section class="docs-sitemap-grid"><section class="area-overview-card"><ol>${links}${specialLinks}</ol></section></section></main>`;
   return `${staticSiteHeader(context)}<div class="docs-app seo-static-docs-app"><div class="docs-shell">${main}</div></div>`;
@@ -521,7 +521,7 @@ function routes(context: FolioStaticBuildContext): FolioStaticRoute[] {
     const page = blogArchivePage(orderedBlogDocs, number, context.base);
     if (!page) continue;
     const path = blogArchivePath(number);
-    const heading = number === 1 ? "博客归档" : `博客归档 · 第 ${number} 页`;
+    const heading = number === 1 ? BLOG_ARCHIVE_LABEL : `${BLOG_ARCHIVE_LABEL} · 第 ${number} 页`;
     const rows = page.entries.map((doc, index) => {
       const href = folioEscapeHtml(docHref(doc.path + blogArchiveArticleSearch(number), context));
       return `<article class="blog-archive-item"><span aria-hidden="true" class="blog-archive-dot blog-archive-dot-${(page.offset + index) % 5}"></span><h3><a href="${href}">${folioEscapeHtml(doc.title)}</a></h3><span class="blog-archive-date">${folioEscapeHtml(doc.date ?? "")}</span></article>`;

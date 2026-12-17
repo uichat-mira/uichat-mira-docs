@@ -1,6 +1,8 @@
 import { paginateFolioList, type FolioDoc } from "@uichat-mira/folio";
 import { miraDocumentHref } from "./document-links";
 
+export const BLOG_ARCHIVE_LABEL = "全部文章";
+
 export function blogArchivePath(page = 1) {
   return page === 1 ? "/blogs/archive" : `/blogs/archive/page/${page}`;
 }

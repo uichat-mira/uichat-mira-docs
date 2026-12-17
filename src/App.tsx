@@ -59,7 +59,7 @@ import {
   resolveAuthorAvatar,
   type AuthorKey,
 } from "./content/authors";
-import { blogArchiveArticleSearch, blogArchivePage, blogArchivePages, blogArchivePath } from "./content/blog-archive";
+import { BLOG_ARCHIVE_LABEL, blogArchiveArticleSearch, blogArchivePage, blogArchivePages, blogArchivePath } from "./content/blog-archive";
 import { renderMiraDocumentMarkdown } from "./content/document-fragments";
 import { canonicalRoutePath, canonicalizeInternalHtmlLinks, miraDocumentHref } from "./content/document-links";
 import HomePage from "./pages/HomePage";
@@ -922,7 +922,7 @@ function BlogListPage({ area, archivePage }: { area: SiteArea; archivePage?: num
               {tabs.map((tab) => tab === "归档" ? (
                 <Link className={`tab${isArchiveView ? " active" : ""}`} key={tab}
                   to={canonicalRoutePath(blogArchivePath())} aria-current={isArchiveView ? "page" : undefined}>
-                  {tab}
+                  {BLOG_ARCHIVE_LABEL}
                 </Link>
               ) : (
                 <button
