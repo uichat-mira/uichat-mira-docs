@@ -26,6 +26,7 @@ import { mobileLandingMeta } from "./src/content/mobile-landing";
 import { portalPages } from "./src/portal/pages";
 import { MIRA_AUTHORS } from "./src/content/authors";
 import { ArticleByline, SiteAuthors } from "./src/content/BlogAuthors";
+import { ArticleReferences } from "./src/content/ArticleReferences";
 import { AreaLinks } from "./src/content/AreaLinks";
 import { prepareSiteDocuments, type Doc, type SiteArea } from "./src/content/site-documents";
 import { renderMiraDocumentMarkdown } from "./src/content/document-fragments";
@@ -94,10 +95,12 @@ function articleBody(
   const reading = renderFolioStaticArticleReader(doc, {
     markdownHtml: body,
     metadataHtml: renderToStaticMarkup(createElement(ArticleByline, { doc, base: context.base })),
-    footerHtml: renderToStaticMarkup(createElement(SiteAuthors, { base: context.base })) + renderFolioStaticPageNav(context, doc, {
-      pageNeighbors: getFolioNavigationNeighbors(area.tree, doc.path),
-      ariaLabel: "博客文章分页",
-    }),
+    footerHtml: renderToStaticMarkup(createElement(ArticleReferences, { path: doc.path }))
+      + renderToStaticMarkup(createElement(SiteAuthors, { base: context.base }))
+      + renderFolioStaticPageNav(context, doc, {
+        pageNeighbors: getFolioNavigationNeighbors(area.tree, doc.path),
+        ariaLabel: "博客文章分页",
+      }),
     mobileTocTitle: "本文目录",
     desktopTocTitle: "本文目录",
   });

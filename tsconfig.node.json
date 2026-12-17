@@ -26,6 +26,7 @@
     "src/content/site-documents.ts",
     "src/content/BlogAuthors.tsx",
     "src/content/AreaLinks.tsx",
+    "src/content/ArticleReferences.tsx",
     "src/site.config.ts",
     "src/portal/Home.tsx",
     "src/portal/catalog.ts",

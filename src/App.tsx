@@ -27,6 +27,7 @@ import {
 import { siteUrl } from "./site.config";
 import { allDocs, blogDocsNewestFirst, siteAreas } from "./content/folio-adapter";
 import { type Doc, type SiteArea } from "./content/site-documents";
+import { ArticleReferences } from "./content/ArticleReferences";
 import { AreaLinks } from "./content/AreaLinks";
 import { ArticleByline, AuthorAvatar, SiteAuthors } from "./content/BlogAuthors";
 import { orderBlogCategories } from "./content/blog-taxonomy";
@@ -570,6 +571,7 @@ function DocPage({ area, doc }: { area: SiteArea; doc: Doc }) {
         desktopTocTitle="本文目录"
         footer={
           <>
+            <ArticleReferences path={doc.path} />
             <SiteAuthors base={appBase} />
             <FolioPageNav {...getFolioNavigationNeighbors(area.tree, doc.path)} ariaLabel="博客文章分页" />
           </>
