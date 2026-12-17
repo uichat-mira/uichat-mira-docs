@@ -217,7 +217,7 @@
   }
   .claude-visual .type-row:last-child{ border-bottom:none; }
   .claude-visual .type-sample{ font-family:var(--font-display); font-weight:400; }
-  .claude-visual .type-label{ font-family:var(--font-mono); font-size:12px; color:var(--muted); white-space:nowrap; }
+  .claude-visual .type-label{ font-family:var(--font-mono); font-size:12px; color:var(--muted); overflow-wrap:anywhere; }
   .claude-visual .type-sample-sans{ font-family:var(--font-sans); }
 
   /* ---------- 顶部导航示例 top-nav ---------- */

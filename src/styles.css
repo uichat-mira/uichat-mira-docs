@@ -210,6 +210,17 @@ svg {
   color: var(--muted);
 }
 
+.reader-retry {
+  margin-block: 12px;
+  padding: 12px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-md);
+  color: var(--body-c);
+  background: var(--surface-card);
+  cursor: pointer;
+  font: 500 15px/1.5 var(--font-sans);
+}
+
 /* Missing pages */
 .btn {
   display: inline-flex;

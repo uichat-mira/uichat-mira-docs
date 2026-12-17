@@ -22,6 +22,7 @@ import {
 } from "@uichat-mira/folio/vite";
 import { mobileLandingMeta } from "./src/content/mobile-landing";
 import { portalPages } from "./src/portal/pages";
+import { orderBlogDocs } from "./src/content/blog-chronology";
 import { archiveMetadata, homePage, missingPage, pageMetadata } from "./src/content/metadata";
 import { ArticleByline, SiteAuthors } from "./src/content/BlogAuthors";
 import { ArticleReferences } from "./src/content/ArticleReferences";
@@ -180,6 +181,15 @@ export const folioStaticBuild: FolioStaticBuildOptions = {
   twitterCard: "summary_large_image",
   title: (route: FolioStaticRoute, config: FolioConfig): string =>
     `${route.title} · ${config.title}`,
+  // The portal only needs the three home links. The full Folio index is a
+  // separate import for the readers and search. Use the build's own documents.
+  transformTemplate(template, context) {
+    const recent = orderBlogDocs(context.docs.filter((doc) => doc.type === "article"))
+      .slice(0, 3)
+      .map(({ path, title, date, group }) => ({ path, title, date, group }));
+    const data = JSON.stringify(recent).replace(/</g, "\\u003c");
+    return template.replace("</head>", () => `<script type="application/json" id="mira-recent">${data}</script></head>`);
+  },
   sitemap: true,
   robots: true,
 };

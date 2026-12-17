@@ -1,6 +1,6 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
-import {BrowserRouter} from "react-router-dom";
+import { BrowserRouter } from "react-router-dom";
 import { useFolioPwaUpdate } from "@uichat-mira/folio/pwa/react";
 import "@fontsource/public-sans/400.css";
 import "@fontsource/public-sans/500.css";
@@ -12,6 +12,7 @@ import "@fontsource/cormorant-garamond/600.css";
 import "@fontsource/jetbrains-mono/400.css";
 import "@fontsource/jetbrains-mono/500.css";
 import App from "./App";
+import { loadReading } from "./content/load-reading";
 import "./claude.theme.css";
 import "./tailwind.css";
 import "./styles.css";
@@ -22,7 +23,6 @@ import "./blog-list.css";
 import "./markdown.css";
 import "./blog-detail.css";
 import "./claude-visual.css";
-
 
 // Keep the deployment root aligned with BrowserRouter's basename. GitHub Pages
 // mounts the app at /uichat-mira-docs/; stripping that final slash makes the
@@ -38,20 +38,34 @@ if (normalizedBuildBase !== "/" && window.location.pathname === normalizedBuildB
   );
 }
 
-
 // Keep the existing auto-update worker and its offline cache contract.
 function SitePwaRegistration() {
   useFolioPwaUpdate();
   return null;
 }
 
-ReactDOM.createRoot(document.getElementById("root")!).render(
-  <>
-    <SitePwaRegistration />
-    <React.StrictMode>
-      <BrowserRouter basename={buildBase}>
-        <App />
-      </BrowserRouter>
-    </React.StrictMode>
-  </>,
-);
+async function start() {
+  const root = document.getElementById("root")!;
+  // Keep the published HTML in place if the separate reader bundle cannot
+  // be fetched on a deep link. Its article, directory and footer still work.
+  if (root.querySelector(".seo-static-docs-app") && !await loadReading()) {
+    const retry = document.createElement("button");
+    retry.className = "reader-retry";
+    retry.textContent = "当前为静态阅读模式，点此重新载入交互功能";
+    retry.addEventListener("click", () => window.location.reload());
+    root.querySelector("main")?.prepend(retry);
+    return;
+  }
+  ReactDOM.createRoot(root).render(
+    <>
+      <SitePwaRegistration />
+      <React.StrictMode>
+        <BrowserRouter basename={buildBase}>
+          <App />
+        </BrowserRouter>
+      </React.StrictMode>
+    </>,
+  );
+}
+
+void start();

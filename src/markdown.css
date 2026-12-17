@@ -1,5 +1,5 @@
 /* Markdown content styles shared by documentation and rendered articles. */
-.markdown{font-size:15px;line-height:1.86}
+.markdown{font-size:15px;line-height:1.86;overflow-wrap:break-word}
 .markdown h1{margin:40px 0 18px;font:500 clamp(38px,5vw,54px)/1.15 var(--font-display);letter-spacing:-.04em}
 .markdown h2{margin:48px 0 14px;padding-top:13px;border-top:1px solid var(--hairline);font:500 26px/1.2 var(--font-display)}
 .markdown h3{margin:28px 0 8px;font-size:17px}
@@ -8,6 +8,7 @@
 .markdown blockquote{margin:26px 0;padding:17px 21px;border-left:3px solid var(--primary);border-radius:0 var(--r-md) var(--r-md) 0;background:rgba(204,120,92,.1)}
 .markdown blockquote p{margin:0;color:var(--ink);font:500 16px var(--font-display)}
 .markdown code{font:12px var(--font-mono);background:var(--surface-card);padding:2px 6px;border-radius:4px}
+.markdown :not(pre) > code,.markdown a{overflow-wrap:anywhere}
 .markdown pre{margin:16px 0 24px;padding:18px 20px;background:var(--surface-dark);color:var(--on-dark-soft);border-radius:var(--r-lg);overflow-x:auto;font:13px/1.7 var(--font-mono)}
 .markdown pre code{padding:0;background:none;color:#eee8df}
 .markdown pre code.hljs{display:block;padding:0;background:transparent;color:#e8e4dc}

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { searchFolioDocs, type FolioDoc } from "@uichat-mira/folio";
 import { Search, X } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
@@ -29,13 +29,27 @@ function searchEntries(): FolioDoc[] {
 
 const sections = searchEntries();
 
-export function SearchDialog({ docs, onClose }: { docs: FolioDoc[]; onClose: () => void }) {
+type SearchProps = { load: () => Promise<{ allDocs: FolioDoc[] } | null>; onClose: () => void };
+
+export function SearchDialog({ load, onClose }: SearchProps) {
+  const [docs, setDocs] = useState<FolioDoc[]>();
+  const [loadFailed, setLoadFailed] = useState(false);
+  useEffect(() => {
+    let closed = false;
+    load().then((library) => {
+      if (closed) return;
+      if (library) setDocs(library.allDocs);
+      else setLoadFailed(true);
+    });
+    return () => { closed = true; };
+  }, [load]);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const navigate = useNavigate();
   const dialog = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const index = useMemo(() => {
+    if (!docs) return [];
     const portal = sections.filter((section) => {
       const route = section.path.split("#")[0].replace(/\/$/, "");
       return !docs.some((doc) => doc.path === route && doc.title === section.title);
@@ -44,11 +58,16 @@ export function SearchDialog({ docs, onClose }: { docs: FolioDoc[]; onClose: () 
   }, [docs]);
   const results = useMemo(() => searchFolioDocs(index, query), [index, query]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const element = dialog.current!;
+    const opener = document.activeElement;
     element.showModal();
     input.current?.focus();
-    return () => element.close();
+    // Close while the dialog is still attached, before React removes it.
+    return () => {
+      element.close();
+      if (opener instanceof HTMLElement && opener.isConnected) opener.focus({ preventScroll: true });
+    };
   }, []);
 
   function onKey(event: KeyboardEvent<HTMLInputElement>) {
@@ -111,7 +130,15 @@ export function SearchDialog({ docs, onClose }: { docs: FolioDoc[]; onClose: () 
           </Link>
         ))}
       </div>
-      {!results.length && <p className="search-empty" role="status">没有找到相关内容，试试更短的关键词。</p>}
+      {!results.length && (
+        <p className="search-empty" role="status">
+          {loadFailed ? (
+            <button className="reader-retry" type="button" onClick={() => window.location.reload()}>
+              索引载入失败，重新打开本页
+            </button>
+          ) : docs ? "没有找到相关内容，试试更短的关键词。" : "正在载入站内索引…"}
+        </p>
+      )}
       <div className="search-footer">
         <span>↑↓ 选择</span><span>Enter 打开</span><span>Esc 关闭</span>
       </div>

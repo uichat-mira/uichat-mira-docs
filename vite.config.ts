@@ -49,6 +49,10 @@ export default defineConfig(({ mode }) => {
           "pwa-icon-192.png",
           "pwa-icon-512.png",
           "pwa-maskable-512.png",
+          // The cached portal should still have its wordmark, illustrations
+          // and project icons when a visitor opens it without a connection.
+          "images/portal/*.webp",
+          "images/ecosystem/*",
         ],
         manifest: {
           name: "UIChat Mira",
