@@ -71,13 +71,6 @@
   }
 }
 
-/* The pre-rendered header has no menu toggle. Keep its existing blog link
-   visible on narrow article pages without adding another return control. */
-@media(max-width:820px){
-  .seo-static-header:has(+ .blog-app) .menu{display:flex}
-  .seo-static-header:has(+ .blog-app) .menu li:not(:has(a[href$="/blogs/"])){display:none}
-}
-
 /* Folio 0.5 only sets this variable on the docs shell. A blog article
    with headings also has a sticky summary at tablet and mobile widths. */
 @media (max-width: 1000px) {

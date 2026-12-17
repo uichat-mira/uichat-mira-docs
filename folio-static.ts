@@ -6,7 +6,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import {
   FolioFooter,
   FolioListPagination,
-  type FolioContentTree,
+  getFolioNavigationNeighbors,
   type FolioDoc,
   type FolioConfig,
 } from "@uichat-mira/folio";
@@ -24,91 +24,17 @@ import {
 } from "@uichat-mira/folio/vite";
 import { mobileLandingMeta } from "./src/content/mobile-landing";
 import { portalPages } from "./src/portal/pages";
-import {
-  MIRA_AUTHORS,
-  MIRA_AUTHOR_KEYS,
-  authorProfile,
-  resolveAuthorAvatar,
-} from "./src/content/authors";
-
+import { MIRA_AUTHORS } from "./src/content/authors";
+import { ArticleByline, SiteAuthors } from "./src/content/BlogAuthors";
+import { AreaLinks } from "./src/content/AreaLinks";
+import { prepareSiteDocuments, type Doc, type SiteArea } from "./src/content/site-documents";
 import { renderMiraDocumentMarkdown } from "./src/content/document-fragments";
-import { canonicalizeInternalHtmlLinks, miraDocumentHref } from "./src/content/document-links";
+import { canonicalizeInternalHtmlLinks, canonicalRoutePath, miraDocumentHref } from "./src/content/document-links";
 import { BLOG_ARCHIVE_LABEL, blogArchiveArticleSearch, blogArchivePage, blogArchivePages, blogArchivePath } from "./src/content/blog-archive";
-import { orderBlogDocs } from "./src/content/blog-chronology";
-import { mergeFolioHandbookDocs } from "./src/content/folio-handbook";
-
-type StaticDoc = FolioDoc & {
-  root: string;
-  authors: string[];
-  readTime?: string;
-  merge?: string;
-  mergeIndex?: boolean;
-};
-
-function dataString(data: Record<string, unknown>, key: string): string | undefined {
-  const value = data[key];
-  if (Array.isArray(value)) return value.length ? String(value[0]) : undefined;
-  if (value == null || value === "") return undefined;
-  return String(value);
-}
-
-function dataList(data: Record<string, unknown>, key: string): string[] {
-  const value = data[key];
-  if (Array.isArray(value)) {
-    return value.map(String).map((item) => item.trim()).filter(Boolean);
-  }
-  if (typeof value !== "string" || !value.trim()) return [];
-  return value
-    .split(/[|,，]/)
-    .map((item) => item.trim())
-    .filter(Boolean);
-}
-
-function authorName(value: string): string {
-  return authorProfile(value)?.name ?? value;
-}
-
-function authorAvatar(name: string, base: string): string {
-  return resolveAuthorAvatar(authorProfile(name)?.avatar ?? MIRA_AUTHORS.tomz.avatar, base);
-}
-
-function staticSiteAuthors(base: string): string {
-  const authors = MIRA_AUTHOR_KEYS
-    .map((key) => {
-      const author = MIRA_AUTHORS[key];
-      return `<article class="mira-site-author"><span class="folio-doc-meta__avatar mira-site-author__avatar" aria-hidden="true">${folioEscapeHtml(author.name.slice(0, 1))}<img alt="" loading="lazy" src="${folioEscapeHtml(authorAvatar(key, base))}" /></span><div><div class="mira-site-author__role">${folioEscapeHtml(author.roleLabel)}</div><h3>${folioEscapeHtml(author.name)}</h3><p>${folioEscapeHtml(author.bio)}</p></div></article>`;
-    })
-    .join("");
-  return `<section class="mira-site-authors" aria-labelledby="mira-site-authors-title"><div class="mira-site-authors__heading"><span>AUTHORS</span><h2 id="mira-site-authors-title">本站作者</h2></div><div class="mira-site-authors__grid">${authors}</div></section>`;
-}
-
-function staticDocs(docs: FolioDoc[]): StaticDoc[] {
-  const parsed: StaticDoc[] = docs.map((doc: FolioDoc) => {
-    const explicitAuthors = dataList(doc.data, "author").map(authorName);
-    return {
-      ...doc,
-      root: doc.path.split("/")[1] || "docs",
-      authors:
-        dataString(doc.data, "writingMode") === "co-authored" && new Set(explicitAuthors).size < 2
-          ? [MIRA_AUTHORS.tomz.name, MIRA_AUTHORS.mira.name]
-          : explicitAuthors.length
-            ? explicitAuthors
-            : [MIRA_AUTHORS.tomz.name],
-      readTime: dataString(doc.data, "readTime"),
-      merge: dataString(doc.data, "merge"),
-      mergeIndex: dataString(doc.data, "mergeIndex") === "true",
-    };
-  });
-
-  return mergeFolioHandbookDocs(parsed, (left, right) => left.order - right.order);
-}
-
 function docHref(path: string, context: FolioStaticBuildContext): string {
   return miraDocumentHref(path, context.base);
 }
 
-const VISUAL_CONTENT_ROOT = "design-md";
-const VISUAL_NAV_DIRECTORY = "视觉";
 // No JavaScript is required to reach the first level of the site. Folio
 // renders the interactive menus after startup and the footer in both modes.
 function staticSiteHeader(context: FolioStaticBuildContext): string {
@@ -130,128 +56,35 @@ function renderStatic(node: ReactNode, context: FolioStaticBuildContext) {
   }));
 }
 
-function staticDirectory(doc: StaticDoc): string {
-  const parts = doc.path.split("/").filter(Boolean);
-  return parts.slice(1, -1).join("/");
-}
-
-function staticNavigationDirectory(doc: StaticDoc): string {
-  return doc.root === VISUAL_CONTENT_ROOT
-    ? VISUAL_NAV_DIRECTORY
-    : staticDirectory(doc);
-}
-
-function staticDirectoryTitle(directory: string): string {
-  const labels: Record<string, string> = {
-    about: "认识 Mira",
-    philosophy: "产品哲学",
-    product: "产品能力",
-    configuration: "配置",
-    status: "现状与方向",
-    architecture: "架构",
-    engineering: "工程",
-    benchmark: "Agent Benchmark",
-  };
-  if (!directory) return "文档";
-  return directory
-    .split("/")
-    .filter(Boolean)
-    .map((part) => labels[part] || part.replace(/[-_]+/g, " "))
-    .join(" / ");
-}
-
 function staticDocNav(
-  doc: StaticDoc,
-  docs: StaticDoc[],
+  doc: FolioDoc,
+  area: SiteArea,
   context: FolioStaticBuildContext,
 ): string {
-  const logicalRoot = doc.root;
-  const scoped = docs
-    .filter((candidate) => candidate.root === logicalRoot)
-    .sort(
-      (left, right) =>
-        left.order - right.order || left.path.localeCompare(right.path),
-    );
-  const groups = new Map<string, StaticDoc[]>();
-  for (const candidate of scoped) {
-    const directory = staticNavigationDirectory(candidate);
-    const group = groups.get(directory) || [];
-    group.push(candidate);
-    groups.set(directory, group);
-  }
-  const rootPath = `/${logicalRoot}`;
-  const rootTitle =
-    logicalRoot === "guide"
-      ? "指南"
-      : logicalRoot === "api"
-        ? "API"
-        : logicalRoot === VISUAL_CONTENT_ROOT
-          ? "视觉"
-          : scoped
-          .filter((candidate) => candidate.root === logicalRoot)
-          .map((candidate) => dataString(candidate.data, "nav"))
-          .find(Boolean) ||
-        doc.group ||
-        logicalRoot;
-  const tree: FolioContentTree = {
-    rootPath,
-    roots: [...groups.entries()]
-      .sort(([left], [right]) => {
-        if (left === VISUAL_NAV_DIRECTORY) return 1;
-        if (right === VISUAL_NAV_DIRECTORY) return -1;
-        return 0;
-      })
-      .map(([directory, items]) => ({
-        path: `section:${directory}`,
-        kind: "section",
-        title: staticDirectoryTitle(directory),
-        children: items.map((item) => ({ path: item.path, title: item.title, doc: item, children: [] })),
-      })),
-  };
-  return `<aside class="docnav"><h5>目录</h5><div class="docnav-group"><h5><a href="${docHref(rootPath, context)}">${folioEscapeHtml(rootTitle)}</a></h5></div>${renderFolioStaticTreeNav(context, doc, { tree })}</aside>`;
+  const current = { ...doc, path: canonicalRoutePath(doc.path) };
+  const nav = renderFolioStaticTreeNav(context, current, { tree: area.tree });
+  return `<aside class="docnav"><div class="docnav-group"><a href="${docHref(area.index.path, context)}">${folioEscapeHtml(area.index.title)}</a></div>${nav}</aside>`;
 }
 
 function documentBody(
-  doc: StaticDoc,
-  previous: StaticDoc | undefined,
-  next: StaticDoc | undefined,
+  doc: Doc,
+  area: SiteArea,
   context: FolioStaticBuildContext,
-  docs: StaticDoc[],
 ): string {
   const body = canonicalizeInternalHtmlLinks(
     renderMiraDocumentMarkdown(doc.path, doc.body),
     context.base,
   );
   const pager = renderFolioStaticPageNav(context, doc, {
-    pageNeighbors: { previous, next },
+    pageNeighbors: getFolioNavigationNeighbors(area.tree, doc.path),
   });
   const main = `<main class="doc-main seo-static-content"><div class="doc-eyebrow">${folioEscapeHtml(doc.group)} · ${String(doc.order).padStart(2, "0")}</div><div class="doc-title-block"><h1>${folioEscapeHtml(doc.title)}</h1>${doc.description ? `<p class="doc-lede">${folioEscapeHtml(doc.description)}</p>` : ""}</div><article class="markdown">${body}</article>${pager}</main>`;
-  return `${staticSiteHeader(context)}<div class="docs-app seo-static-docs-app"><div class="docs-shell">${staticDocNav(doc, docs, context)}${main}${renderFolioStaticToc(doc.headings)}</div></div>`;
-}
-
-function articleByline(doc: StaticDoc, base: string): string {
-  const authors = doc.authors
-    .map(
-      (name) =>
-        `<span class="folio-doc-meta__author"><span class="folio-doc-meta__avatar" aria-hidden="true">${folioEscapeHtml(name.slice(0, 1))}<img alt="" loading="lazy" src="${folioEscapeHtml(authorAvatar(name, base))}" /></span><span class="folio-doc-meta__name">${folioEscapeHtml(name)}</span></span>`,
-    )
-    .join("");
-  const details = [
-    doc.date
-      ? `<span class="folio-doc-meta__detail"><span class="folio-doc-meta__separator" aria-hidden="true">/</span><span>${folioEscapeHtml(doc.date)}</span></span>`
-      : "",
-    doc.readTime
-      ? `<span class="folio-doc-meta__detail"><span class="folio-doc-meta__separator" aria-hidden="true">/</span><span>${folioEscapeHtml(doc.readTime)}</span></span>`
-      : "",
-    `<span class="folio-doc-meta__detail"><span class="folio-doc-meta__separator" aria-hidden="true">/</span><span>${folioEscapeHtml(doc.group)}</span></span>`,
-  ].join("");
-  return `<div class="folio-doc-meta mira-article-byline" role="group" aria-label="文章信息">${authors}${details}</div>`;
+  return `${staticSiteHeader(context)}<div class="docs-app seo-static-docs-app"><div class="docs-shell">${staticDocNav(doc, area, context)}${main}${renderFolioStaticToc(doc.headings)}</div></div>`;
 }
 
 function articleBody(
-  doc: StaticDoc,
-  previous: StaticDoc | undefined,
-  next: StaticDoc | undefined,
+  doc: Doc,
+  area: SiteArea,
   context: FolioStaticBuildContext,
 ): string {
   const body = canonicalizeInternalHtmlLinks(
@@ -260,9 +93,9 @@ function articleBody(
   );
   const reading = renderFolioStaticArticleReader(doc, {
     markdownHtml: body,
-    metadataHtml: articleByline(doc, context.base),
-    footerHtml: staticSiteAuthors(context.base) + renderFolioStaticPageNav(context, doc, {
-      pageNeighbors: { previous, next },
+    metadataHtml: renderToStaticMarkup(createElement(ArticleByline, { doc, base: context.base })),
+    footerHtml: renderToStaticMarkup(createElement(SiteAuthors, { base: context.base })) + renderFolioStaticPageNav(context, doc, {
+      pageNeighbors: getFolioNavigationNeighbors(area.tree, doc.path),
       ariaLabel: "博客文章分页",
     }),
     mobileTocTitle: "本文目录",
@@ -270,37 +103,20 @@ function articleBody(
   });
   return `${staticSiteHeader(context)}<div class="docs-app blog-app seo-static-docs-app"><div class="docs-shell blog-shell">${reading}</div></div>`;
 }
-function areaBody(
-  root: string,
-  docs: StaticDoc[],
-  context: FolioStaticBuildContext,
-): string {
-  const title =
-    root === "guide"
-      ? "指南"
-      : root === "api"
-        ? "API"
-        : root === "blogs"
-          ? "博客"
-          : root === VISUAL_CONTENT_ROOT
-            ? "视觉"
-            : docs.find((doc: StaticDoc) => doc.root === root)?.title || root;
-  const links = docs
-    .filter((doc: StaticDoc) => doc.root === root)
-    .map(
-      (doc: StaticDoc) =>
-        `<li><a href="${docHref(doc.path, context)}">${folioEscapeHtml(doc.title)}</a><p>${folioEscapeHtml(doc.description)}</p></li>`,
-    )
-    .join("");
-  const specialLinks =
-    root === mobileLandingMeta.root
-      ? `<li><a href="${docHref(mobileLandingMeta.path, context)}">${folioEscapeHtml(mobileLandingMeta.title)}</a><p>${folioEscapeHtml(mobileLandingMeta.description)}</p></li>`
-      : "";
-  const archiveLink = root === "blogs"
-    ? `<p><a href="${docHref(blogArchivePath(), context)}">${BLOG_ARCHIVE_LABEL}</a></p>`
-    : "";
-  const main = `<main class="doc-main seo-static-content"><div class="doc-title-block"><h1>${folioEscapeHtml(title)}</h1>${archiveLink}</div><section class="docs-sitemap-grid"><section class="area-overview-card"><ol>${links}${specialLinks}</ol></section></section></main>`;
-  return `${staticSiteHeader(context)}<div class="docs-app seo-static-docs-app"><div class="docs-shell">${main}</div></div>`;
+
+function areaBody(area: SiteArea, context: FolioStaticBuildContext): string {
+  const { index } = area;
+  const title = `<div class="doc-title-block"><h1>${folioEscapeHtml(index.title)}</h1><p class="doc-lede">${folioEscapeHtml(index.description)}</p></div>`;
+  const start = staticSiteHeader(context);
+  if (area.key === "blogs") {
+    const links = area.docs.map((doc) =>
+      `<li><a href="${docHref(doc.path, context)}">${folioEscapeHtml(doc.title)}</a><p>${folioEscapeHtml(doc.description)}</p></li>`
+    ).join("");
+    const archive = `<p><a href="${docHref(blogArchivePath(), context)}">${BLOG_ARCHIVE_LABEL}</a></p>`;
+    return `${start}<div class="docs-app blog-app seo-static-docs-app"><div class="docs-shell blog-shell"><main class="doc-main blog-main">${title}${archive}<ol class="static-blogs">${links}</ol></main></div></div>`;
+  }
+  const links = renderStatic(createElement(AreaLinks, { area }), context);
+  return `${start}<div class="docs-app seo-static-docs-app"><div class="docs-shell">${staticDocNav(index, area, context)}<main class="doc-main seo-static-content">${title}${links}</main></div></div>`;
 }
 
 function notFoundBody(context: FolioStaticBuildContext): string {
@@ -309,7 +125,7 @@ function notFoundBody(context: FolioStaticBuildContext): string {
 }
 
 function imageUrl(
-  doc: StaticDoc | undefined,
+  doc: Doc | undefined,
   context: FolioStaticBuildContext,
 ): string {
   const image = doc?.cover?.trim() || "mira-logo.png";
@@ -370,7 +186,7 @@ function websiteJsonLd(
 }
 
 function documentJsonLd(
-  doc: StaticDoc,
+  doc: Doc,
   context: FolioStaticBuildContext,
 ): Record<string, unknown> {
   const url = folioAbsoluteRouteUrl(
@@ -386,31 +202,13 @@ function documentJsonLd(
     url,
     image: imageUrl(doc, context),
     datePublished: doc.date,
-    author: doc.authors.map((name: string) => ({ "@type": "Person", name })),
+    author: doc.authors.map((key) => ({ "@type": "Person", name: MIRA_AUTHORS[key].name })),
     publisher: { "@type": "Organization", name: "UIChat Mira" },
   };
 }
 
-function siblingDocs(
-  doc: StaticDoc,
-  docs: StaticDoc[],
-): { previous?: StaticDoc; next?: StaticDoc } {
-  const scoped = docs
-    .filter((candidate) => candidate.root === doc.root)
-    .sort(
-      (left, right) =>
-        left.order - right.order || left.path.localeCompare(right.path),
-    );
-  const index = scoped.findIndex((candidate) => candidate.path === doc.path);
-  return {
-    previous: index > 0 ? scoped[index - 1] : undefined,
-    next: index >= 0 ? scoped[index + 1] : undefined,
-  };
-}
-
 function routes(context: FolioStaticBuildContext): FolioStaticRoute[] {
-  const docs = staticDocs(context.docs);
-  const orderedBlogDocs = orderBlogDocs(docs.filter((doc) => doc.root === "blogs"));
+  const { siteAreas, blogDocsNewestFirst: orderedBlogDocs } = prepareSiteDocuments(context.docs);
   const footer = renderStatic(createElement(FolioFooter, { footer: siteConfig.footer }), context);
   const result: FolioStaticRoute[] = [
     {
@@ -440,29 +238,29 @@ function routes(context: FolioStaticBuildContext): FolioStaticRoute[] {
     })),
   ];
 
-  const roots = [
-    ...new Set(docs.map((doc: StaticDoc) => doc.root)),
-  ];
-  for (const root of roots) {
-    const rootDocs = docs.filter(
-      (doc: StaticDoc) => doc.root === root,
-    );
-    const title =
-      root === "guide"
-        ? "指南"
-        : root === "api"
-          ? "API"
-          : root === "blogs"
-            ? "博客"
-            : rootDocs[0]?.title || root;
+  for (const area of siteAreas) {
+    const { path, title, description } = area.index;
     result.push({
-      path: `/${root}`,
-      title,
-      description: rootDocs[0]?.description || "UIChat Mira 文档与博客",
-      body: areaBody(root, rootDocs, context),
+      path, title, description,
+      body: areaBody(area, context),
       type: "website",
-      jsonLd: websiteJsonLd(context, `/${root}`),
+      jsonLd: websiteJsonLd(context, path),
     });
+    for (const doc of area.docs) {
+      if (doc.path === mobileLandingMeta.path) continue;
+      result.push({
+        path: doc.path,
+        title: doc.title,
+        description: doc.description || "UIChat Mira 文档",
+        body: doc.root === "blogs"
+          ? articleBody(doc, area, context)
+          : documentBody(doc, area, context),
+        type: "article",
+        image: doc.cover,
+        jsonLd: documentJsonLd(doc, context),
+        doc,
+      });
+    }
   }
 
   for (const number of blogArchivePages(orderedBlogDocs, context.base)) {
@@ -482,23 +280,6 @@ function routes(context: FolioStaticBuildContext): FolioStaticRoute[] {
       type: "website",
       jsonLd: websiteJsonLd(context, path),
       body: `${staticSiteHeader(context)}<div class="docs-app blog-app seo-static-docs-app"><div class="docs-shell blog-shell"><main class="doc-main blog-main"><div class="blog-list-page"><h1>${heading}</h1><p><a href="${docHref("/blogs", context)}">返回博客</a></p><section class="blog-archive-section"><div class="blog-archive-list">${rows}</div>${pager}</section></div></main></div></div>`,
-    });
-  }
-
-  for (const doc of docs) {
-    const { previous, next } = siblingDocs(doc, docs);
-    result.push({
-      path: doc.path,
-      title: doc.title,
-      description: doc.description || "UIChat Mira 文档",
-      body:
-        doc.root === "blogs"
-          ? articleBody(doc, previous, next, context)
-          : documentBody(doc, previous, next, context, docs),
-      type: "article",
-      image: doc.cover,
-      jsonLd: documentJsonLd(doc, context),
-      doc,
     });
   }
 

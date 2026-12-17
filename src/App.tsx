@@ -4,7 +4,7 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
-  type SyntheticEvent,
+  type ReactNode,
 } from "react";
 import {
   FolioArticleReader,
@@ -13,51 +13,24 @@ import {
   FolioDocsShell,
   FolioPageNav,
   FolioShareButton,
-  FolioToc,
+  getFolioNavigationNeighbors,
   FolioTreeNav,
-  type FolioContentTree,
-  type FolioPageNavTarget,
+  type FolioDoc,
 } from "@uichat-mira/folio";
 import {
-  ChevronDown,
-  Code2,
-  Compass,
-  ChevronUp,
-  FileCode2,
-  FileQuestion,
-  Menu,
-  Network,
-  Sparkles,
-  X,
-  type LucideIcon,
-} from "lucide-react";
-import {
   Link,
-  Outlet,
   Route,
   Routes,
   useLocation,
   useNavigate,
 } from "react-router-dom";
-import { directoryLabels, siteUrl } from "./site.config";
-import {
-  allDocs,
-  pageDirectories,
-  blogDocsNewestFirst,
-  compareDocs,
-  type Doc,
-} from "./content/folio-adapter";
-import {
-  blogCategoryIconKey,
-  orderBlogCategories,
-  type BlogCategoryIconKey,
-} from "./content/blog-taxonomy";
-import {
-  MIRA_AUTHORS,
-  MIRA_AUTHOR_KEYS,
-  resolveAuthorAvatar,
-  type AuthorKey,
-} from "./content/authors";
+import { siteUrl } from "./site.config";
+import { allDocs, blogDocsNewestFirst, siteAreas } from "./content/folio-adapter";
+import { type Doc, type SiteArea } from "./content/site-documents";
+import { AreaLinks } from "./content/AreaLinks";
+import { ArticleByline, AuthorAvatar, SiteAuthors } from "./content/BlogAuthors";
+import { orderBlogCategories } from "./content/blog-taxonomy";
+import { MIRA_AUTHORS, MIRA_AUTHOR_KEYS } from "./content/authors";
 import { BLOG_ARCHIVE_LABEL, blogArchiveArticleSearch, blogArchivePage, blogArchivePages, blogArchivePath } from "./content/blog-archive";
 import { renderMiraDocumentMarkdown } from "./content/document-fragments";
 import { canonicalRoutePath, canonicalizeInternalHtmlLinks, miraDocumentHref } from "./content/document-links";
@@ -68,20 +41,7 @@ import { SearchDialog } from "./portal/Search";
 import { portalPages } from "./portal/pages";
 import { mobileLandingMeta } from "./content/mobile-landing";
 
-type SiteArea = {
-  key: string;
-  title: string;
-  description: string;
-  docs: Doc[];
-  path: string;
-  href: string;
-};
 const appBase = import.meta.env.BASE_URL;
-const VISUAL_CONTENT_ROOT = "design-md";
-const VISUAL_NAV_DIRECTORY = "视觉";
-function navigationDirectory(doc: Doc) {
-  return doc.root === VISUAL_CONTENT_ROOT ? VISUAL_NAV_DIRECTORY : doc.directory;
-}
 function docHref(path: string) {
   return miraDocumentHref(path, appBase);
 }
@@ -95,49 +55,7 @@ function decodedPathname(path: string) {
   return decoded === "/" ? decoded : decoded.replace(/\/+$/, "");
 }
 
-const siteAreaRoots = [
-  ...new Set(
-    [...pageDirectories, ...allDocs.map((doc) => doc.root)],
-  ),
-];
-const siteAreas: SiteArea[] = siteAreaRoots
-  .map((root) => {
-    const docs = allDocs
-      .filter((doc) => doc.root === root)
-      .sort(compareDocs);
-    const first = docs.find((doc) => doc.root === root) ?? docs[0];
-    const path = `/${root}`;
-    return {
-      key: root,
-      title:
-        root === "guide"
-          ? "指南"
-          : root === "api"
-            ? "API"
-            : root === VISUAL_CONTENT_ROOT
-              ? "视觉"
-              : first?.nav ||
-                (root === "blogs"
-                  ? "博客"
-                  : root
-                      .replace(/[-_]+/g, " ")
-                      .replace(/\b\w/g, (letter) => letter.toUpperCase())),
-      description: first?.description || "",
-      docs,
-      path,
-      href: docHref(path),
-    };
-  })
-  .filter((area) => area.docs.length > 0);
-const blogArea = siteAreas.find((area) => area.key === "blogs");
 const archivePages = blogArchivePages(blogDocsNewestFirst, appBase);
-const articleDocs = allDocs.filter((doc) => doc.group !== "导航");
-const localMiraAvatarUrl = `${appBase}mira-avatar.png`;
-function handleMiraAvatarError(event: SyntheticEvent<HTMLImageElement>) {
-  if (event.currentTarget.dataset.avatarFallbackApplied) return;
-  event.currentTarget.dataset.avatarFallbackApplied = "true";
-  event.currentTarget.src = localMiraAvatarUrl;
-}
 const siteTitle = organization.name;
 
 function pageMeta(path: string) {
@@ -149,21 +67,9 @@ function pageMeta(path: string) {
     title: archive === 1 ? BLOG_ARCHIVE_LABEL : BLOG_ARCHIVE_LABEL + " · 第 " + archive + " 页",
     description: "按时间查阅 Mira 博客文章。",
   };
-  return allDocs.find((item) => item.path === path) ?? siteAreas.find((area) => area.path === path);
+  return allDocs.find((item) => item.path === path) ?? siteAreas.find((area) => area.index.path === path)?.index;
 }
 
-const authorProfiles = MIRA_AUTHORS;
-function uniqueAuthors(authors?: AuthorKey[]) {
-  return [...new Set((authors || []).filter(Boolean))] as AuthorKey[];
-}
-function getDocAuthors(doc: Doc) {
-  const authors = uniqueAuthors(doc.author);
-  // The article controls the order when both credits are explicit.
-  if (doc.writingMode === "co-authored" && authors.length < 2) {
-    return ["tomz", "mira"] as AuthorKey[];
-  }
-  return authors.length ? authors : (["tomz"] as AuthorKey[]);
-}
 function RenderedMarkdown({ html, className = "markdown" }: { html: string; className?: string }) {
   const containerRef = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -263,7 +169,7 @@ function subscribeDesktopHeader(onChange: () => void) {
 }
 const getDesktopHeader = () => window.matchMedia(desktopHeaderQuery).matches;
 
-function RoutedApp() {
+export default function App() {
   const location = useLocation();
   const navigate = useNavigate();
   const currentPath = decodedPathname(location.pathname);
@@ -371,97 +277,28 @@ function RoutedApp() {
         {portalPages.map(({ path, Page }) => (
           <Route key={path} path={path} element={<Page />} />
         ))}
-        <Route element={<DocsLayout />}>
-          <Route path="/guide/sitemap" element={<DocPage path="/guide/sitemap" />} />
-          {siteAreas.map((area) => (
-            <Route
-              key={area.key}
-              path={`/${area.key}`}
-              element={<AreaPage area={area} />}
-            />
-          ))}
-          {blogArea && archivePages.map((number) => (
-            <Route key={number} path={blogArchivePath(number)} element={<BlogListPage area={blogArea} archivePage={number} />} />
-          ))}
-          {allDocs
-            .filter(
-              (doc) =>
-                doc.path !== "/guide/sitemap" &&
-                doc.path !== mobileLandingMeta.path,
-            )
-            .map((doc) => (
-              <Route
-                key={doc.path}
-                path={doc.path}
-                element={<DocPage path={doc.path} />}
-              />
-            ))}
-        </Route>
+        {siteAreas.map((area) => (
+          <Route key={area.key} path={area.index.path} element={area.key === "blogs"
+            ? <BlogListPage />
+            : <DocumentReader area={area} doc={area.index}><AreaLinks area={area} /></DocumentReader>}
+          />
+        ))}
+        {archivePages.map((number) => (
+          <Route key={number} path={blogArchivePath(number)} element={<BlogListPage archivePage={number} />} />
+        ))}
+        {siteAreas.flatMap((area) => area.docs
+          .filter((doc) => doc.path !== mobileLandingMeta.path)
+          .map((doc) => (
+            <Route key={doc.path} path={doc.path} element={<DocPage area={area} doc={doc} />} />
+          )))}
         <Route path="*" element={<NotFoundPage onSearch={openSearch} />} />
       </Routes>
       <FolioFooter footer={siteConfig.footer} />
-      {searchOpen && <SearchDialog docs={articleDocs} onClose={() => setSearchOpen(false)} />}
+      {searchOpen && <SearchDialog docs={allDocs} onClose={() => setSearchOpen(false)} />}
     </>
   );
 }
 
-export default function App() {
-  return <RoutedApp />;
-}
-
-function directoryTitle(directory: string) {
-  if (directoryLabels[directory]) return directoryLabels[directory];
-  return directory
-    .split("/")
-    .filter(Boolean)
-    .map((part) =>
-      part
-        .replace(/[-_]+/g, " ")
-        .replace(/\b\w/g, (letter) => letter.toUpperCase()),
-    )
-    .join(" / ");
-}
-function docsByDirectory(docs: Doc[]) {
-  return [...new Set(docs.map(navigationDirectory))]
-    .map((directory) => ({
-      directory,
-      docs: docs
-        .filter((doc) => navigationDirectory(doc) === directory)
-        .sort(compareDocs),
-    }))
-    .sort((left, right) => {
-      if (left.directory === VISUAL_NAV_DIRECTORY) return 1;
-      if (right.directory === VISUAL_NAV_DIRECTORY) return -1;
-      return 0;
-    });
-}
-const blogCategoryIcons: Record<BlogCategoryIconKey, LucideIcon> = {
-  compass: Compass,
-  code: Code2,
-  sparkles: Sparkles,
-  file: FileCode2,
-};
-
-function blogCategoryIcon(category: string): LucideIcon {
-  return blogCategoryIcons[blogCategoryIconKey(category)];
-}
-type BlogMaintainer = {
-  key: string;
-  title: string;
-  body: string;
-  meta: readonly string[];
-  avatar?: string;
-};
-const blogMaintainers: readonly BlogMaintainer[] = MIRA_AUTHOR_KEYS.map((key) => {
-  const author = MIRA_AUTHORS[key];
-  return {
-    key,
-    title: author.name,
-    body: author.listingBio,
-    meta: author.listingMeta,
-    avatar: resolveAuthorAvatar(author.avatar, import.meta.env.BASE_URL),
-  };
-});
 function BlogHeaderVisual() {
   return (
     <div className="blog-header-visual" aria-hidden="true">
@@ -509,170 +346,47 @@ function BlogHeaderVisual() {
     </div>
   );
 }
-function BlogThumbVisual({ category }: { category: string }) {
-  const Icon = blogCategoryIcon(category);
+function BlogMaintainersSection() {
   return (
-    <div className="retro-thumb" aria-hidden="true">
-      <div className="retro-thumb-grid" />
-      <div className="retro-thumb-ring" />
-      <div className="retro-thumb-core">
-        <Icon size={42} strokeWidth={1.6} />
-      </div>
-    </div>
-  );
-}
-function BlogMaintainersSection({
-  items = blogMaintainers,
-  className = "",
-}: {
-  items?: readonly BlogMaintainer[];
-  className?: string;
-}) {
-  return (
-    <section className={`blog-maintainers${className ? ` ${className}` : ""}`}>
+    <section className="blog-maintainers">
       <div className="maintainer-grid">
         <div className="maintainer-stack-head">
-          <h3>关于作者</h3>
+          <h2>关于作者</h2>
         </div>
-        {items.map((maintainer) => (
-          <article className="maintainer-card" key={maintainer.key}>
-            <div
-              className={`maintainer-mark${maintainer.avatar ? " has-avatar" : ""}`}
-              aria-hidden="true"
-            >
-              {maintainer.avatar ? (
-                <img
-                  alt=""
-                  className="maintainer-avatar"
-                  src={maintainer.avatar}
-                />
-              ) : (
-                <span className="maintainer-mark-core" />
-              )}
-            </div>
-            <div>
-              <div className="maintainer-head">
-                <h3>{maintainer.title}</h3>
-                <div className="maintainer-meta">
-                  {maintainer.meta.map((item) => (
-                    <span className="maintainer-pill" key={item}>
-                      {item}
-                    </span>
-                  ))}
-                </div>
+        {MIRA_AUTHOR_KEYS.map((key) => {
+          const author = MIRA_AUTHORS[key];
+          return (
+            <article className="maintainer-card" key={key}>
+              <div className="maintainer-mark" aria-hidden="true">
+                <AuthorAvatar author={key} base={appBase} />
               </div>
-              <p className="maintainer-body">{maintainer.body}</p>
-            </div>
-          </article>
-        ))}
+              <div>
+                <div className="maintainer-head">
+                  <h3>{author.name}</h3>
+                  <div className="maintainer-meta">
+                    {author.listingMeta.map((item) => (
+                      <span className="maintainer-pill" key={item}>{item}</span>
+                    ))}
+                  </div>
+                </div>
+                <p className="maintainer-body">{author.listingBio}</p>
+              </div>
+            </article>
+          );
+        })}
       </div>
     </section>
   );
 }
-function AreaDocNav({ area, current, onNavigate, className = "docnav" }: {
-  area: SiteArea;
-  current: string;
-  onNavigate?: () => void;
-  className?: string;
-}) {
-  // The published directory taxonomy is site data, not Folio's route hierarchy.
-  const tree = useMemo<FolioContentTree>(() => ({
-    rootPath: area.path,
-    roots: docsByDirectory(area.docs).map(({ directory, docs }) => ({
-      path: `section:${directory}`,
-      title: directory ? directoryTitle(directory) : "文档",
-      kind: "section",
-      children: docs.map((doc) => {
-        const path = canonicalRoutePath(doc.path);
-        return { path, title: doc.title, doc: { ...doc, path }, children: [] };
-      }),
-    })),
-  }), [area]);
+
+function BlogLayout({ children }: { children: ReactNode }) {
   return (
-    <aside className={className}>
-      <h5>目录</h5>
-      <div className="docnav-group">
-        <h5>
-          <Link
-            aria-current={current === area.path ? "page" : undefined}
-            to={canonicalRoutePath(area.path)}
-            onClick={onNavigate}
-          >
-            {area.title}
-          </Link>
-        </h5>
-      </div>
-      <FolioTreeNav tree={tree} currentPath={canonicalRoutePath(current)} collapsible={false} onNavigate={onNavigate} />
-    </aside>
-  );
-}
-function MobileDocsBar({ currentDoc, tocOpen, onMenu, onToc }: { currentDoc?: Doc; tocOpen: boolean; onMenu: () => void; onToc: () => void }) {
-  const hasToc = Boolean(currentDoc?.directoryHeadings.length);
-  return <div className="docs-mobile-bar">
-    <button type="button" onClick={onMenu} aria-label="打开文档菜单"><Menu size={15} aria-hidden="true" />菜单</button>
-    <button type="button" onClick={onToc} disabled={!hasToc} aria-expanded={hasToc ? tocOpen : undefined} aria-controls={hasToc ? "mobile-page-toc" : undefined}>
-      页面导航{tocOpen ? <ChevronUp size={15} aria-hidden="true" /> : <ChevronDown size={15} aria-hidden="true" />}
-    </button>
-  </div>;
-}
-function MobileDocsDrawer({ area, current, onClose }: { area?: SiteArea; current: string; onClose: () => void }) {
-  if (!area) return null;
-  return <div className="mobile-docs-overlay" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && onClose()}><aside className="mobile-docs-drawer" aria-label="文档菜单"><div className="mobile-docs-drawer-head"><span>菜单</span><button type="button" onClick={onClose} aria-label="关闭菜单"><X size={18} aria-hidden="true" /></button></div><AreaDocNav area={area} current={current} /></aside></div>;
-}
-function MobilePageToc({ doc, onClose }: { doc: Doc; onClose: () => void }) {
-  return (
-    <div className="mobile-page-toc" id="mobile-page-toc">
-      <div className="mobile-page-toc-head">
-        <span>页面导航</span>
-        <button type="button" onClick={onClose} aria-label="关闭页面导航">
-          <X size={17} aria-hidden="true" />
-        </button>
-      </div>
-      <FolioToc headings={doc.directoryHeadings} title="页面导航" onNavigate={onClose} />
+    <div className="docs-app blog-app">
+      <div className="docs-shell blog-shell">{children}</div>
     </div>
   );
 }
-function DocsLayout() {
-  const location = useLocation();
-  const currentPath = decodedPathname(location.pathname);
-  const currentDoc = allDocs.find((item) => item.path === currentPath);
-  const currentArea = currentDoc
-    ? siteAreas.find((area) => area.key === currentDoc.root)
-    : siteAreas.find(
-        (area) =>
-          currentPath === area.path || currentPath.startsWith(`${area.path}/`),
-      );
-  const isBlogArea = currentArea?.key === "blogs";
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [mobileTocOpen, setMobileTocOpen] = useState(false);
-  useEffect(() => {
-    setMobileMenuOpen(false);
-    setMobileTocOpen(false);
-  }, [location.pathname]);
-  // Ordinary document routes own their Folio reader. Section landing pages
-  // and the sitemap retain their existing composition.
-  if (currentDoc && currentArea && !isBlogArea && currentPath !== "/guide/sitemap") {
-    return <Outlet />;
-  }
-  return (
-    <div className={`docs-app${isBlogArea ? " blog-app" : ""}`}>
-      {!isBlogArea && <MobileDocsBar currentDoc={currentDoc} tocOpen={mobileTocOpen} onMenu={() => setMobileMenuOpen(true)} onToc={() => setMobileTocOpen((value) => !value)} />}
-      {mobileMenuOpen && !isBlogArea ? <MobileDocsDrawer area={currentArea} current={currentPath} onClose={() => setMobileMenuOpen(false)} /> : null}
-      {mobileTocOpen && currentDoc && !isBlogArea ? <MobilePageToc doc={currentDoc} onClose={() => setMobileTocOpen(false)} /> : null}
-      <div className={`docs-shell${isBlogArea ? " blog-shell" : ""}`}>
-        {!isBlogArea && currentArea ? (
-          <AreaDocNav area={currentArea} current={currentPath} />
-        ) : null}
-        {currentDoc?.root === "blogs" ? <Outlet /> : (
-          <main className={`doc-main${isBlogArea ? " blog-main" : ""}`}>
-            <Outlet />
-          </main>
-        )}
-        {!isBlogArea && currentDoc ? <FolioToc headings={currentDoc.directoryHeadings} /> : null}
-      </div>
-    </div>
-  );
-}
+
 function blogReturnHref(search: string) {
   const params = new URLSearchParams(search);
   if (params.get("category") !== "归档") return `/blogs/${search}`;
@@ -680,11 +394,11 @@ function blogReturnHref(search: string) {
   return canonicalRoutePath(blogArchivePath(archivePages.includes(previousPage) ? previousPage : 1));
 }
 
-function BlogListPage({ area, archivePage }: { area: SiteArea; archivePage?: number }) {
+function BlogListPage({ archivePage }: { archivePage?: number }) {
   const location = useLocation();
   const navigate = useNavigate();
   const blogCategories = orderBlogCategories(
-    area.docs
+    blogDocsNewestFirst
       .map((doc) => doc.group.trim())
       .filter((group) => group && group !== "归档"),
   );
@@ -696,346 +410,173 @@ function BlogListPage({ area, archivePage }: { area: SiteArea; archivePage?: num
     ? blogDocsNewestFirst
     : blogDocsNewestFirst.filter((doc) => doc.group === activeCategory);
   const archive = isArchiveView ? blogArchivePage(blogDocsNewestFirst, archivePage ?? 1, appBase) : null;
-  const visibleMaintainers = blogMaintainers;
   return (
-    <>
-      <div className="blog-list-page">
-        <header className="blog-header">
-          <div className="blog-header-copy">
-            <h1>
-              一个人和他的 AI，
-              <br />
-              做产品的地方。
-            </h1>
-            <p className="blog-lede">
-              记录 Mira 雷达捕获的外部信号、产品判断、工程实践与持续开发过程。
-            </p>
-          </div>
-          <BlogHeaderVisual />
-        </header>
-        <div className="blog-category-bar" aria-label="博客分类">
-          <div className="tab-row-wrap">
-            <div className="tab-row">
-              {tabs.map((tab) => tab === "归档" ? (
-                <Link className={`tab${isArchiveView ? " active" : ""}`} key={tab}
-                  to={canonicalRoutePath(blogArchivePath())} aria-current={isArchiveView ? "page" : undefined}>
-                  {BLOG_ARCHIVE_LABEL}
-                </Link>
-              ) : (
-                <button
-                  type="button"
-                  className={`tab${activeCategory === tab ? " active" : ""}`}
-                  key={tab}
-                  onClick={() => {
-                    const search = tab === "全部"
-                      ? ""
-                      : `?category=${encodeURIComponent(tab)}`;
-                    navigate(`/blogs/${search}`, { replace: true });
-                  }}
-                >
-                  {tab}
-                </button>
-              ))}
+    <BlogLayout>
+      <main className="doc-main blog-main">
+        <div className="blog-list-page">
+          <header className="blog-header">
+            <div className="blog-header-copy">
+              <h1>
+                人与 AI 一起，
+                <br />
+                记录创造的过程。
+              </h1>
+              <p className="blog-lede">
+                从一条技术新闻到一次版本发布，读读我们如何做产品、写代码。
+              </p>
             </div>
-          </div>
-        </div>
-        {archive ? (
-          <section className="blog-archive-section">
-            <div className="blog-archive-list">
-              {archive.entries.map((doc, index) => (
-                <article className="blog-archive-item" key={doc.path}>
-                  <span
-                    aria-hidden="true"
-                    className={`blog-archive-dot blog-archive-dot-${(archive.offset + index) % 5}`}
-                  />
-                  <h3>
-                    <Link to={{ pathname: canonicalRoutePath(doc.path), search: blogArchiveArticleSearch(archive.number) }}>
-                      {doc.title}
-                    </Link>
-                  </h3>
-                  <span className="blog-archive-date">{doc.date}</span>
-                </article>
-              ))}
-            </div>
-            <FolioListPagination page={archive} />
-          </section>
-        ) : (
-          <section className="blog-editorial-band">
-            <div className="editorial-timeline">
-              <div className="timeline-list">
-                {timelineDocs.length ? (
-                  timelineDocs.map((doc, index) => (
-                    <article className="timeline-item" key={doc.path}>
-                      <div className="timeline-content">
-                        <div className="post-meta">
-                          {doc.date ? <span>{doc.date}</span> : null}
-                          {doc.date ? <span className="dot" /> : null}
-                          <span>{doc.group}</span>
-                        </div>
-                        <h3>
-                          <Link to={{ pathname: canonicalRoutePath(doc.path), search: location.search }}>
-                            {doc.title}
-                          </Link>
-                        </h3>
-                        <p className="post-excerpt">{doc.description}</p>
-                      </div>
-                      {index < timelineDocs.length - 1 ? (
-                        <span className="timeline-divider" aria-hidden="true" />
-                      ) : null}
-                    </article>
-                  ))
+            <BlogHeaderVisual />
+          </header>
+          <div className="blog-category-bar" aria-label="博客分类">
+            <div className="tab-row-wrap">
+              <div className="tab-row">
+                {tabs.map((tab) => tab === "归档" ? (
+                  <Link className={`tab${isArchiveView ? " active" : ""}`} key={tab}
+                    to={canonicalRoutePath(blogArchivePath())} aria-current={isArchiveView ? "page" : undefined}>
+                    {BLOG_ARCHIVE_LABEL}
+                  </Link>
                 ) : (
-                  <p className="timeline-empty">这个分类下还没有文章。</p>
-                )}
+                  <button
+                    type="button"
+                    className={`tab${activeCategory === tab ? " active" : ""}`}
+                    aria-pressed={activeCategory === tab}
+                    key={tab}
+                    onClick={() => {
+                      const search = tab === "全部"
+                        ? ""
+                        : `?category=${encodeURIComponent(tab)}`;
+                      navigate(`/blogs/${search}`, { replace: true });
+                    }}
+                  >
+                    {tab}
+                  </button>
+                ))}
               </div>
             </div>
-            <aside className="editorial-side">
-              <BlogMaintainersSection
-                className="blog-maintainers-inline"
-                items={visibleMaintainers}
-              />
-            </aside>
-          </section>
-        )}
-      </div>
-    </>
+          </div>
+          {archive ? (
+            <section className="blog-archive-section">
+              <div className="blog-archive-list">
+                {archive.entries.map((doc, index) => (
+                  <article className="blog-archive-item" key={doc.path}>
+                    <span
+                      aria-hidden="true"
+                      className={`blog-archive-dot blog-archive-dot-${(archive.offset + index) % 5}`}
+                    />
+                    <h3>
+                      <Link to={{ pathname: canonicalRoutePath(doc.path), search: blogArchiveArticleSearch(archive.number) }}>
+                        {doc.title}
+                      </Link>
+                    </h3>
+                    <span className="blog-archive-date">{doc.date}</span>
+                  </article>
+                ))}
+              </div>
+              <FolioListPagination page={archive} />
+            </section>
+          ) : (
+            <section className="blog-editorial-band">
+              <div className="editorial-timeline">
+                <div className="timeline-list">
+                  {timelineDocs.length ? (
+                    timelineDocs.map((doc, index) => (
+                      <article className="timeline-item" key={doc.path}>
+                        <div className="timeline-content">
+                          <div className="post-meta">
+                            {doc.date ? <span>{doc.date}</span> : null}
+                            {doc.date ? <span className="dot" /> : null}
+                            <span>{doc.group}</span>
+                          </div>
+                          <h3>
+                            <Link to={{ pathname: canonicalRoutePath(doc.path), search: location.search }}>
+                              {doc.title}
+                            </Link>
+                          </h3>
+                          <p className="post-excerpt">{doc.description}</p>
+                        </div>
+                        {index < timelineDocs.length - 1 ? (
+                          <span className="timeline-divider" aria-hidden="true" />
+                        ) : null}
+                      </article>
+                    ))
+                  ) : (
+                    <p className="timeline-empty">这个分类下还没有文章。</p>
+                  )}
+                </div>
+              </div>
+              <aside className="editorial-side">
+                <BlogMaintainersSection />
+              </aside>
+            </section>
+          )}
+        </div>
+      </main>
+    </BlogLayout>
   );
 }
-function ArticleByline({ doc }: { doc: Doc }) {
-  const authors = getDocAuthors(doc);
+
+function DocumentReader({ area, doc, children }: { area: SiteArea; doc: FolioDoc; children: ReactNode }) {
+  const current = canonicalRoutePath(doc.path);
+  const seen = new Set<string>();
+  const headings = doc.headings.filter((heading) => {
+    if (heading.depth !== 2 || seen.has(heading.text)) return false;
+    seen.add(heading.text);
+    return true;
+  });
   return (
-    <div className="folio-doc-meta mira-article-byline" role="group" aria-label="文章信息">
-      {authors.map((key) => {
-        const author = authorProfiles[key];
-        return (
-          <span className="folio-doc-meta__author" key={key}>
-            <span className="folio-doc-meta__avatar" aria-hidden="true">
-              {author.name.slice(0, 1)}
-              <img
-                alt=""
-                src={resolveAuthorAvatar(author.avatar, import.meta.env.BASE_URL)}
-                loading="lazy"
-                onError={key === "mira" ? handleMiraAvatarError : undefined}
-              />
-            </span>
-            <span className="folio-doc-meta__name">{author.name}</span>
-          </span>
-        );
-      })}
-      {doc.date ? (
-        <span className="folio-doc-meta__detail">
-          <span className="folio-doc-meta__separator" aria-hidden="true">/</span>
-          <span>{doc.date}</span>
-        </span>
-      ) : null}
-      {doc.readTime ? (
-        <span className="folio-doc-meta__detail">
-          <span className="folio-doc-meta__separator" aria-hidden="true">/</span>
-          <span>{doc.readTime}</span>
-        </span>
-      ) : null}
-      <span className="folio-doc-meta__detail">
-        <span className="folio-doc-meta__separator" aria-hidden="true">/</span>
-        <span>{doc.group}</span>
-      </span>
+    <div className="docs-app folio-docs-container">
+      <FolioDocsShell
+        doc={{ ...doc, headings }}
+        docs={area.docs}
+        renderNav={({ onNavigate }) => (
+          <aside className="folio-tree-nav">
+            <div className="docnav-group">
+              <Link
+                aria-current={doc.path === area.index.path ? "page" : undefined}
+                to={canonicalRoutePath(area.index.path)}
+                onClick={onNavigate}
+              >
+                {area.index.title}
+              </Link>
+            </div>
+            <FolioTreeNav tree={area.tree} currentPath={current} collapsible={false} onNavigate={onNavigate} />
+          </aside>
+        )}
+        pageNeighbors={getFolioNavigationNeighbors(area.tree, current)}
+      >
+        {children}
+      </FolioDocsShell>
     </div>
   );
 }
 
-function SiteAuthors() {
-  return (
-    <section className="mira-site-authors" aria-labelledby="mira-site-authors-title">
-      <div className="mira-site-authors__heading">
-        <span>AUTHORS</span>
-        <h2 id="mira-site-authors-title">本站作者</h2>
-      </div>
-      <div className="mira-site-authors__grid">
-        {MIRA_AUTHOR_KEYS.map((key) => {
-          const author = authorProfiles[key];
-          return (
-            <article className="mira-site-author" key={key}>
-              <span className="folio-doc-meta__avatar mira-site-author__avatar" aria-hidden="true">
-                {author.name.slice(0, 1)}
-                <img
-                  alt=""
-                  src={resolveAuthorAvatar(author.avatar, import.meta.env.BASE_URL)}
-                  loading="lazy"
-                  onError={key === "mira" ? handleMiraAvatarError : undefined}
-                />
-              </span>
-              <div>
-                <div className="mira-site-author__role">{author.roleLabel}</div>
-                <h3>{author.name}</h3>
-                <p>{author.bio}</p>
-              </div>
-            </article>
-          );
-        })}
-      </div>
-    </section>
-  );
-}
-
-function BlogPostPage({
-  doc,
-  html,
-  previous,
-  next,
-}: {
-  doc: Doc;
-  html: string;
-  previous?: FolioPageNavTarget;
-  next?: FolioPageNavTarget;
-}) {
-  return (
-    <FolioArticleReader
-      doc={doc}
-      metadata={<ArticleByline doc={doc} />}
-      desktopTocTitle="本文目录"
-      footer={
-        <>
-          <SiteAuthors />
-          <FolioPageNav previous={previous} next={next} ariaLabel="博客文章分页" />
-        </>
-      }
-    >
-      <RenderedMarkdown html={html} className="folio-markdown" />
-    </FolioArticleReader>
-  );
-}
-function AreaPage({ area }: { area: SiteArea }) {
-  if (!area.docs.length)
-    return (
-      <div className="doc-not-found">
-        <FileQuestion size={42} strokeWidth={1.5} aria-hidden="true" />
-        <div className="doc-eyebrow">404 · EMPTY SECTION</div>
-        <h1>页面不存在</h1>
-        <p>这个目录已经创建，但还没有可展示的文档内容。</p>
-        <Link className="btn btn-secondary" to="/">
-          返回首页
-        </Link>
-      </div>
-    );
-  if (area.key === "blogs") return <BlogListPage area={area} />;
-  const directoryGroups = docsByDirectory(area.docs);
-  return (
-    <>
-      <div className="doc-eyebrow">SECTION · {area.key.toUpperCase()}</div>
-      <div className="doc-title-block">
-        <h1>{area.title}</h1>
-        {area.description ? <p className="doc-lede">{area.description}</p> : null}
-      </div>
-      <div className="docs-sitemap-grid">
-        <section className="area-overview-card">
-          <div className="area-directory-groups">
-            {directoryGroups.map((group) => {
-              const firstDoc = group.docs[0];
-              return (
-                <div
-                  className="area-directory-group"
-                  key={group.directory || "root"}
-                >
-                  <h4>
-                    {group.directory
-                      ? directoryTitle(group.directory)
-                      : area.title}
-                  </h4>
-                  <p>
-                    {firstDoc?.description || `${group.docs.length} 篇文档`}
-                  </p>
-                  <ol>
-                    {group.docs.map((doc) => (
-                      <li key={doc.path}>
-                        <Link to={canonicalRoutePath(doc.path)}>
-                          {doc.title}
-                          <span>→</span>
-                        </Link>
-                      </li>
-                    ))}
-                  </ol>
-                </div>
-              );
-            })}
-          </div>
-        </section>
-      </div>
-    </>
-  );
-}
-function DocPage({ path }: { path: string }) {
-  const doc = allDocs.find((item) => item.path === path) || allDocs[0];
-  const scopedArticleDocs = articleDocs
-    .filter((item) => item.root === doc.root)
-    .sort(compareDocs);
-  const index = scopedArticleDocs.findIndex((item) => item.path === doc.path);
-  const pageLink = (item?: Doc) => item && { title: item.title, path: canonicalRoutePath(item.path) };
-  const previous = index > 0 ? pageLink(scopedArticleDocs[index - 1]) : undefined;
-  const next = index >= 0 ? pageLink(scopedArticleDocs[index + 1]) : undefined;
+function DocPage({ area, doc }: { area: SiteArea; doc: Doc }) {
   const html = useMemo(
     () => canonicalizeInternalHtmlLinks(renderMiraDocumentMarkdown(doc.path, doc.body), appBase),
     [doc.path, doc.body],
   );
-  if (doc.root === "blogs") {
-    return <BlogPostPage doc={doc} html={html} previous={previous} next={next} />;
-  }
-  const area = siteAreas.find((candidate) => candidate.key === doc.root);
-  if (area && path !== "/guide/sitemap") {
+  if (doc.root !== "blogs") {
     return (
-      <div className="docs-app folio-docs-container">
-        <FolioDocsShell
-          doc={{ ...doc, headings: doc.directoryHeadings }}
-          docs={area.docs}
-          renderNav={({ onNavigate }) => (
-            <AreaDocNav area={area} current={doc.path} className="folio-tree-nav" onNavigate={onNavigate} />
-          )}
-          pageNeighbors={{ previous, next }}
-        >
-          <RenderedMarkdown html={html} className="markdown folio-markdown" />
-        </FolioDocsShell>
-      </div>
+      <DocumentReader area={area} doc={doc}>
+        <RenderedMarkdown html={html} className="markdown folio-markdown" />
+      </DocumentReader>
     );
   }
   return (
-    <>
-      <div className="doc-eyebrow">
-        {doc.group} · {String(doc.order).padStart(2, "0")}
-      </div>
-      <div className="doc-title-block">
-        <h1>{doc.title}</h1>
-        {doc.description ? <p className="doc-lede">{doc.description}</p> : null}
-      </div>
-      <RenderedMarkdown html={html} />
-      {path === "/guide/sitemap" ? (
-        <DynamicSitemap />
-      ) : (
-        <FolioPageNav previous={previous} next={next} />
-      )}
-    </>
-  );
-}
-function DynamicSitemap() {
-  return (
-    <div className="docs-sitemap-grid">
-      {siteAreas.map((section, index) => (
-        <section key={section.key}>
-          <div className="map-number">0{index + 1}</div>
-          <div>
-            <span className="map-key">{section.key.toUpperCase()}</span>
-            <h3>{section.title}</h3>
-            <p>{section.description}</p>
-            <ol>
-              {section.docs.map((doc) => (
-                <li key={doc.path}>
-                  <Link to={canonicalRoutePath(doc.path)}>
-                    {doc.title}
-                    <span>→</span>
-                  </Link>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </section>
-      ))}
-    </div>
+    <BlogLayout>
+      <FolioArticleReader
+        doc={doc}
+        metadata={<ArticleByline doc={doc} base={appBase} />}
+        desktopTocTitle="本文目录"
+        footer={
+          <>
+            <SiteAuthors base={appBase} />
+            <FolioPageNav {...getFolioNavigationNeighbors(area.tree, doc.path)} ariaLabel="博客文章分页" />
+          </>
+        }
+      >
+        <RenderedMarkdown html={html} className="folio-markdown" />
+      </FolioArticleReader>
+    </BlogLayout>
   );
 }
