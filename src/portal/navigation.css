@@ -1,0 +1,198 @@
+.portal-header { display: contents; }
+.portal-header .folio-header {
+  z-index: 60;
+  background: var(--canvas);
+  backdrop-filter: none;
+}
+.portal-header .folio-header__wrap {
+  width: var(--portal-width);
+  padding: 0;
+  gap: 22px;
+  max-width: none;
+}
+.portal-header .folio-brand {
+  gap: 9px;
+  font: 600 24px/1 var(--portal-type);
+  letter-spacing: -.035em;
+}
+.portal-header .folio-brand img { width: 37px; height: 30px; border-radius: 3px; }
+.portal-header .folio-header__nav { justify-content: space-between; }
+.portal-header .folio-desktop-nav { margin-inline: auto; }
+.portal-header .folio-desktop-nav__list { gap: clamp(3px, .9vw, 15px); }
+.portal-header .folio-desktop-nav__list > li > a {
+  font-size: 15px;
+  padding: 12px 6px;
+  background: none;
+  color: var(--body-strong);
+}
+.portal-header .folio-desktop-nav__list > li > a:is(.active,.is-expanded,:hover) {
+  color: var(--portal-accent);
+}
+.portal-header .folio-header-actions { gap: 7px; }
+.portal-header :is(.folio-icon-button,.folio-search-trigger,.folio-mobile-menu-button) {
+  height: 39px;
+  width: 39px;
+  justify-content: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--body-strong);
+  padding: 0;
+}
+.portal-header .folio-header-actions :is(a,button):hover { background: var(--surface-soft); color: var(--portal-accent); }
+.portal-header .folio-search-trigger { order: -1; }
+.portal-header .folio-search-trigger kbd { display: none; }
+.portal-header .folio-search-trigger span {
+  display: block;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.portal-header .folio-header-actions svg { width: 19px; height: 19px; }
+.portal-header .folio-nav-menu__panel {
+  display: grid;
+  grid-template-columns: 23% 1fr;
+  gap: 30px;
+  width: min(920px, 95vw);
+  max-width: none;
+  right: 0;
+  top: calc(100% + 11px);
+  padding: 32px;
+  border-radius: 0 0 16px 16px;
+  background: var(--surface-card);
+  max-height: calc(100dvh - 74px);
+  overflow-y: auto;
+  box-shadow: 0 20px 30px -15px #3d251419;
+}
+.portal-header .folio-nav-menu__head {
+  border: 0;
+  border-right: 1px solid var(--hairline);
+  align-content: start;
+  gap: 13px;
+  padding: 9px 27px 0 0;
+}
+.portal-header .folio-nav-menu__head a {
+  padding: 0;
+  font: 600 25px/1.4 var(--portal-type);
+  color: var(--ink);
+  white-space: normal;
+}
+.portal-header .folio-nav-menu__head a::after { content: "→"; margin-left: 6px; color: var(--portal-accent); }
+.portal-header .folio-nav-menu__head p { font-size: 14px; color: var(--muted); line-height: 1.8; }
+.portal-header .folio-nav-menu__entries { margin: 0; gap: 16px; }
+.portal-header .folio-nav-menu__group { max-width: none; min-width: 0; flex-basis: 0; }
+.portal-header .folio-nav-menu__group:only-child .folio-nav-menu__group-entries {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 16px;
+}
+.portal-header .folio-nav-menu__entry {
+  padding: 12px;
+  align-items: flex-start;
+  gap: 12px;
+  white-space: normal;
+  border: 0;
+}
+.portal-header .folio-nav-menu__copy { gap: 6px; }
+.portal-header .folio-nav-menu__copy strong { font-size: 15px; font-weight: 600; }
+.portal-header .folio-nav-menu__copy small { font-size: 13px; line-height: 1.5; color: var(--muted); }
+.portal-header .folio-nav-menu__icon { color: var(--portal-accent); }
+.portal-header .folio-nav-menu__group-label { font: 500 13px/1.3 var(--font-sans); color: var(--muted); }
+.portal-header .folio-nav-menu__entry[href*="/ecosystem/#"] .folio-nav-menu__icon {
+  background-size: contain;
+  background-repeat: no-repeat;
+  width: 26px;
+  height: 26px;
+}
+.portal-header .folio-nav-menu__entry[href*="/ecosystem/#"]:not([href$="#shiyan"]) svg { display: none; }
+.folio-nav-menu__entry[href$="#cloudpiercer"] .folio-nav-menu__icon { background-image: url("/images/ecosystem/cloudpiercer-small.png"); }
+.folio-nav-menu__entry[href$="#folio"] .folio-nav-menu__icon { background-image: url("/images/ecosystem/folio.svg"); }
+.folio-nav-menu__entry[href$="#who-you"] .folio-nav-menu__icon { background-image: url("/images/ecosystem/who-you.png"); }
+.folio-nav-menu__entry[href$="#guanlan"] .folio-nav-menu__icon { background-image: url("/images/ecosystem/guanlan.webp"); }
+.folio-nav-menu__entry[href$="#mira-id"] .folio-nav-menu__icon { background-image: url("/images/ecosystem/mira-id.svg"); }
+.folio-footer.folio-footer--structured {
+  background: var(--canvas);
+  color: var(--body-c);
+  padding: 0;
+}
+.folio-footer .folio-footer__inner { width: var(--portal-width); max-width: none; }
+.folio-footer .folio-footer__group { border: 0; padding: 0; }
+.folio-footer .folio-footer__group li { margin: 0; color: var(--body-c); }
+.folio-footer .folio-footer__group :is(a,h2), .folio-footer .folio-footer__description { font-size: 14px; }
+.folio-footer .folio-footer__brand-text { font: 600 28px/1.1 var(--portal-type); }
+.folio-footer .folio-footer__legal :is(span,a) { font-size: 13px; color: var(--muted); }
+
+@media (max-width: 1160px) {
+  .portal-header .folio-header__wrap { width: calc(100% - 56px); gap: 12px; }
+  .portal-header .folio-desktop-nav__list { gap: 3px; }
+  .portal-header .folio-header__nav { gap: 8px; }
+  .portal-header .folio-header-actions { gap: 0; }
+  .portal-header .folio-nav-menu__panel { width: min(920px, 100vw - 56px); }
+}
+@media (max-width: 1000px) {
+  .portal-header .folio-desktop-nav__list > li > a { font-size: 14px; padding-inline: 4px; }
+  .portal-header .folio-brand { font-size: 21px; }
+  .portal-header .folio-desktop-nav__list { gap: 0; }
+}
+@media (max-width: 900px) {
+  .portal-header .folio-header__wrap { width: var(--portal-width); }
+  .portal-header .folio-header__nav { flex: none; margin-left: auto; }
+  .portal-header :is(.folio-desktop-nav,.folio-github-link,.folio-consumer-header-actions) { display: none; }
+  .portal-header :is(.folio-search-trigger,.folio-mobile-menu-button,.folio-theme-toggle) {
+    display: inline-flex;
+    height: 44px;
+    width: 44px;
+  }
+  .portal-header .folio-mobile-menu-button { order: 1; }
+  .portal-header .folio-header-actions { margin-right: -10px; }
+  .portal-header .folio-mobile-panel {
+    display: block;
+    left: auto;
+    height: calc(100dvh - var(--folio-header-height));
+    width: min(100%, 415px);
+    padding: 16px 26px 45px;
+    overscroll-behavior: contain;
+    transform: translateX(100%);
+    transition: transform .24s ease, visibility .24s;
+    box-shadow: -16px 16px 40px #1f110d14;
+  }
+  .portal-header .folio-mobile-panel.is-open { transform: translateX(0); }
+  html:has(.folio-mobile-panel.is-open) { overflow: hidden; }
+  .portal-header .folio-mobile-panel__actions button:not(.folio-mobile-tool-share) { display: none; }
+  .portal-header .folio-mobile-panel__actions { gap: 24px; justify-content: flex-start; }
+  .portal-header .folio-mobile-panel__actions :is(button,a) {
+    flex: none;
+    width: auto;
+    min-width: 44px;
+    height: 44px;
+    gap: 8px;
+    color: var(--body-c);
+    font-size: 14px;
+  }
+  .portal-header .folio-mobile-panel__actions :is(button,a)::after { content: attr(aria-label); }
+  .portal-header .folio-mobile-panel nav > a,
+  .portal-header .folio-mobile-group__trigger {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: 55px;
+    font: 500 17px var(--font-sans);
+    color: var(--body-strong);
+    border-bottom: 1px solid var(--hairline);
+    border-radius: 0;
+    padding: 0;
+    background: none;
+  }
+  .portal-header .folio-mobile-group__trigger[aria-expanded="true"] { color: var(--portal-accent); }
+  .portal-header .folio-mobile-group__inner a { min-height: 45px; font-size: 15px; padding: 10px 0 10px 14px; }
+  .portal-header .folio-mobile-group__inner a small { font-size: 13px; color: var(--muted); }
+  .portal-header .folio-mobile-group__label { font: 500 13px/1.5 var(--font-sans); padding: 10px 14px 4px; }
+  .portal-header .folio-mobile-group__panel.is-open { border-bottom: 1px solid var(--hairline); }
+  .portal-header .folio-mobile-group__section:last-child { margin-bottom: 16px; }
+}
+@media (max-width: 360px) {
+  .portal-header .folio-brand { font-size: 19px; gap: 6px; }
+  .portal-header .folio-brand img { width: 31px; }
+  .portal-header .folio-header__wrap { gap: 4px; }
+}
