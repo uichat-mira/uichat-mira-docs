@@ -245,9 +245,21 @@ async function exercise(width) {
     await visit("/blogs/construction-site/codex-remotion-video-production/");
     await verifyPage("/blogs/engineering/codex-remotion-video-production/", "视频", "Article");
 
+    // The host reset must not hide Folio's links inside ordinary blog prose.
+    await visit("/blogs/radar/agent-context-graph-is-not-source-of-truth/");
+    const reference = at('article a:has(> code)').first();
+    assert.equal(await reference.evaluate((a) => getComputedStyle(a).textDecorationLine), "underline");
+    const anchor = at("article .md-anchor").first();
+    await anchor.focus();
+    await key("Shift+Tab");
+    await key("Tab");
+    assert.ok(await anchor.evaluate((a) => a.matches(":focus-visible") && getComputedStyle(a).color !== "rgba(0, 0, 0, 0)"));
+
     await visit("/blogs/");
     await axe();
-    await activate(page.getByRole("button", { name: "工程现场", exact: true }));
+    const filters = page.getByRole("group", { name: "博客分类", exact: true });
+    await filters.getByRole("link", { name: "全部文章", exact: true }).waitFor();
+    await activate(filters.getByRole("button", { name: "工程现场", exact: true }));
     await activate(at(".timeline-item a").first());
     await at(".mira-article-byline").waitFor();
     await page.goBack();

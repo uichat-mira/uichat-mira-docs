@@ -24,7 +24,6 @@
 .markdown th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
 .md-custom-block{margin:22px 0;padding:15px 18px;border:1px solid color-mix(in srgb,var(--accent-teal) 35%,transparent);border-radius:var(--r-md);background:color-mix(in srgb,var(--accent-teal) 8%,transparent)}
 .md-custom-block p{margin-top:6px}
-.md-anchor{margin-left:8px;color:transparent!important;text-decoration:none!important;font:13px var(--font-mono)}
 .markdown h2:hover .md-anchor,.markdown h3:hover .md-anchor{color:var(--primary)!important}
 .markdown-mermaid{width:100%;margin:24px 0;overflow-x:auto}
 .markdown-mermaid svg{display:block;max-width:100%;height:auto;margin:0 auto}

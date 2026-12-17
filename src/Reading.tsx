@@ -237,7 +237,7 @@ function BlogListPage({ archivePage }: { archivePage?: number }) {
             </div>
             <BlogHeaderVisual />
           </header>
-          <div className="blog-category-bar" aria-label="博客分类">
+          <div className="blog-category-bar" role="group" aria-label="博客分类">
             <div className="tab-row-wrap">
               <div className="tab-row">
                 {tabs.map((tab) => tab === "归档" ? (
