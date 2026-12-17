@@ -17,6 +17,7 @@ import {
   FolioToc,
   FolioTreeNav,
   type FolioContentTree,
+  type FolioPageNavTarget,
   searchFolioDocs,
 } from "@uichat-mira/folio";
 import {
@@ -208,7 +209,7 @@ function getDocAuthors(doc: Doc) {
   return authors.length ? authors : (["tomz"] as AuthorKey[]);
 }
 function RenderedMarkdown({ html, className = "markdown" }: { html: string; className?: string }) {
-  const containerRef = useRef<HTMLDivElement>(null);
+  const containerRef = useRef<HTMLElement>(null);
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
@@ -261,7 +262,7 @@ function RenderedMarkdown({ html, className = "markdown" }: { html: string; clas
     observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
     return () => observer.disconnect();
   }, [html]);
-  return <div ref={containerRef} className={className} dangerouslySetInnerHTML={{ __html: html }} />;
+  return <article ref={containerRef} className={className} dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
 const navItems: LinkItem[] = [
@@ -952,7 +953,7 @@ function BlogListPage({ area, archivePage }: { area: SiteArea; archivePage?: num
                     className={`blog-archive-dot blog-archive-dot-${(archive.offset + index) % 5}`}
                   />
                   <h3>
-                    <Link to={{ pathname: doc.path, search: blogArchiveArticleSearch(archive.number) }}>
+                    <Link to={{ pathname: canonicalRoutePath(doc.path), search: blogArchiveArticleSearch(archive.number) }}>
                       {doc.title}
                     </Link>
                   </h3>
@@ -976,7 +977,7 @@ function BlogListPage({ area, archivePage }: { area: SiteArea; archivePage?: num
                           <span>{doc.group}</span>
                         </div>
                         <h3>
-                          <Link to={{ pathname: doc.path, search: location.search }}>
+                          <Link to={{ pathname: canonicalRoutePath(doc.path), search: location.search }}>
                             {doc.title}
                           </Link>
                         </h3>
@@ -1081,12 +1082,14 @@ function SiteAuthors() {
 
 function BlogPostPage({
   doc,
+  html,
   previous,
   next,
 }: {
   doc: Doc;
-  previous?: Doc;
-  next?: Doc;
+  html: string;
+  previous?: FolioPageNavTarget;
+  next?: FolioPageNavTarget;
 }) {
   return (
     <FolioArticleReader
@@ -1099,7 +1102,9 @@ function BlogPostPage({
           <FolioPageNav previous={previous} next={next} ariaLabel="博客文章分页" />
         </>
       }
-    />
+    >
+      <RenderedMarkdown html={html} className="folio-markdown" />
+    </FolioArticleReader>
   );
 }
 function AreaPage({ area }: { area: SiteArea }) {
@@ -1167,14 +1172,15 @@ function DocPage({ path }: { path: string }) {
     .filter((item) => item.root === doc.root)
     .sort(compareDocs);
   const index = scopedArticleDocs.findIndex((item) => item.path === doc.path);
-  const previous = index > 0 ? scopedArticleDocs[index - 1] : undefined;
-  const next = index >= 0 ? scopedArticleDocs[index + 1] : undefined;
+  const pageLink = (item?: Doc) => item && { title: item.title, path: canonicalRoutePath(item.path) };
+  const previous = index > 0 ? pageLink(scopedArticleDocs[index - 1]) : undefined;
+  const next = index >= 0 ? pageLink(scopedArticleDocs[index + 1]) : undefined;
   const html = useMemo(
-    () => doc.root === "blogs" ? "" : canonicalizeInternalHtmlLinks(renderMiraDocumentMarkdown(doc.path, doc.body), appBase),
-    [doc.root, doc.path, doc.body],
+    () => canonicalizeInternalHtmlLinks(renderMiraDocumentMarkdown(doc.path, doc.body), appBase),
+    [doc.path, doc.body],
   );
   if (doc.root === "blogs") {
-    return <BlogPostPage doc={doc} previous={previous} next={next} />;
+    return <BlogPostPage doc={doc} html={html} previous={previous} next={next} />;
   }
   const area = siteAreas.find((candidate) => candidate.key === logicalSiteAreaKey(doc.root));
   if (area && path !== "/guide/sitemap") {

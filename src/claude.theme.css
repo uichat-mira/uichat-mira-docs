@@ -1,3 +1,8 @@
+/* Folio distributes a whole-site sheet. Its global selectors must not
+   outrank Mira's host styles. Reader components still own their typography. */
+@layer base-type, folio;
+@import "@uichat-mira/folio/styles.css" layer(folio);
+
 /* The site keeps its existing CSS/Tailwind names. Shared foundations follow
    the Folio preset and light/dark state; branding stays local. */
 [data-theme="claude"] {

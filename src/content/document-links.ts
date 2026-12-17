@@ -20,9 +20,17 @@ export function miraDocumentHref(path: string, base: string): string {
   return prefix && canonical.startsWith(prefix + "/") ? canonical : prefix + canonical;
 }
 
-/** Scope the existing site Markdown link adapter to same-site path attributes. */
+// Folio 0.5 renders trusted Markdown and HTML without a deployment base. Only
+// touch the URL slots used by Mira, never escaped examples or data attributes.
 export function canonicalizeInternalHtmlLinks(html: string, base: string): string {
-  return html.replace(/(\s)href="(\/(?![\/\\])[^"]*)"/g, (_match, space: string, href: string) => (
-    `${space}href="${miraDocumentHref(href, base)}"`
-  ));
+  const prefix = normalizeBasePath(base).slice(0, -1);
+  return html.replace(/<(a|img|iframe)\s(?:[^>"']|"[^"]*"|'[^']*')*>/gi, (tag, name: string) => {
+    const attribute = name.toLowerCase() === "a" ? "href" : "src";
+    return tag.replace(/([\w:-]+)(\s*=\s*)(["'])(.*?)\3/gs, (pair, key, equals, quote, value) => {
+      if (key.toLowerCase() !== attribute || !/^\/(?![\/\\])/.test(value)) return pair;
+      const path = attribute === "href" ? miraDocumentHref(value, base)
+        : value.startsWith(prefix + "/") ? value : prefix + value;
+      return key + equals + quote + path + quote;
+    });
+  });
 }

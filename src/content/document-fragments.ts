@@ -4,6 +4,8 @@ import { renderFolioMarkdown } from "@uichat-mira/folio";
 // Keep the first occurrence of a repeated heading at its original fragment;
 // Folio's suffixed IDs can address subsequent occurrences without collisions.
 const publishedMiraFragments: Record<string, readonly string[]> = {
+  "/blogs/engineering/chat-media-integration": ["role--rag文字来源优先"],
+  "/blogs/product-journal/cyber-workers-international-roadshow": ["增补放映牛马主义-20--十幕交互路演"],
   "/guide/status/changelog": [
     "v01050--已正式发布",
     "v01040--已正式发布",
@@ -45,13 +47,23 @@ const publishedMiraFragments: Record<string, readonly string[]> = {
   ]
 };
 
+// Older tables of contents stripped underscores even when the heading kept them.
+const outlineAliases: Record<string, Record<string, string>> = {
+  "/blogs/engineering/mira-agent-current-truth": {
+    "delegate_task-不是一件万能工具": "delegatetask-不是一件万能工具",
+  },
+  "/blogs/radar/workspace-boundary-toctou": {
+    "我们真正学到的不是-o_nofollow": "我们真正学到的不是-onofollow",
+  },
+};
+
 export function renderMiraDocumentMarkdown(path: string, source: string): string {
   const html = renderFolioMarkdown(source, { removeH1: true });
-  const legacy = publishedMiraFragments[path];
-  if (!legacy) return html;
+  const legacy = publishedMiraFragments[path] ?? [];
+  if (!legacy.length && !outlineAliases[path]) return html;
   const aliases = new Map(legacy.map((fragment) => [fragment.replace(/-+/g, "-"), fragment]));
   return html.replace(/<h[23] id="([^"]+)">/g, (opening: string, id: string) => {
-    const fragment = aliases.get(id);
+    const fragment = aliases.get(id) ?? outlineAliases[path]?.[id];
     return fragment
       ? `${opening}<span id="${fragment}" class="mira-document-fragment" aria-hidden="true"></span>`
       : opening;

@@ -71,6 +71,7 @@
       outline-offset: 2px;
     }
 
+@layer base-type {
     h1,
     h2,
     h3 {
@@ -117,6 +118,8 @@
       color: var(--body-c);
       max-width: 60ch;
     }
+
+}
 
     .lede {
       font-size: 19px;

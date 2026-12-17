@@ -1,7 +1,6 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import {
-  renderFolioMarkdown,
   FolioListPagination,
   type FolioContentTree,
   type FolioDoc,
@@ -19,11 +18,8 @@ import {
   type FolioStaticBuildOptions,
   type FolioStaticRoute,
 } from "@uichat-mira/folio/vite";
-import {
-  mobileLandingFacts,
-  mobileLandingMeta,
-  mobileLandingPaths,
-} from "./src/content/mobile-landing";
+import { mobileLandingMeta } from "./src/content/mobile-landing";
+import MobileLandingPage from "./src/pages/MobileLandingPage";
 import {
   aboutLandingMeta,
   aboutOrganizationLinks,
@@ -264,7 +260,7 @@ function articleBody(
   context: FolioStaticBuildContext,
 ): string {
   const body = canonicalizeInternalHtmlLinks(
-    renderFolioMarkdown(doc.body, { removeH1: true }),
+    renderMiraDocumentMarkdown(doc.path, doc.body),
     context.base,
   );
   const reading = renderFolioStaticArticleReader(doc, {
@@ -327,27 +323,6 @@ function homeBody(context: FolioStaticBuildContext): string {
     )
     .join("");
   const main = `<main class="doc-main seo-static-content"><div class="doc-title-block"><div class="doc-eyebrow">UICHAT MIRA · LOCAL-FIRST AI WORKSPACE</div><h1>UIChat Mira：本地优先的个人 AI 工作台</h1><p class="doc-lede">${homeProductDescription}</p></div><article class="markdown"><h2>UIChat Mira 是什么</h2><p>UIChat Mira 是产品完整名称，Mira 是简称。它不是单一模型厂商的聊天客户端，而是一个由用户掌握数据与执行边界的个人 AI 工作空间。</p><h2>核心能力</h2><ul><li><strong>Local-first：</strong>对话、配置、知识、任务状态和本地产物优先由用户自己的运行环境持有。</li><li><strong>Multi-provider：</strong>聊天、任务模型、Embedding、Rerank、语音、图像和评测可以按用途连接不同 Provider。</li><li><strong>Agent 与受治理工具：</strong>模型看见工具不等于可以直接执行，具体调用需要经过 schema、Policy、审批、Runtime availability 与结果审计。</li><li><strong>MCP Host：</strong>外部能力通过可发现、可配置、可授权的 MCP 工具进入 Mira。</li><li><strong>知识与工作空间：</strong>知识库、RAG、角色、文件、微应用与对话共享持续上下文。</li></ul><h2>权威产品文档</h2><p><code>mira.tomz.io</code> 是 UIChat Mira 的产品知识与文档域名。产品定义、当前实现与运行边界以这里的文档为准。</p><ul>${navigation}</ul></article></main><section class="home-values-section"><div class="wrap home-values-layout"><div class="home-values-copy"><span class="eyebrow">MIRA VALUES</span><h2>People are not infrastructure.</h2><p class="home-values-cn">人不是基础设施。</p><p>Mira 反对 996，以及违法、强迫和无偿的过度劳动。</p></div><div class="home-values-links"><a class="text-link" href="${docHref("/about#fair-work", context)}">关于 Mira</a><a class="text-link" href="${aboutOrganizationLinks.fairWork}">公平劳动声明</a></div></div></section>`;
-  return `${staticSiteHeader(context)}${main}`;
-}
-
-function staticMobilePhoneMockup(): string {
-  return `<figure class="mobile-landing-phone-stage" aria-label="Mira Mobile 会话界面示意"><div class="mobile-landing-phone-orbit" aria-hidden="true"></div><div class="mobile-landing-phone"><div class="mobile-landing-phone-screen"><div class="mobile-landing-phone-notch" aria-hidden="true"></div><div class="mobile-landing-phone-brand">Mira</div><div class="mobile-landing-phone-bubble me">今晚回去继续刚才那段对话。</div><div class="mobile-landing-phone-bubble">可以。你也可以连接桌面 Mira，把更重的工作交给电脑。</div><div class="mobile-landing-phone-status">DESKTOP HOST CONNECTED</div></div></div></figure>`;
-}
-
-function mobileLandingBody(context: FolioStaticBuildContext): string {
-  const pathCards = mobileLandingPaths
-    .map(
-      (item) =>
-        `<article><span>${folioEscapeHtml(item.eyebrow)}</span><h2>${folioEscapeHtml(item.title)}</h2><p>${folioEscapeHtml(item.description)}</p><code>${folioEscapeHtml(item.endpoint)}</code></article>`,
-    )
-    .join("");
-  const facts = mobileLandingFacts
-    .map(
-      (item) =>
-        `<li><strong>${folioEscapeHtml(item.title)}</strong><p>${folioEscapeHtml(item.description)}</p></li>`,
-    )
-    .join("");
-  const main = `<main class="mobile-landing-page seo-static-content"><div class="doc-title-block"><span class="doc-eyebrow">MIRA MOBILE · PREVIEW</span><h1>Mira，跟你一起出门。</h1><p class="doc-lede">${folioEscapeHtml(mobileLandingMeta.description)}</p></div>${staticMobilePhoneMockup()}<section><h2>同一个 Mira，两种进入方式。</h2>${pathCards}</section><section><h2>现在已经跑起来的部分。</h2><ul>${facts}</ul></section><section><h2>不是把 Desktop 塞进一块更小的屏幕。</h2><p>手机更适合发起、继续、查看和确认；需要桌面环境和更重能力时，再连接 Desktop Host。</p></section><p><a href="https://github.com/uichat-mira/mira-mobile/releases">下载 Mira Mobile</a> · <a href="https://github.com/uichat-mira/mira-mobile">查看源码</a></p></main>`;
   return `${staticSiteHeader(context)}${main}`;
 }
 
@@ -541,7 +516,7 @@ function routes(context: FolioStaticBuildContext): FolioStaticRoute[] {
     path: mobileLandingMeta.path,
     title: mobileLandingMeta.title,
     description: mobileLandingMeta.description,
-    body: mobileLandingBody(context),
+    body: staticSiteHeader(context) + renderToStaticMarkup(createElement(MobileLandingPage, { footer: null })),
     type: "website",
     image: "/images/product/mira-hero-desktop-mobile.svg",
     jsonLd: {

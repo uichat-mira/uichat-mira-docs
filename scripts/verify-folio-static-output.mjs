@@ -2,6 +2,7 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { relative, resolve } from "node:path";
 import { verifyBlogFeed } from "./blog-feed.mjs";
 import { parseFolioDoc } from "@uichat-mira/folio";
+import { historicalRoutes } from "./historical-routes.mjs";
 
 const root = process.cwd();
 const pagesRoot = resolve(root, "src/pages");
@@ -271,10 +272,9 @@ if (!existsSync(visualRootPath)) {
   }
 }
 
-const miraDocsAreaPath = routeFile("/mira-docs-api");
-if (existsSync(miraDocsAreaPath)) {
-  failures.push("MiraDocs 公开区域仍被构建");
-}
+// The retired public area may only exist as a noindex redirect to the
+// current site guide. It must never be a content route or enter the sitemap.
+if (readFileSync(sitemapPath, "utf8").includes("/mira-docs-api/")) failures.push("MiraDocs 公开区域仍被构建");
 
 const designSystemRoute = "/design-md/视觉/product-design-system";
 const designSystemPath = routeFile(designSystemRoute);
@@ -320,16 +320,15 @@ if (existsSync(claudePath)) {
 }
 verifyDocumentShell(claudeRoute, "Claude");
 
-const mobileRoute = "/mobile";
-const mobilePath = routeFile(mobileRoute);
+const mobilePath = mobileLandingPath;
 if (existsSync(mobilePath)) {
   const html = readFileSync(mobilePath, "utf8");
-  if (!html.includes('class="mobile-product-section"')) {
+  if (!html.includes('class="mobile-landing-section"')) {
     failures.push("Mira Mobile 静态页缺少产品 section");
   }
   if (
-    html.includes("&lt;section class=&quot;mobile-product-section&quot;") ||
-    html.includes("<pre><code>&lt;section class=\"mobile-product-section\"")
+    html.includes("&lt;section class=&quot;mobile-landing-section&quot;") ||
+    html.includes("<pre><code>&lt;section class=\"mobile-landing-section\"")
   ) {
     failures.push("Mira Mobile 静态页把产品 section 泄漏成了源码代码块");
   }
@@ -445,6 +444,22 @@ if (existsSync(sitemapPath)) {
 if (existsSync(redirectsPath) && existsSync(sitemapPath)) {
   const redirects = readFileSync(redirectsPath, "utf8");
   const sitemap = readFileSync(sitemapPath, "utf8");
+  const rules = new Set(redirects.split("\n"));
+  for (const [from, to] of Object.entries(historicalRoutes)) {
+    const url = new URL(to.startsWith("/") ? expectedBase + to : to, siteUrl);
+    const destination = to.startsWith("/") ? url.pathname + url.search : url.href;
+    for (const source of [from, from.slice(0, -1)]) {
+      if (!rules.has(`${expectedBase}${source} ${destination} 301`)) failures.push("缺少历史跳转 " + source);
+    }
+    const file = routeFile(from);
+    const body = existsSync(file) ? readFileSync(file, "utf8") : "";
+    if (!body.includes('name="robots" content="noindex"') || !body.includes('rel="canonical" href="' + url.href + '"') ||
+        !body.includes('<a href="' + destination + '">') || !body.includes('content="0;url=' + destination + '"') ||
+        sitemap.includes("<loc>" + siteUrl + expectedBase + from + "</loc>")) {
+      failures.push("旧链接必须仅跳转到现址 " + from);
+    }
+  }
+  if (!rules.has(`${expectedBase}/blog/* ${expectedBase}/blogs/ 301`)) failures.push("缺少原博客通配跳转");
   const canonicalPaths = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)]
     .map((match) => new URL(match[1]).pathname)
     .filter((pathname) => pathname !== "/" && pathname.endsWith("/"));
