@@ -14,6 +14,8 @@
     "folio-static.ts",
     "scripts/blog-taxonomy-check.ts",
     "src/content/blog-taxonomy.ts",
+    "src/content/blog-archive.ts",
+    "src/content/blog-chronology.ts",
     "src/content/folio-handbook.ts",
     "src/content/document-fragments.ts",
     "src/content/document-links.ts",
