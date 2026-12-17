@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 
-const segment = (process.env.EXPECTED_BASE ?? "uichat-mira-docs").replace(/^\/+|\/+$/g, "");
+const segment = (process.env.EXPECTED_BASE ?? "uichat-mira-docs").split("/").filter(Boolean).join("/");
 const base = segment ? `/${segment}` : "";
 const archiveRoot = `${base}/blogs/archive/`;
 const href = (page) => page === 1 ? archiveRoot : `${archiveRoot}page/${page}/`;
@@ -27,6 +27,8 @@ for (let page = 1; page <= pages; page++) {
     if (page < pages) assert.ok(html.includes(`href="${href(page + 1)}" rel="next"`));
   }
 }
-assert.deepEqual(links.sort(), listed.sort(), "archive exposes every article exactly once");
+assert.equal(new Set(links).size, links.length, "archive never repeats an article");
+assert.equal(links.length, listed.length, "archive and blog list have the same number of articles");
+assert.deepEqual(new Set(links), new Set(listed), "archive exposes every article from the blog list");
 assert.equal(existsSync(staticFile(href(pages + 1))), false, "missing page must not get a static file");
 console.log(`PASS static archive: ${links.length} articles across ${pages} page(s), base ${base || "/"}`);
