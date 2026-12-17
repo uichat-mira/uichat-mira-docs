@@ -222,6 +222,5 @@
   .fair-work h2 { font-size: clamp(37px, 10vw, 52px); }
 }
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
   .portal *, .portal-header * { transition: none !important; }
 }

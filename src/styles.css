@@ -1,5 +1,4 @@
 html {
-  scroll-behavior: smooth;
   scrollbar-gutter: stable;
 }
 
@@ -106,7 +105,6 @@ html:has(.folio-docs-overlay.is-open) { overflow: hidden; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
   body { transition: none; }
 }
 

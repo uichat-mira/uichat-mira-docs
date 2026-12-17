@@ -240,7 +240,6 @@
   .seo-static-header details a { padding-block: 10px; }
 }
 @media (scripting: none) {
-  html { scroll-behavior: auto; }
   .seo-static-docs-app { font-family: sans-serif; --folio-font-sans: sans-serif; }
 }
 

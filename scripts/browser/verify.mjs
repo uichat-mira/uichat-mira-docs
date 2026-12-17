@@ -19,7 +19,7 @@ async function exercise(width) {
   const mobile = width < 700;
   const context = await browser.newContext({
     viewport: { width, height: mobile ? 844 : 900 },
-    hasTouch: mobile, isMobile: mobile, locale: "zh-CN", reducedMotion: "reduce",
+    hasTouch: mobile, isMobile: mobile, locale: "zh-CN",
     colorScheme: "light", serviceWorkers: "block",
   });
   const page = await context.newPage();
@@ -85,6 +85,20 @@ async function exercise(width) {
   };
 
   try {
+    // A native fragment jump in the static article can still be scrolling
+    // when React replaces it. Exercise this outside reduced-motion mode.
+    const bookmark = "role--rag文字来源优先";
+    await visit("/blogs/engineering/chat-media-integration/#" + encodeURIComponent(bookmark));
+    const section = "h2:has(> #" + bookmark + ")";
+    await focus(section);
+    const visible = await at(section).evaluate(async (heading) => {
+      for (let frame = 0; frame < 3; frame++) await new Promise(requestAnimationFrame);
+      const { x, y } = heading.getBoundingClientRect();
+      return heading.contains(document.elementFromPoint(x + 12, y + 10));
+    });
+    assert.ok(visible, "The bookmarked heading must clear the sticky header and mobile outline");
+    await page.emulateMedia({ reducedMotion: "reduce" });
+
     await visit("/");
     assert.equal(await at("main h1").count(), 1);
     assert.equal(await at('main a[href*="/blogs/"]').count(), 4);
