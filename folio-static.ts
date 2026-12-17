@@ -1,6 +1,10 @@
-import { createElement } from "react";
+import { createElement, type ReactNode } from "react";
+import { StaticRouter } from "react-router-dom";
+import { Home } from "./src/portal/Home";
+import { navigation, organization, siteConfig } from "./src/portal/catalog";
 import { renderToStaticMarkup } from "react-dom/server";
 import {
+  FolioFooter,
   FolioListPagination,
   type FolioContentTree,
   type FolioDoc,
@@ -38,9 +42,6 @@ import { canonicalizeInternalHtmlLinks, miraDocumentHref } from "./src/content/d
 import { BLOG_ARCHIVE_LABEL, blogArchiveArticleSearch, blogArchivePage, blogArchivePages, blogArchivePath } from "./src/content/blog-archive";
 import { orderBlogDocs } from "./src/content/blog-chronology";
 import { mergeFolioHandbookDocs } from "./src/content/folio-handbook";
-
-const homeProductDescription =
-  "UIChat Mira 是一个本地优先、桌面优先、多 Provider 的个人 AI 工作台，以聊天为入口，让模型、知识库、角色、Agent、MCP、工具与微应用在同一工作环境中协作。";
 
 type StaticDoc = FolioDoc & {
   root: string;
@@ -114,25 +115,25 @@ function docHref(path: string, context: FolioStaticBuildContext): string {
 
 const VISUAL_CONTENT_ROOT = "design-md";
 const VISUAL_NAV_DIRECTORY = "视觉";
-function logicalStaticAreaKey(root: string): string {
-  return root;
+// No JavaScript is required to reach the first level of the site. Folio
+// renders the interactive menus after startup and the footer in both modes.
+function staticSiteHeader(context: FolioStaticBuildContext): string {
+  const links = [...navigation, { label: "API", href: "/api" }]
+    .map(({ label, href }) => `<a href="${docHref(href!, context)}">${folioEscapeHtml(label)}</a>`)
+    .join("");
+  const nav = `<div class="portal-static-links">${links}</div>`;
+  return `<nav class="top-nav docs-header seo-static-header" aria-label="主导航">
+    <div class="portal-width">
+      <a class="portal-static-brand" href="${docHref("/", context)}"><img alt="" width="37" height="30" src="${docHref(organization.logo, context)}">UIChat Mira</a>
+      ${nav}<details><summary>浏览频道</summary>${nav}</details>
+    </div>
+  </nav>`;
 }
 
-function staticSiteHeader(context: FolioStaticBuildContext): string {
-  const links = [
-    ["首页", "/"],
-    ["指南", "/guide"],
-    ["API", "/api"],
-    ["博客", "/blogs"],
-    ["关于", "/about"],
-  ] as const;
-  const navigation = links
-    .map(
-      ([label, path]) =>
-        `<li><a href="${docHref(path, context)}">${folioEscapeHtml(label)}</a></li>`,
-    )
-    .join("");
-  return `<nav class="top-nav docs-header seo-static-header"><div class="wrap"><a class="brand" href="${docHref("/", context)}"><img class="brand-logo" alt="" src="${docHref("/mira-logo.png", context)}" />UIChat Mira</a><ul class="menu">${navigation}</ul></div></nav>`;
+function renderStatic(node: ReactNode, context: FolioStaticBuildContext) {
+  return renderToStaticMarkup(createElement(StaticRouter, {
+    location: context.base, basename: context.base, children: node,
+  }));
 }
 
 function staticDirectory(doc: StaticDoc): string {
@@ -170,9 +171,9 @@ function staticDocNav(
   docs: StaticDoc[],
   context: FolioStaticBuildContext,
 ): string {
-  const logicalRoot = logicalStaticAreaKey(doc.root);
+  const logicalRoot = doc.root;
   const scoped = docs
-    .filter((candidate) => logicalStaticAreaKey(candidate.root) === logicalRoot)
+    .filter((candidate) => candidate.root === logicalRoot)
     .sort(
       (left, right) =>
         left.order - right.order || left.path.localeCompare(right.path),
@@ -291,7 +292,7 @@ function areaBody(
             ? "视觉"
             : docs.find((doc: StaticDoc) => doc.root === root)?.title || root;
   const links = docs
-    .filter((doc: StaticDoc) => logicalStaticAreaKey(doc.root) === root)
+    .filter((doc: StaticDoc) => doc.root === root)
     .map(
       (doc: StaticDoc) =>
         `<li><a href="${docHref(doc.path, context)}">${folioEscapeHtml(doc.title)}</a><p>${folioEscapeHtml(doc.description)}</p></li>`,
@@ -306,24 +307,6 @@ function areaBody(
     : "";
   const main = `<main class="doc-main seo-static-content"><div class="doc-title-block"><h1>${folioEscapeHtml(title)}</h1>${archiveLink}</div><section class="docs-sitemap-grid"><section class="area-overview-card"><ol>${links}${specialLinks}</ol></section></section></main>`;
   return `${staticSiteHeader(context)}<div class="docs-app seo-static-docs-app"><div class="docs-shell">${main}</div></div>`;
-}
-
-function homeBody(context: FolioStaticBuildContext): string {
-  const links = [
-    ["产品定义", "/guide/about/origin"],
-    ["Local-first", "/guide/philosophy/local-first"],
-    ["Agent", "/api/architecture/agent"],
-    ["MCP", "/guide/configuration/mcp"],
-    ["当前实现", "/guide/status/current"],
-  ] as const;
-  const navigation = links
-    .map(
-      ([label, path]) =>
-        `<li><a href="${docHref(path, context)}">${label}</a></li>`,
-    )
-    .join("");
-  const main = `<main class="doc-main seo-static-content"><div class="doc-title-block"><div class="doc-eyebrow">UICHAT MIRA · LOCAL-FIRST AI WORKSPACE</div><h1>UIChat Mira：本地优先的个人 AI 工作台</h1><p class="doc-lede">${homeProductDescription}</p></div><article class="markdown"><h2>UIChat Mira 是什么</h2><p>UIChat Mira 是产品完整名称，Mira 是简称。它不是单一模型厂商的聊天客户端，而是一个由用户掌握数据与执行边界的个人 AI 工作空间。</p><h2>核心能力</h2><ul><li><strong>Local-first：</strong>对话、配置、知识、任务状态和本地产物优先由用户自己的运行环境持有。</li><li><strong>Multi-provider：</strong>聊天、任务模型、Embedding、Rerank、语音、图像和评测可以按用途连接不同 Provider。</li><li><strong>Agent 与受治理工具：</strong>模型看见工具不等于可以直接执行，具体调用需要经过 schema、Policy、审批、Runtime availability 与结果审计。</li><li><strong>MCP Host：</strong>外部能力通过可发现、可配置、可授权的 MCP 工具进入 Mira。</li><li><strong>知识与工作空间：</strong>知识库、RAG、角色、文件、微应用与对话共享持续上下文。</li></ul><h2>权威产品文档</h2><p><code>mira.tomz.io</code> 是 UIChat Mira 的产品知识与文档域名。产品定义、当前实现与运行边界以这里的文档为准。</p><ul>${navigation}</ul></article></main><section class="home-values-section"><div class="wrap home-values-layout"><div class="home-values-copy"><span class="eyebrow">MIRA VALUES</span><h2>People are not infrastructure.</h2><p class="home-values-cn">人不是基础设施。</p><p>Mira 反对 996，以及违法、强迫和无偿的过度劳动。</p></div><div class="home-values-links"><a class="text-link" href="${docHref("/about#fair-work", context)}">关于 Mira</a><a class="text-link" href="${aboutOrganizationLinks.fairWork}">公平劳动声明</a></div></div></section>`;
-  return `${staticSiteHeader(context)}${main}`;
 }
 
 function aboutLandingBody(context: FolioStaticBuildContext): string {
@@ -368,22 +351,16 @@ function homepageJsonLd(
         name: "UIChat Mira",
         alternateName: "Mira",
         url: siteUrl,
-        description: homeProductDescription,
+        description: organization.description,
       },
       {
-        "@type": "SoftwareApplication",
-        "@id": `${siteUrl}#software`,
-        name: "UIChat Mira",
-        alternateName: "Mira",
-        applicationCategory: "ProductivityApplication",
-        description: homeProductDescription,
+        "@type": "Organization",
+        "@id": `${siteUrl}#organization`,
+        name: organization.name,
+        slogan: organization.motto,
         url: siteUrl,
-        author: {
-          "@type": "Person",
-          name: "Tomz Dang",
-          url: "https://tomz.io/",
-        },
-        sameAs: ["https://github.com/uichat-mira/mira-desktop"],
+        founder: { "@type": "Person", name: "Tomz Dang", url: "https://tomz.io/" },
+        sameAs: [organization.github],
       },
     ],
   };
@@ -446,12 +423,14 @@ function siblingDocs(
 
 function routes(context: FolioStaticBuildContext): FolioStaticRoute[] {
   const docs = staticDocs(context.docs);
+  const orderedBlogDocs = orderBlogDocs(docs.filter((doc) => doc.root === "blogs"));
+  const footer = renderStatic(createElement(FolioFooter, { footer: siteConfig.footer }), context);
   const result: FolioStaticRoute[] = [
     {
       path: "/",
-      title: "本地优先的个人 AI 工作台",
-      description: homeProductDescription,
-      body: homeBody(context),
+      title: organization.motto,
+      description: organization.description,
+      body: staticSiteHeader(context) + renderStatic(createElement(Home, { posts: orderedBlogDocs.slice(0, 3) }), context),
       type: "website",
       jsonLd: homepageJsonLd(context),
     },
@@ -467,11 +446,11 @@ function routes(context: FolioStaticBuildContext): FolioStaticRoute[] {
   ];
 
   const roots = [
-    ...new Set(docs.map((doc: StaticDoc) => logicalStaticAreaKey(doc.root))),
+    ...new Set(docs.map((doc: StaticDoc) => doc.root)),
   ];
   for (const root of roots) {
     const rootDocs = docs.filter(
-      (doc: StaticDoc) => logicalStaticAreaKey(doc.root) === root,
+      (doc: StaticDoc) => doc.root === root,
     );
     const title =
       root === "guide"
@@ -491,7 +470,6 @@ function routes(context: FolioStaticBuildContext): FolioStaticRoute[] {
     });
   }
 
-  const orderedBlogDocs = orderBlogDocs(docs.filter((doc) => doc.root === "blogs"));
   for (const number of blogArchivePages(orderedBlogDocs, context.base)) {
     const page = blogArchivePage(orderedBlogDocs, number, context.base);
     if (!page) continue;
@@ -549,7 +527,7 @@ function routes(context: FolioStaticBuildContext): FolioStaticRoute[] {
     });
   }
 
-  return result;
+  return result.map((route) => ({ ...route, body: route.body + footer }));
 }
 
 export const folioStaticBuild: FolioStaticBuildOptions = {
@@ -558,7 +536,7 @@ export const folioStaticBuild: FolioStaticBuildOptions = {
     path: "/404",
     title: "页面不存在",
     description: "你访问的页面不存在，可能已经移动、被删除，或者地址输入有误。",
-    body: notFoundBody(context),
+    body: notFoundBody(context) + renderStatic(createElement(FolioFooter, { footer: siteConfig.footer }), context),
     type: "website",
     robots: "noindex,nofollow",
     jsonLd: websiteJsonLd(context, "/404"),

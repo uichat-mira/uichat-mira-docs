@@ -4,12 +4,11 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
-  type KeyboardEvent as ReactKeyboardEvent,
   type SyntheticEvent,
 } from "react";
 import {
   FolioArticleReader,
-  FolioHeader,
+  FolioFooter,
   FolioListPagination,
   FolioDocsShell,
   FolioPageNav,
@@ -18,7 +17,6 @@ import {
   FolioTreeNav,
   type FolioContentTree,
   type FolioPageNavTarget,
-  searchFolioDocs,
 } from "@uichat-mira/folio";
 import {
   ChevronDown,
@@ -41,7 +39,7 @@ import {
   useLocation,
   useNavigate,
 } from "react-router-dom";
-import { directoryLabels, logoUrl, topNavigationOrder } from "./site.config";
+import { directoryLabels, siteUrl } from "./site.config";
 import {
   allDocs,
   pageDirectories,
@@ -63,13 +61,15 @@ import {
 import { BLOG_ARCHIVE_LABEL, blogArchiveArticleSearch, blogArchivePage, blogArchivePages, blogArchivePath } from "./content/blog-archive";
 import { renderMiraDocumentMarkdown } from "./content/document-fragments";
 import { canonicalRoutePath, canonicalizeInternalHtmlLinks, miraDocumentHref } from "./content/document-links";
-import HomePage from "./pages/HomePage";
+import { Header } from "./portal/Header";
+import { Home } from "./portal/Home";
+import { navigation as navItems, organization, siteConfig } from "./portal/catalog";
+import { SearchDialog } from "./portal/Search";
 import MobileLandingPage from "./pages/MobileLandingPage";
 import AboutLandingPage from "./pages/AboutLandingPage";
 import { mobileLandingMeta } from "./content/mobile-landing";
 import { aboutLandingMeta } from "./content/about-landing";
 
-type LinkItem = { label: string; href: string };
 type SiteArea = {
   key: string;
   title: string;
@@ -78,13 +78,9 @@ type SiteArea = {
   path: string;
   href: string;
 };
-const githubUrl = "https://github.com/uichat-mira/mira-desktop";
 const appBase = import.meta.env.BASE_URL;
 const VISUAL_CONTENT_ROOT = "design-md";
 const VISUAL_NAV_DIRECTORY = "视觉";
-function logicalSiteAreaKey(root: string) {
-  return root;
-}
 function navigationDirectory(doc: Doc) {
   return doc.root === VISUAL_CONTENT_ROOT ? VISUAL_NAV_DIRECTORY : doc.directory;
 }
@@ -103,13 +99,13 @@ function decodedPathname(path: string) {
 
 const siteAreaRoots = [
   ...new Set(
-    [...pageDirectories, ...allDocs.map((doc) => doc.root)].map(logicalSiteAreaKey),
+    [...pageDirectories, ...allDocs.map((doc) => doc.root)],
   ),
 ];
 const siteAreas: SiteArea[] = siteAreaRoots
   .map((root) => {
     const docs = allDocs
-      .filter((doc) => logicalSiteAreaKey(doc.root) === root)
+      .filter((doc) => doc.root === root)
       .sort(compareDocs);
     const first = docs.find((doc) => doc.root === root) ?? docs[0];
     const path = `/${root}`;
@@ -138,62 +134,24 @@ const siteAreas: SiteArea[] = siteAreaRoots
 const blogArea = siteAreas.find((area) => area.key === "blogs");
 const archivePages = blogArchivePages(blogDocsNewestFirst, appBase);
 const articleDocs = allDocs.filter((doc) => doc.group !== "导航");
-const visibleSections = siteAreas.filter((area) => area.docs.length > 0);
-type ContextGraphNode = {
-  label: string;
-  kind: "section" | "document";
-  href: string;
-  parent: number;
-};
-const contextGraphNodes: ContextGraphNode[] = [{
-  label: "网站地图",
-  kind: "section",
-  href: "/guide/sitemap",
-  parent: -1,
-}];
-visibleSections.forEach((section) => {
-  const sectionIndex = contextGraphNodes.length;
-  contextGraphNodes.push({
-    label: section.title,
-    kind: "section",
-    href: section.docs[0]?.path || "/guide/sitemap",
-    parent: 0,
-  });
-  section.docs.slice(0, 2).forEach((doc) => {
-    contextGraphNodes.push({
-      label: doc.title,
-      kind: "document",
-      href: doc.path,
-      parent: sectionIndex,
-    });
-  });
-});
-const localLogoSrc = `${appBase}mira-logo.png`;
-const logoSrc = logoUrl.trim() || localLogoSrc;
-function handleLogoError(event: SyntheticEvent<HTMLImageElement>) {
-  if (event.currentTarget.dataset.logoFallbackApplied) return;
-  event.currentTarget.dataset.logoFallbackApplied = "true";
-  event.currentTarget.src = localLogoSrc;
-}
 const localMiraAvatarUrl = `${appBase}mira-avatar.png`;
 function handleMiraAvatarError(event: SyntheticEvent<HTMLImageElement>) {
   if (event.currentTarget.dataset.avatarFallbackApplied) return;
   event.currentTarget.dataset.avatarFallbackApplied = "true";
   event.currentTarget.src = localMiraAvatarUrl;
 }
-const siteTitle = "UIChat Mira";
-const defaultPageTitle = "本地优先的多模型智能体";
+const siteTitle = organization.name;
 
-function getPageTitle(pathname: string) {
-  const routePath = decodedPathname(pathname);
-  if (routePath === "/") return defaultPageTitle;
-  if (routePath === "/guide/sitemap") return "站点地图";
-
-  const doc = allDocs.find((item) => item.path === routePath);
-  if (doc) return doc.title;
-
-  const area = siteAreas.find((item) => item.path === routePath);
-  return area?.title || "页面不存在";
+function pageMeta(path: string) {
+  if (path === "/") return { title: organization.motto, description: organization.description };
+  if (path === aboutLandingMeta.path) return aboutLandingMeta;
+  if (path === mobileLandingMeta.path) return mobileLandingMeta;
+  const archive = archivePages.find((number) => blogArchivePath(number) === path);
+  if (archive) return {
+    title: archive === 1 ? BLOG_ARCHIVE_LABEL : BLOG_ARCHIVE_LABEL + " · 第 " + archive + " 页",
+    description: "按时间查阅 Mira 博客文章。",
+  };
+  return allDocs.find((item) => item.path === path) ?? siteAreas.find((area) => area.path === path);
 }
 
 const authorProfiles = MIRA_AUTHORS;
@@ -265,60 +223,9 @@ function RenderedMarkdown({ html, className = "markdown" }: { html: string; clas
   return <article ref={containerRef} className={className} dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
-const navItems: LinkItem[] = [
-  ...siteAreas
-    .filter((area) => area.key !== VISUAL_CONTENT_ROOT)
-    .map((area) => ({ label: area.title, href: area.path })),
-  { label: "关于", href: aboutLandingMeta.path },
-].sort((a, b) => {
-    const keyFor = (item: LinkItem) =>
-      item.href.split("/")[1];
-    const rank = (item: LinkItem) => {
-    const index = topNavigationOrder.indexOf(
-      keyFor(item) as (typeof topNavigationOrder)[number],
-    );
-      return index === -1 ? topNavigationOrder.length : index;
-    };
-    return rank(a) - rank(b);
-  });
-
-const headerConfig = {
-  title: siteTitle,
-  description: "UIChat Mira 是一个本地优先的个人 AI 工作台。",
-  github: githubUrl,
-  navigation: navItems,
-};
-
-function Footer({ className = "" }: { className?: string }) {
-  return (
-    <footer className={className}>
-      <div className="wrap footer-simple">
-        <p className="footer-copy">
-          <span className="brand" style={{ color: "#fff" }}>
-            <img className="brand-logo" src={logoSrc} onError={handleLogoError} alt="" />
-            UIChat Mira
-          </span>
-          <span>Released under the MIT License.</span>
-        </p>
-        <p className="footer-copyright">Copyright © 2026 Tomz Dang</p>
-      </div>
-    </footer>
-  );
-}
-
 function NotFoundPage({ onSearch }: { onSearch: () => void }) {
   const location = useLocation();
   const requestedPath = decodedPathname(location.pathname);
-
-  useEffect(() => {
-    const robots = document.querySelector<HTMLMetaElement>('meta[name="robots"]');
-    const previousRobots = robots?.content;
-    robots?.setAttribute("content", "noindex,nofollow");
-
-    return () => {
-      if (robots && previousRobots) robots.content = previousRobots;
-    };
-  }, []);
 
   return (
     <>
@@ -345,121 +252,12 @@ function NotFoundPage({ onSearch }: { onSearch: () => void }) {
           </div>
         </div>
       </main>
-      <Footer />
     </>
   );
 }
 
-function SearchOverlay({
-  query,
-  setQuery,
-  onClose,
-}: {
-  query: string;
-  setQuery: (value: string) => void;
-  onClose: () => void;
-}) {
-  const [activeIndex, setActiveIndex] = useState(0);
-  const navigate = useNavigate();
-  const inputRef = useRef<HTMLInputElement>(null);
-  const results = useMemo(() => searchFolioDocs(articleDocs, query), [query]);
-  useEffect(() => {
-    inputRef.current?.focus();
-  }, []);
-  useEffect(() => {
-    setActiveIndex(0);
-  }, [query]);
-  function handleKeyDown(event: ReactKeyboardEvent<HTMLInputElement>) {
-    if (event.key === "Escape") {
-      event.preventDefault();
-      onClose();
-      return;
-    }
-    if (event.key === "ArrowDown") {
-      event.preventDefault();
-      setActiveIndex((index) =>
-        Math.min(index + 1, Math.max(results.length - 1, 0)),
-      );
-      return;
-    }
-    if (event.key === "ArrowUp") {
-      event.preventDefault();
-      setActiveIndex((index) => Math.max(index - 1, 0));
-      return;
-    }
-    if (event.key === "Enter" && results[activeIndex]) {
-      navigate(canonicalRoutePath(results[activeIndex].path));
-      onClose();
-    }
-  }
-  return (
-    <div
-      className="search-overlay"
-      role="presentation"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose();
-      }}
-    >
-      <div
-        className="search-dialog"
-        role="dialog"
-        aria-modal="true"
-        aria-label="搜索文档"
-      >
-        <div className="search-input-wrap">
-          <span aria-hidden="true">⌕</span>
-          <input
-            ref={inputRef}
-            className="search-input"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            onKeyDown={handleKeyDown}
-            placeholder="搜索文档..."
-            aria-label="搜索文档"
-          />
-          <button
-            type="button"
-            className="search-close"
-            onClick={onClose}
-            aria-label="关闭搜索"
-          >
-            Esc
-          </button>
-        </div>
-        <div className="search-results" role="listbox" aria-label="搜索结果">
-          {results.length ? (
-            results.map((doc, index) => (
-              <Link
-                className={`search-result${index === activeIndex ? " active" : ""}`}
-                key={doc.path}
-                to={canonicalRoutePath(doc.path)}
-                role="option"
-                aria-selected={index === activeIndex}
-                onMouseEnter={() => setActiveIndex(index)}
-              >
-                <span className="search-result-title">{doc.title}</span>
-                <span className="search-result-meta">
-                  {doc.group} · {doc.description}
-                </span>
-              </Link>
-            ))
-          ) : (
-            <p className="search-empty">没有找到匹配的文档</p>
-          )}
-        </div>
-        <div className="search-footer">
-          <span>↑↓ 选择</span>
-          <span>Enter 打开</span>
-          <span>Esc 关闭</span>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// Folio 0.3 puts its built-in share tool in the mobile menu. Use the
-// header's actions slot only above the same breakpoint for desktop sharing.
-const desktopHeaderQuery = "(width > 780px)";
+// Keep desktop share in the Folio actions slot. The mobile drawer owns share below 901px.
+const desktopHeaderQuery = "(width > 900px)";
 function subscribeDesktopHeader(onChange: () => void) {
   const media = window.matchMedia(desktopHeaderQuery);
   media.addEventListener("change", onChange);
@@ -475,27 +273,37 @@ function RoutedApp() {
   const hasDesktopHeader = useSyncExternalStore(subscribeDesktopHeader, getDesktopHeader, () => false);
   const article = currentDoc?.root === "blogs" ? currentDoc : undefined;
   const navigation = useMemo(() => article && location.search
-    ? headerConfig.navigation.map((item) => item.href === "/blogs"
+    ? navItems.map((item) => item.href === "/blogs"
       ? { ...item, href: blogReturnHref(location.search), activeMatch: ["/blogs"] }
       : item)
-    : headerConfig.navigation, [article, location.search]);
+    : navItems, [article, location.search]);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [query, setQuery] = useState("");
-  const [darkMode, setDarkMode] = useState(() => {
-    if (typeof window === "undefined") return false;
-    const saved = window.localStorage.getItem("mira-theme");
-    return saved
-      ? saved === "dark"
-      : window.matchMedia("(prefers-color-scheme: dark)").matches;
-  });
+  const [darkMode, setDarkMode] = useState(() => document.documentElement.classList.contains("dark"));
+  function toggleTheme() {
+    const theme = darkMode ? "light" : "dark";
+    document.documentElement.classList.toggle("dark", !darkMode);
+    document.documentElement.dataset.folioTheme = theme;
+    try {
+      window.localStorage.setItem("mira-theme", theme);
+    } catch {
+      // Storage may be disabled by the visitor.
+    }
+    setDarkMode(!darkMode);
+  }
+  const previousPath = useRef(currentPath);
   useEffect(() => {
-    document.documentElement.classList.toggle("dark", darkMode);
-    document.documentElement.dataset.folioTheme = darkMode ? "dark" : "light";
-    window.localStorage.setItem("mira-theme", darkMode ? "dark" : "light");
-  }, [darkMode]);
+    if (previousPath.current !== currentPath) {
+      previousPath.current = currentPath;
+      const heading = document.querySelector<HTMLElement>("main h1, .folio-doc-page h1");
+      if (heading) {
+        heading.tabIndex = -1;
+        heading.focus({ preventScroll: true });
+      }
+    }
+  }, [currentPath]);
   useEffect(() => {
     if (!location.hash) {
-      window.scrollTo(0, 0);
+      window.scrollTo({ top: 0, behavior: "instant" });
       return;
     }
     let fragment = location.hash.slice(1);
@@ -509,40 +317,47 @@ function RoutedApp() {
     const anchor = target?.matches(".mira-document-fragment")
       ? target.closest("h2,h3,h4") ?? target
       : target;
-    if (anchor) anchor.scrollIntoView();
-    else window.scrollTo(0, 0);
+    if (anchor) anchor.scrollIntoView({ behavior: "instant" });
+    else window.scrollTo({ top: 0, behavior: "instant" });
   }, [location.pathname, location.hash]);
   useEffect(() => {
-    document.title = `${getPageTitle(location.pathname)} · ${siteTitle}`;
-  }, [location.pathname]);
+    const meta = pageMeta(currentPath);
+    const title = (meta?.title || "页面不存在") + " · " + siteTitle;
+    const canonical = new URL(docHref(meta ? currentPath : "/404"), siteUrl).href;
+    document.title = title;
+    document.querySelector('link[rel="canonical"]')?.setAttribute("href", canonical);
+    document.querySelector('meta[property="og:url"]')?.setAttribute("content", canonical);
+    document.querySelector('meta[name="robots"]')?.setAttribute("content", meta ? "index,follow" : "noindex,nofollow");
+    for (const tag of document.querySelectorAll('meta[property="og:title"],meta[name="twitter:title"]')) {
+      tag.setAttribute("content", title);
+    }
+    for (const tag of document.querySelectorAll('meta[name="description"],meta[property="og:description"],meta[name="twitter:description"]')) {
+      tag.setAttribute("content", meta?.description || (meta ? organization.description : "页面不存在"));
+    }
+  }, [currentPath]);
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
+        if (document.querySelector(".folio-mobile-panel.is-open")) {
+          document.querySelector<HTMLButtonElement>(".folio-mobile-menu-button")?.click();
+        }
         setSearchOpen(true);
       }
-      if (event.key === "Escape") setSearchOpen(false);
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
-  const openSearch = () => {
-    setQuery("");
-    setSearchOpen(true);
-  };
-  const closeSearch = () => setSearchOpen(false);
-  const toggleTheme = () => setDarkMode((value) => !value);
+  const openSearch = () => setSearchOpen(true);
   useEffect(() => {
-    if (!navItems.some((item) => item.href === location.pathname)) return;
     const pathname = canonicalRoutePath(location.pathname);
-    if (pathname !== location.pathname) {
+    if (pathname !== location.pathname && pageMeta(currentPath)) {
       navigate({ pathname, search: location.search, hash: location.hash }, { replace: true });
     }
-  }, [location.pathname, location.search, location.hash, navigate]);
+  }, [currentPath, location.pathname, location.search, location.hash, navigate]);
   return (
     <>
-      <FolioHeader
-        config={headerConfig}
+      <Header
         navigation={navigation}
         currentDoc={currentDoc}
         actions={article && hasDesktopHeader
@@ -552,22 +367,16 @@ function RoutedApp() {
         onSearch={openSearch}
         onToggleTheme={toggleTheme}
         darkMode={darkMode}
-        brand={<><img src={logoSrc} onError={handleLogoError} alt="" /><span className="font-display">{siteTitle}</span></>}
       />
       <Routes>
-        <Route
-          path="/"
-          element={
-            <HomePage footer={<Footer />} />
-          }
-        />
+        <Route path="/" element={<Home posts={blogDocsNewestFirst.slice(0, 3)} />} />
         <Route
           path={mobileLandingMeta.path}
-          element={<MobileLandingPage footer={<Footer />} />}
+          element={<MobileLandingPage footer={null} />}
         />
         <Route
           path={aboutLandingMeta.path}
-          element={<AboutLandingPage footer={<Footer />} />}
+          element={<AboutLandingPage footer={null} />}
         />
         <Route element={<DocsLayout />}>
           <Route path="/guide/sitemap" element={<DocPage path="/guide/sitemap" />} />
@@ -597,13 +406,8 @@ function RoutedApp() {
         </Route>
         <Route path="*" element={<NotFoundPage onSearch={openSearch} />} />
       </Routes>
-      {searchOpen && (
-        <SearchOverlay
-          query={query}
-          setQuery={setQuery}
-          onClose={closeSearch}
-        />
-      )}
+      <FolioFooter footer={siteConfig.footer} />
+      {searchOpen && <SearchDialog docs={articleDocs} onClose={() => setSearchOpen(false)} />}
     </>
   );
 }
@@ -840,7 +644,7 @@ function DocsLayout() {
   const currentPath = decodedPathname(location.pathname);
   const currentDoc = allDocs.find((item) => item.path === currentPath);
   const currentArea = currentDoc
-    ? siteAreas.find((area) => area.key === logicalSiteAreaKey(currentDoc.root))
+    ? siteAreas.find((area) => area.key === currentDoc.root)
     : siteAreas.find(
         (area) =>
           currentPath === area.path || currentPath.startsWith(`${area.path}/`),
@@ -873,7 +677,6 @@ function DocsLayout() {
         )}
         {!isBlogArea && currentDoc ? <FolioToc headings={currentDoc.directoryHeadings} /> : null}
       </div>
-      {isBlogArea && <Footer className="blog-footer" />}
     </div>
   );
 }
@@ -934,7 +737,7 @@ function BlogListPage({ area, archivePage }: { area: SiteArea; archivePage?: num
                     const search = tab === "全部"
                       ? ""
                       : `?category=${encodeURIComponent(tab)}`;
-                    navigate(`/blogs${search}`, { replace: true });
+                    navigate(`/blogs/${search}`, { replace: true });
                   }}
                 >
                   {tab}
@@ -1182,7 +985,7 @@ function DocPage({ path }: { path: string }) {
   if (doc.root === "blogs") {
     return <BlogPostPage doc={doc} html={html} previous={previous} next={next} />;
   }
-  const area = siteAreas.find((candidate) => candidate.key === logicalSiteAreaKey(doc.root));
+  const area = siteAreas.find((candidate) => candidate.key === doc.root);
   if (area && path !== "/guide/sitemap") {
     return (
       <div className="docs-app folio-docs-container">
@@ -1220,7 +1023,7 @@ function DocPage({ path }: { path: string }) {
 function DynamicSitemap() {
   return (
     <div className="docs-sitemap-grid">
-      {visibleSections.map((section, index) => (
+      {siteAreas.map((section, index) => (
         <section key={section.key}>
           <div className="map-number">0{index + 1}</div>
           <div>

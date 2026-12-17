@@ -3,7 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="UIChat Mira 是 Tomz Dang 构建的本地优先、桌面优先、多 Provider 个人 AI 工作台，以聊天为入口，让模型、知识库、Agent、MCP、工具与微应用在同一工作环境中协作。" />
+  <script>
+    // Set Folio tokens before the stylesheet and pre-rendered content paint.
+    (() => {
+      let saved;
+      try { saved = localStorage.getItem("mira-theme"); } catch {}
+      const dark = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+      document.documentElement.classList.toggle("dark", dark);
+      document.documentElement.dataset.folioTheme = dark ? "dark" : "light";
+    })();
+  </script>
+  <meta name="description" content="UIChat Mira 是一个开放的技术创造组织。我们打造个人智能体 Mira，也为社区做开源工具。" />
   <meta name="baidu-site-verification" content="codeva-9EckZoZehP" />
   <meta name="author" content="Tomz Dang" />
   <meta name="application-name" content="UIChat Mira" />
@@ -14,7 +24,7 @@
   <link rel="me" href="https://github.com/dangjingtao" />
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-  <title>UIChat Mira · 本地优先的个人 AI 工作台</title>
+  <title>愿技术的进步，成为人的自由。 · UIChat Mira</title>
 </head>
 <body>
   <div id="root"></div>

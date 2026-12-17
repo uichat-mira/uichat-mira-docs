@@ -7,8 +7,7 @@ import { folioStaticBuild } from "./folio-static";
 import { blogTaxonomyCheck } from "./scripts/blog-taxonomy-check";
 import { seo as seoConfig, siteUrl } from "./src/site.config";
 
-const productDescription =
-  "UIChat Mira 是一个本地优先、桌面优先、多 Provider 的个人 AI 工作台，统一承载对话、知识、Agent、MCP、工具与微应用。";
+import { organization } from "./src/portal/catalog";
 
 export default defineConfig(({ mode }) => {
   // Cloudflare Pages injects CF_PAGES=1. Treat it as a root deployment even if
@@ -30,7 +29,7 @@ export default defineConfig(({ mode }) => {
         contentDir: "src/pages",
         config: {
           title: "UIChat Mira",
-          description: productDescription,
+          description: organization.description,
           siteUrl,
         },
         staticRoutes: seoConfig.enabled ? folioStaticBuild : false,
@@ -54,7 +53,7 @@ export default defineConfig(({ mode }) => {
         manifest: {
           name: "UIChat Mira",
           short_name: "Mira",
-          description: productDescription,
+          description: organization.description,
           lang: "zh-CN",
           start_url: "./",
           scope: "./",

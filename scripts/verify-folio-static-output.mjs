@@ -112,7 +112,8 @@ const retiredDocPaths = [
 ];
 function isLegacyDocPath(path) {
   const normalized = trimTrailingSlashes(path);
-  // The About landing is current; only its former children are retired.
+  // The portal reclaimed this landing. Its former document children are redirects.
+  if (normalized === "/engineering") return false;
   return normalized.startsWith("/about/") ||
     retiredDocPaths.some((prefix) => normalized === prefix || normalized.startsWith(`${prefix}/`));
 }
@@ -196,7 +197,9 @@ if (!existsSync(mobileLandingPath)) {
 }
 
 const requiredHomeAssets = [
-  "images/product/mira-hero-desktop-mobile.svg",
+  "images/portal/mira.webp",
+  "images/portal/studio-720.webp", "images/portal/studio-1440.webp",
+  "images/portal/devices-600.webp", "images/portal/devices-1200.webp",
 ];
 for (const asset of requiredHomeAssets) {
   const file = resolve(distRoot, asset);
@@ -243,11 +246,14 @@ if (existsSync(indexPath)) {
   if (html.includes(">MiraDocs</a>") || html.includes("/mira-docs-api")) {
     failures.push("顶部导航仍残留 MiraDocs 入口");
   }
-  if (!html.includes(">指南</a>") || !html.includes(">API</a>")) {
-    failures.push("顶部导航缺少指南或 API");
+  const header = html.match(/<nav class="top-nav docs-header seo-static-header"[\s\S]*?<\/nav>/)?.[0] ?? "";
+  for (const [path, label] of [["mira", "Mira"], ["ecosystem", "开放生态"], ["engineering", "工程体系"],
+    ["create", "创造"], ["blogs", "博客"], ["guide", "文档"], ["about", "关于"], ["api", "API"]]) {
+    if (!header.includes(`href="${expectedBase}/${path}/">${label}</a>`)) failures.push(`顶部导航缺少 ${label} 或目标有误`);
   }
-  if (html.includes(">文档</a>")) {
-    failures.push("顶部导航仍残留旧文档入口");
+  for (const marker of ["愿技术的进步，", "自由", "『接住你』", "People are not infrastructure.", "公平劳动声明",
+    "穿云", "Folio", "狐邮", "观澜", "拾言", "Mira ID", "Oh My Mira!", "Mira Mobile", "Mira Desktop"]) {
+    if (!html.includes(marker)) failures.push("首页缺少 " + marker);
   }
 }
 

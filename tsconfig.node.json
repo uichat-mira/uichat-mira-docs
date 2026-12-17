@@ -24,6 +24,8 @@
     "src/pages/MobileLandingPage.tsx",
     "src/content/about-landing.ts",
     "src/content/authors.ts",
-    "src/site.config.ts"
+    "src/site.config.ts",
+    "src/portal/Home.tsx",
+    "src/portal/catalog.ts"
   ]
 }
