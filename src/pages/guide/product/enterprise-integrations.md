@@ -39,12 +39,12 @@ order: 16
 
 以下步骤适用于 **v0.107.1 正式版**。电脑需要保持运行，并能访问企业微信和所选模型服务。
 
+**先检查默认知识库。** 正式版的[问答适配代码](https://github.com/uichat-mira/mira-desktop/blob/91cb97bfb333fba4a057fd8c39c8fcea61cad5a4/server/src/services/third-party-rag-adapter.service.ts)在知识库标识为空或找不到对应库时会改用默认库。请确认默认库也适合该群访问。删除或替换资料库前，先停用机器人，重新核对绑定后再启用。
+
 1. 在企业微信管理后台创建智能机器人，选 API 模式和长连接，取得 Bot ID 与 Secret。
 2. 回到 Mira 的「接入方式」，打开「智能机器人」，填写 Bot ID、Secret 并选择回复模式。
 3. 在「绑定微应用」中选择「Knowledge Query」（旧实例可能已改名），指定已完成索引的[知识库](/guide/product/knowledge/)。点「启用此方式」，再点「保存接入方式」。
 4. 在「状态与调试」点「启动」。连接成功后，在获准使用的测试群内 @ 机器人，发一条答案能从测试资料中找到的简短问题，核对实际回复。
-
-**先检查默认知识库。** 正式版的[问答适配代码](https://github.com/uichat-mira/mira-desktop/blob/91cb97bfb333fba4a057fd8c39c8fcea61cad5a4/server/src/services/third-party-rag-adapter.service.ts)在知识库标识为空或找不到对应库时会改用默认库。请确认默认库也适合该群访问。删除或替换资料库前，先停用机器人，重新核对绑定后再启用。
 
 ### Webhook 机器人
 
@@ -56,7 +56,7 @@ Webhook URL 内含发送凭据。与 Secret 一样，请只填入对应配置项
 
 ## Instance 管理
 
-一个实例保存接入名称、企业标识和启用状态。在「基础信息」停用当前接入会影响下面的各个接入方式。如果只想暂停机器人问答，先在该机器人下点「停止」。
+一个实例保存接入名称、企业标识和启用状态。要暂停问答，在智能机器人的「状态与调试」中点「停止」，再核对连接状态。只停用实例或保存基础信息不能代替停止操作。
 
 ## Capability 管理
 
@@ -64,7 +64,7 @@ Webhook URL 内含发送凭据。与 Secret 一样，请只填入对应配置项
 
 ## MicroApp Binding
 
-正式版中，一个智能机器人接入点可绑定一个微应用。知识库问答（`knowledge_query`）只接受企业微信智能机器人入口。空问题会返回 `no_reply`，没有文本回复。开发版的默认列表只有「暂不绑定微应用」，[启动检查](https://github.com/uichat-mira/mira-desktop/blob/4c54b55e341558d43b030a6c9f4fc72cd92bbd4d/server/src/integrations/wecom/smart-robot.ts)会拒绝没有受支持绑定的机器人。遇到这条提示时，反复更换 Secret 无法恢复旧问答。
+正式版中，一个智能机器人接入点可绑定一个微应用。知识库问答（`knowledge_query`）只接受企业微信智能机器人入口。机器人会忽略空问题。开发版的默认列表只有「暂不绑定微应用」，[启动检查](https://github.com/uichat-mira/mira-desktop/blob/4c54b55e341558d43b030a6c9f4fc72cd92bbd4d/server/src/integrations/wecom/smart-robot.ts)会拒绝没有受支持绑定的机器人。遇到这条提示时，反复更换 Secret 无法恢复旧问答。
 
 ## 运行状态
 
@@ -80,6 +80,8 @@ Webhook URL 内含发送凭据。与 Secret 一样，请只填入对应配置项
 正式版机器人将问题交给指定微应用。群成员不能因此读到桌面会话、打开本地文件或调用全部智能体工具。主动发送、工具授权和其他接入方式的权限应分别核对。
 
 ## 当前边界
+
+正式版[智能机器人日志](https://github.com/uichat-mira/mira-desktop/blob/91cb97bfb333fba4a057fd8c39c8fcea61cad5a4/server/src/integrations/wecom/smart-robot.ts#L377-L461)可能包含群消息预览、提问原文和回答片段。发送问题报告前，请检查日志和截图，移除私人内容、企业标识和凭据。
 
 上述步骤覆盖企业微信机器人。企业通讯录同步、企业账号登录和任意平台回调均不在这条流程中。知识问答可能把提问和命中的资料片段发给配置的模型服务，请先核对数据范围。
 

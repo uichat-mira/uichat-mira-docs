@@ -60,6 +60,8 @@ order: 14
 
 [独立 stdio MCP](https://github.com/uichat-mira/mira-desktop/blob/4c54b55e341558d43b030a6c9f4fc72cd92bbd4d/packages/atlas/src/mcp.ts)提供 `atlas_list`、`atlas_search`、`atlas_read` 三个只读工具，需显式指定本地数据库。向量调用要单独配置模型与外发授权。MCP 工具参数使用 `document_id`、`chunk_id` 等写法。结果截短时按 `continuation.arguments` 继续，片段回读会增大 `max_chars` 重读同一片段，全文续读会推进 `start_offset`。连接前确认可以让客户端读取全部启用资料，当前没有多用户逐项授权。要在桌面智能体对话中自动调用并附上引用，仍需独立验证。
 
+桌面端在[同一资料目录持久化模型配置](https://github.com/uichat-mira/mira-desktop/blob/4c54b55e341558d43b030a6c9f4fc72cd92bbd4d/server/src/atlas/model-config.ts#L171-L196)，[独立 MCP 进程](https://github.com/uichat-mira/mira-desktop/blob/4c54b55e341558d43b030a6c9f4fc72cd92bbd4d/packages/atlas/src/mcp-main.ts#L48-L79)从进程环境读取向量模型与外发授权。撤销桌面设置里的授权后，还要单独核查 MCP 的环境配置。共享同一个库时，切换桌面账号无法替代[数据库访问控制](https://github.com/uichat-mira/mira-desktop/blob/4c54b55e341558d43b030a6c9f4fc72cd92bbd4d/packages/atlas/README.md#L307-L308)。
+
 ### 旧线程边界
 
 开发快照拒绝为线程新设旧的 `knowledgeBaseId`，保留旧绑定的会话在桌面界面只读。知屿提供检索和回读接口，旧 Chat、评测和企业微信问答的接入方式不能直接套用。**下文仅说明 v0.107.1 的原知识库实现**，用于排查正式版和理解历史记录。

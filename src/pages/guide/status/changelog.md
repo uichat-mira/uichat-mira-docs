@@ -15,7 +15,7 @@ order: 19
 
 2026 年 11 月 26 日发布。桌面远程 MCP 服务采用 `2026-07-28` 协议版本，远端可调用范围限于符合条件的桌面核心能力。云端远程工作空间和执行状态按会话线程管理。[三个平台的构建与发布检查](https://github.com/uichat-mira/mira-desktop/actions/runs/45803121927)已通过。远程调用前请先核对客户端的协议兼容性和 Host 授权。
 
-从 [Mira Desktop](/mira/#desktop) 或 [v0.107.1 发布页](https://github.com/uichat-mira/mira-desktop/releases/tag/v0.107.1)选择安装包。Windows 用 Electron Setup（EXE），Mac 请在「关于本机」确认芯片，Apple 芯片选 arm64 DMG，Intel 处理器选 Intel DMG。扩展名为 `.blockmap` 的文件用于更新，无需手动安装。
+从 [Mira 下载区](/mira/#download) 或 [v0.107.1 发布页](https://github.com/uichat-mira/mira-desktop/releases/tag/v0.107.1)选择安装包。Windows 用 Electron Setup（EXE）。Mac 请在「关于本机」确认芯片，Apple 芯片选 arm64 DMG，Intel 处理器选 Intel DMG。两个 DMG 都是未签名的兼容包，安装前请核对来源。扩展名为 `.blockmap` 的文件用于更新，无需手动安装。
 
 ## 其他近期正式版本
 

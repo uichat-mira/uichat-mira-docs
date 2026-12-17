@@ -156,6 +156,8 @@ Thread 保存 `workspaceId`。服务端校验归属，再从工作空间记录�
 
 单独删除会话会先清理私有 Agent 目录、生成媒体和文档附件，再删除对话及关联消息。未发送的上传或部分图片仍可能残留。
 
+开发版 Pi Durable 另按用户和 Run 保存[原生 SQLite 会话](https://github.com/uichat-mira/mira-desktop/blob/4c54b55e341558d43b030a6c9f4fc72cd92bbd4d/server/src/agent/durable-runtime/session.ts#L34-L68)。[线程清理路径](https://github.com/uichat-mira/mira-desktop/blob/4c54b55e341558d43b030a6c9f4fc72cd92bbd4d/server/src/services/thread.service.ts#L793-L849)的回执未验证该存储，无法据此确认原生记录已清除。外部服务已收到的请求需按该服务的保留规则单独处理。
+
 ### Workspace
 
 删除非默认工作空间会先删除绑定的活动对话。剩下的归档对话按外键 `SET NULL` 解除绑定。该批量路径直接调用仓库删除，不能据此假定执行了单对话的全部文件清理步骤。

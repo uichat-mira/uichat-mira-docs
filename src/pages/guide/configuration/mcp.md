@@ -36,6 +36,8 @@ MCP 是 Model Context Protocol 的简称。服务可通过这一协议提供工�
 
 本地服务通常需要可执行命令、参数和环境变量。远程服务可能需要服务地址、令牌或请求头。按服务方给出的格式填写。不要把密钥贴进聊天、截图或问题报告。
 
+两版在已有 Bearer 连接的配置框中都不会回显令牌。**将令牌留空并保存会清除原令牌。** 更换目标服务时还要检查自定义请求头，避免把旧凭据发送到新地址。
+
 出现「已接入」只说明已有记录。连接失败时，先查看错误提示，检查本机依赖、服务地址和凭据。修改配置后重新连接、发现工具。
 
 ## Discover
@@ -55,7 +57,9 @@ Discover 请求服务的 `tools/list`。如果返回空列表，先确认服务�
 
 ### 本地进程
 
-本机通过 stdio 与服务进程通信。接入前先确认命令来自可信项目，运行所需的 Node.js、Python 或其他依赖在桌面进程中可用。看到「找不到 npx」或「找不到 uvx」时，先检查相应程序的安装位置。
+连接本地服务会启动程序，通过 stdio 通信。[正式版](https://github.com/uichat-mira/mira-desktop/blob/91cb97bfb333fba4a057fd8c39c8fcea61cad5a4/server/src/mcp/stdio-session.ts#L107-L114)和[开发版](https://github.com/uichat-mira/mira-desktop/blob/4c54b55e341558d43b030a6c9f4fc72cd92bbd4d/server/src/mcp/external.ts#L1227-L1235)均会让它继承桌面后端的环境变量。即使关着「允许 Agent 使用」，这个程序仍可能访问本地资源。接入前先核对命令、来源及进程可见的敏感变量。
+
+运行所需的 Node.js、Python 等依赖须在桌面进程中可用。看到「找不到 npx」或「找不到 uvx」时，先检查相应程序的安装位置。
 
 ### 远程服务
 
@@ -65,7 +69,7 @@ Discover 请求服务的 `tools/list`。如果返回空列表，先确认服务�
 
 ## 会话恢复
 
-[正式版实现](https://github.com/uichat-mira/mira-desktop/blob/91cb97bfb333fba4a057fd8c39c8fcea61cad5a4/server/src/mcp/external.ts)遇到符合条件的会话失效错误，可以重新初始化并重试一次。
+[正式版实现](https://github.com/uichat-mira/mira-desktop/blob/91cb97bfb333fba4a057fd8c39c8fcea61cad5a4/server/src/mcp/external.ts#L1569-L1581)遇到符合条件的超时或会话失效错误，可能重新连接并重发一次工具调用。一次批准也可能产生多次请求。写入或发送后先到目标服务核对有没有重复记录。
 
 开发版可在**发送调用前**重建丢失的连接，并重新核对工具定义。调用发出后若响应丢失，会报告结果不确定，避免自动重发。涉及写入、发送或提交时，先到目标服务核对真实结果。
 
