@@ -389,7 +389,10 @@ if (blogEntry) {
   }
 }
 
+const zhiweiArticle = "/blogs/product-journal/connection-not-orchestration";
+const zhiweiAvatar = `${expectedBase}/author-assets/zhiwei.webp`;
 const articleBylineFixtures = new Map([
+  [zhiweiArticle, ["知薇"]],
   ["/blogs/dev-log/mira-october-development-retrospective", ["Mira", "Tomz Dang"]],
   ["/blogs/engineering/when-agents-write-code-what-should-we-govern", ["Tomz Dang", "Mira"]],
   ["/blogs/dev-log/mira-stability-weekly-2026-11-27", ["Mira"]],
@@ -409,6 +412,16 @@ for (const [route, expectedAuthors] of articleBylineFixtures) {
   if (bylineStart < 0 || bodyStart < bylineStart || authorsStart < bodyStart ||
       JSON.stringify(authors) !== JSON.stringify(expectedAuthors)) {
     failures.push(`博客静态阅读器没有保留独立的文章署名/本站作者及顺序: ${route}`);
+  }
+  const siteAuthorSection = html.slice(authorsStart, html.indexOf("</section>", authorsStart));
+  const siteAuthors = [...siteAuthorSection.matchAll(/<h3>([^<]+)<\/h3>/g)].map((match) => match[1]);
+  if (JSON.stringify(siteAuthors) !== JSON.stringify(["Tomz Dang", "Mira", "知薇"]) ||
+      !siteAuthorSection.includes(`src="${zhiweiAvatar}"`) ||
+      !existsSync(resolve(distRoot, "author-assets/zhiwei.webp"))) {
+    failures.push(`博客静态页缺少完整作者名录或知薇头像: ${route}`);
+  }
+  if (route === zhiweiArticle && !byline.includes(`src="${zhiweiAvatar}"`)) {
+    failures.push(`知薇文章的署名没有使用同一头像: ${route}`);
   }
   const articleSchema = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
     .map((match) => JSON.parse(match[1]))

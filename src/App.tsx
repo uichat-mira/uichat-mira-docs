@@ -56,6 +56,7 @@ import {
 import {
   MIRA_AUTHORS,
   MIRA_AUTHOR_KEYS,
+  resolveAuthorAvatar,
   type AuthorKey,
 } from "./content/authors";
 import { blogArchiveArticleSearch, blogArchivePage, blogArchivePages, blogArchivePath } from "./content/blog-archive";
@@ -660,7 +661,7 @@ const blogMaintainers: readonly BlogMaintainer[] = MIRA_AUTHOR_KEYS.map((key) =>
     title: author.name,
     body: author.listingBio,
     meta: author.listingMeta,
-    avatar: author.avatar,
+    avatar: resolveAuthorAvatar(author.avatar, import.meta.env.BASE_URL),
   };
 });
 function BlogHeaderVisual() {
@@ -1015,7 +1016,7 @@ function ArticleByline({ doc }: { doc: Doc }) {
               {author.name.slice(0, 1)}
               <img
                 alt=""
-                src={author.avatar}
+                src={resolveAuthorAvatar(author.avatar, import.meta.env.BASE_URL)}
                 loading="lazy"
                 onError={key === "mira" ? handleMiraAvatarError : undefined}
               />
@@ -1052,7 +1053,7 @@ function SiteAuthors() {
         <h2 id="mira-site-authors-title">本站作者</h2>
       </div>
       <div className="mira-site-authors__grid">
-        {(["tomz", "mira"] as const).map((key) => {
+        {MIRA_AUTHOR_KEYS.map((key) => {
           const author = authorProfiles[key];
           return (
             <article className="mira-site-author" key={key}>
@@ -1060,7 +1061,7 @@ function SiteAuthors() {
                 {author.name.slice(0, 1)}
                 <img
                   alt=""
-                  src={author.avatar}
+                  src={resolveAuthorAvatar(author.avatar, import.meta.env.BASE_URL)}
                   loading="lazy"
                   onError={key === "mira" ? handleMiraAvatarError : undefined}
                 />

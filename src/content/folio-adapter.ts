@@ -9,7 +9,7 @@ import {
   mobileLandingMeta,
   mobileLandingSearchText,
 } from "./mobile-landing";
-import type { AuthorKey } from "./authors";
+import { authorProfile, type AuthorKey } from "./authors";
 import { mergeFolioHandbookDocs } from "./folio-handbook";
 import { orderBlogDocs } from "./blog-chronology";
 
@@ -48,11 +48,6 @@ function dataList(data: Record<string, unknown>, key: string): string[] {
     .filter(Boolean);
 }
 
-function normalizeAuthorKey(value?: string): AuthorKey | undefined {
-  const lowered = value?.trim().toLowerCase();
-  return lowered === "tomz" || lowered === "mira" ? lowered : undefined;
-}
-
 function inferDocAuthors(
   group: string,
   data: Record<string, unknown>,
@@ -61,8 +56,8 @@ function inferDocAuthors(
   "author" | "writingMode"
 > {
   const explicitAuthors = dataList(data, "author")
-    .map((item) => normalizeAuthorKey(item))
-    .filter(Boolean) as AuthorKey[];
+    .map((item) => authorProfile(item)?.key)
+    .filter((key): key is AuthorKey => key !== undefined);
   const explicitWritingMode = dataString(data, "writingMode");
 
   if (explicitAuthors.length) {
