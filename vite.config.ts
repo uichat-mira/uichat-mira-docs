@@ -92,6 +92,24 @@ export default defineConfig(({ mode }) => {
           ignoreURLParametersMatching: [/^utm_/, /^fbclid$/, /^category$/, /^archivePage$/],
           // Keep cached pages, but let missing URLs reach the server's real 404.
           navigateFallback: undefined,
+          // Folio header links can omit the trailing slash. Keep normal
+          // server redirects online. Offline, only redirect a bookmark if
+          // its directory index actually exists in the installed cache.
+          runtimeCaching: [{
+            urlPattern: ({ request, url, sameOrigin }) =>
+              sameOrigin && request.mode === "navigate" && /\/[^/.]+$/.test(url.pathname),
+            handler: async ({ request, url }) => {
+              try {
+                return await fetch(request);
+              } catch (error) {
+                const directory = new URL(url.href);
+                directory.pathname += "/";
+                const index = new URL("index.html", directory);
+                if (!await caches.match(index.href, { ignoreSearch: true })) throw error;
+                return Response.redirect(directory.href, 302);
+              }
+            },
+          }],
         },
       }),
     ],

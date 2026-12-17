@@ -21,11 +21,21 @@ export async function verifyWorker(browser, site) {
     });
     assert.equal(state.scope, home);
     assert.ok(state.reader, "reading chunk missing from the offline cache");
+    const online = await page.goto(home + "guide");
+    assert.equal(online.status(), 200);
+    assert.equal(page.url(), home + "guide/");
+    const unknown = await page.goto(home + "unknown-bookmark");
+    assert.equal(unknown.status(), 404, "an unknown extensionless URL must reach the server");
     const bad = await page.goto(home + "missing-with-worker/");
     assert.equal(bad.status(), 404, "worker redirected an unknown page");
     await page.locator(".not-found-page").waitFor();
 
     await context.setOffline(true);
+    const bookmark = await page.goto(home + "guide/configuration/model-settings?utm_source=bookmark");
+    assert.equal(bookmark.status(), 200);
+    assert.ok(bookmark.fromServiceWorker());
+    assert.equal(page.url(), home + "guide/configuration/model-settings/?utm_source=bookmark");
+    await page.locator('main [id="完成第一次聊天"]').waitFor();
     for (const path of ["guide/configuration/model-settings/", "blogs/archive/page/2/", "blogs/?category=工程现场", ""]) {
       const result = await page.goto(home + path);
       assert.equal(result.status(), 200);
@@ -55,7 +65,7 @@ export async function verifyWorker(browser, site) {
     await page.keyboard.press("Control+k");
     await page.locator(".search-input").fill("知屿");
     await page.locator(".search-result").first().waitFor();
-    console.log(`PASS worker scope, real 404, offline reading, archive, home and search (${state.pages} HTML files)`);
+    console.log(`PASS worker scope, real 404, offline bookmarks, reading, archive, home and search (${state.pages} HTML files)`);
   } finally {
     await context.close();
   }
