@@ -1,0 +1,50 @@
+{
+  "browser": "156.0.8078.79",
+  "dir": "public",
+  "items": [
+    {
+      "path": "blog-assets/ubuntu-hyperv-tailscale-docker/vm-settings.svg",
+      "embedded": 0,
+      "sha256": "2086ad96780cd5c8dcf45aab17a6e5b776c54e5c67bfc326b33dd6364feb5d32",
+      "size": 1643,
+      "decode": true,
+      "width": 882,
+      "height": 619,
+      "visible": 545958,
+      "different": true
+    },
+    {
+      "path": "images/guide/enterprise-overview.svg",
+      "embedded": 0,
+      "sha256": "cae38f1773dd47a0dcba8117f5eb1430850ecd478c5d5fda0e8ff4a750b9a946",
+      "size": 142687,
+      "decode": true,
+      "width": 1366,
+      "height": 815,
+      "visible": 1113290,
+      "different": true
+    },
+    {
+      "path": "images/guide/enterprise-overview.svg",
+      "embedded": 1,
+      "sha256": "acbd66a5d3953718424c309802362debe0c532a19504eda57782e5a625e59c33",
+      "size": 106784,
+      "decode": true,
+      "width": 1366,
+      "height": 815,
+      "visible": 1113290,
+      "different": true
+    },
+    {
+      "path": "images/product/mira-chat-workspace.webp",
+      "embedded": 0,
+      "sha256": "fcf2fb5bef0e1c0d68d91c7cbfc623369fe6fc5c06a880f6b36b369fb9f14c50",
+      "size": 94782,
+      "decode": true,
+      "width": 1452,
+      "height": 761,
+      "visible": 1104972,
+      "different": true
+    }
+  ]
+}

@@ -1,23 +1,45 @@
 ---
 title: 更新日志
-description: Mira Desktop 最新正式 Release 为 v0.105.0；官网仅推荐 Electron 下载，保留历史发布记录。
+description: Mira Desktop v0.107.1 与 Mira Mobile v0.5.2 正式安装包、近期更新和各平台的历史发布记录。
 group: 现状与方向
 order: 19
 ---
 
 # 更新日志
 
-> 这里是 Mira Desktop 面向用户的发布摘要。正式版本事实以 [Desktop CHANGELOG](https://github.com/uichat-mira/mira-desktop/blob/prod/CHANGELOG.md) 和 [GitHub Releases](https://github.com/uichat-mira/mira-desktop/releases) 为准。
+## 当前版本
+
+截至 2026 年 12 月 17 日，桌面正式版为 [v0.107.1](https://github.com/uichat-mira/mira-desktop/releases/tag/v0.107.1)，手机正式版为 [v0.5.2](https://github.com/uichat-mira/mira-mobile/releases/tag/v0.5.2)。想了解 Pi Durable、知屿或 Mobile 开发版附件，请看[当前实现快照](/guide/status/current/)。
+
+## v0.107.1 · 已正式发布
+
+2026 年 11 月 26 日发布。桌面远程 MCP 服务采用 `2026-07-28` 协议版本，远端可调用范围限于符合条件的桌面核心能力。云端远程工作空间和执行状态按会话线程管理。[三个平台的构建与发布检查](https://github.com/uichat-mira/mira-desktop/actions/runs/45803121927)已通过。远程调用前请先核对客户端的协议兼容性和 Host 授权。
+
+从 [Mira Desktop](/mira/#desktop) 或 [v0.107.1 发布页](https://github.com/uichat-mira/mira-desktop/releases/tag/v0.107.1)选择安装包。Windows 用 Electron Setup（EXE），Mac 请在「关于本机」确认芯片，Apple 芯片选 arm64 DMG，Intel 处理器选 Intel DMG。扩展名为 `.blockmap` 的文件用于更新，无需手动安装。
+
+## 其他近期正式版本
+
+| Desktop | 发布日期 | 主要变化 |
+| --- | --- | --- |
+| [v0.107.0](https://github.com/uichat-mira/mira-desktop/releases/tag/v0.107.0) | 2026 年 11 月 24 日 | 直连配对改用 Tailscale。桌面登录 Mira Cloud 时停用直连。新增 Apple Silicon 原生 DMG。 |
+| [v0.106.2](https://github.com/uichat-mira/mira-desktop/releases/tag/v0.106.2) | 2026 年 11 月 21 日 | 被撤销的云设备可重新登记。Pi Loop 成为默认智能体运行时。 |
+| [v0.106.1](https://github.com/uichat-mira/mira-desktop/releases/tag/v0.106.1) | 2026 年 11 月 17 日 | 修复随 Electron 安装包分发的 Node 后端原生模块兼容问题。 |
+
+v0.106.0 有代码标签，Windows 封装失败后未发布公开安装包。该问题在 v0.106.1 修复，详见[桌面发布记录](https://github.com/uichat-mira/mira-desktop/blob/prod/CHANGELOG.md)。
+
+## Mira Mobile v0.5.2
+
+2026 年 12 月 1 日发布。[正式版](https://github.com/uichat-mira/mira-mobile/releases/tag/v0.5.2)提供 Android 签名 APK 和 SHA-256 校验文件。手机可以独立配置模型，也能[回连在线桌面](/guide/configuration/mobile-remote-access/)继续同一条会话。
+
+[Mira Mobile](/guide/about/mobile/) 的 iOS 真机 IPA 来自[开发渠道](https://github.com/uichat-mira/mira-mobile/releases/tag/v0.5.8-dev)，需自行签名后侧载。模拟器压缩包只能用于模拟器。v0.5.2 正式发布页没有 iOS 安装包。
 
 ## v0.105.0 · 已正式发布
 
-2026 年 10 月 22 日发布。正式发布包与更新内容以 [v0.105.0 GitHub Release](https://github.com/uichat-mira/mira-desktop/releases/tag/v0.105.0) 为准；本站不根据未经核验的版本差异补写功能说明。
+2026 年 10 月 22 日发布。以下各节保留当时的桌面功能、验证和平台记录。需要安装当前版本时，请查看[最新正式发布](https://github.com/uichat-mira/mira-desktop/releases/latest)。
 
 ### 当前官网下载政策
 
-Windows 统一推荐 **Electron Setup（EXE）**，macOS Intel 继续提供 Electron DMG（尚未进行 Apple Developer ID 签名及公证）。首页下载菜单保留 GitHub 与 Cloudflare R2 镜像来源，不再提供 Tauri 安装包入口。
-
-请注意：v0.105.0 发布于 Tauri 退役之前，因此其历史 GitHub Release 中仍包含 Tauri NSIS 安装资产。2026 年 10 月 31 日，Desktop [DSK-011 / PR #445](https://github.com/uichat-mira/mira-desktop/pull/445) 已将 Tauri 从 **dev 开发主线**退役；这不表示 v0.105.0 的已发布二进制包被重新构建，也不表示旧 Release 文件已经删除。未来正式发布沿 Electron-only 构建链交付。
+当前桌面下载入口仅提供 Electron 安装包。历史 v0.105.0 发布页仍保留 Tauri NSIS 文件。2026 年 10 月 31 日，Desktop 在[开发分支移除 Tauri](https://github.com/uichat-mira/mira-desktop/pull/445)，之前已发布的安装包不受影响。
 
 [查看 v0.105.0 GitHub Release](https://github.com/uichat-mira/mira-desktop/releases/tag/v0.105.0) · [查看 0.104.0 → 0.105.0 代码差异](https://github.com/uichat-mira/mira-desktop/compare/v0.104.0...v0.105.0)
 
@@ -161,5 +183,6 @@ Intel macOS Electron 已经在真实 `darwin-x64` 环境完成一轮完整验证
 ## 更多版本与源码
 
 - [Mira Desktop 完整更新日志](https://github.com/uichat-mira/mira-desktop/blob/prod/CHANGELOG.md)
-- [所有正式 GitHub Releases](https://github.com/uichat-mira/mira-desktop/releases)
+- [Desktop 全部发布记录](https://github.com/uichat-mira/mira-desktop/releases)
+- [Mobile 正式版与预发布记录](https://github.com/uichat-mira/mira-mobile/releases)
 - [v0.101.0 → v0.102.0 代码差异](https://github.com/uichat-mira/mira-desktop/compare/v0.101.0...v0.102.0)

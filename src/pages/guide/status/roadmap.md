@@ -1,6 +1,6 @@
 ---
 title: 下一段路
-description: UIChat Mira 当前阶段的工程优先级、计划边界与完成判断。
+description: 从桌面对话、知屿到手机和云端，哪些已有开发实现，哪些还要在真实任务里验证，哪些属于未来规划。
 group: 现状与方向
 order: 18
 ---
@@ -9,134 +9,64 @@ order: 18
 
 ## 文档范围
 
-本页记录从当前代码和已知缺陷出发的近期工程方向。
+一份手稿在桌面写到一半，出门后能不能接着改？今天，只要电脑保持在线、手机有权限打开原会话，就可以[连接 Mira Desktop](/guide/configuration/mobile-remote-access/)继续工作。让同一个个人智能体常驻云端，从不同渠道接续任务，未来还可以嵌入第三方应用，这是 [Oh My Mira!](/mira/#oh-my-mira) 的方向。
 
-这里的内容属于计划和优先级，不代表已经交付。当前能力见：[当前实现快照](/guide/status/current)。
+本页按 2026 年 12 月 17 日的开发代码和公开问题记录整理。正式版请查[更新日志](/guide/status/changelog/)，各项方向没有在这里承诺发布日期。
 
 ## 当前阶段
 
-从 2026 年 8 月开始，Mira 进入**功能稳定迭代阶段**。
+| 工作 | 已能核对的实现 | 仍需核对的结果 |
+| --- | --- | --- |
+| 桌面智能体 | 开发版由 Pi Durable 执行，UChat 呈现任务过程 | [真实模型任务和打包验证](https://github.com/uichat-mira/mira-desktop/issues/590)、[长消息与窄屏体验](https://github.com/uichat-mira/mira-desktop/issues/652) |
+| 知屿 | 集合索引、全文与向量检索、独立 MCP 服务 | [内置 MCP 接入](https://github.com/uichat-mira/mira-desktop/issues/661)、[智能体检索和原文引用](https://github.com/uichat-mira/mira-desktop/issues/662) |
+| 手机附件 | Mobile 开发版区分本地、桌面和云端会话 | [远程文件能力和真机检验](https://github.com/uichat-mira/mira-mobile/issues/464) |
+| 云端应用 | Mobile 开发版可单独授权烤派（Cloud Pi），界面显示「云 Pi」 | [由 Mira ID 的授权目录统一呈现应用](https://github.com/uichat-mira/mira-mobile/issues/484)仍要对照实际版本 |
 
-阶段目标：
-
-```text
-先确认已有能力真实可用
-→ 修复合同漂移和失败路径
-→ 建立回归保护
-→ 再增加小步、可验证的新能力
-```
-
-当前不以扩大 Agent Graph、增加更多概念层或重做大型 UI 为主要目标。
+烤派有独立的[部署记录](https://github.com/uichat-mira/cloud-pi/issues/137#issuecomment-7755978476)。它能运行的任务、手机能连接的桌面，以及规划中的 Oh My Mira! 要分别看待。
 
 ## 优先级
 
-| 优先级 | 方向 | 当前问题 | 完成判断 |
-| --- | --- | --- | --- |
-| P0 | Agent 恢复与终止语义 | recoverable recovery exhausted 与 settled C contract 不一致 | 恢复耗尽进入 guarded answer；terminal failure 保持 failed 且不 Generate |
-| P0 | Exact Approval Identity | core matcher 尚未使用完整 `toolId + toolCallId + inputHash` | 参数或调用身份变化后不能复用旧批准 |
-| P0 | 已有功能真实验收 | 页面存在不等于 Runtime Ready | 关键入口具备可重复 Smoke / E2E 与失败诊断 |
-| P1 | Evidence 与 Artifact | 局部结果容易被提前解释为整体完成 | Evidence 来源清楚，Artifact 可访问，未完成项显式返回 |
-| P1 | Tool / Skill 稳定性 | 动态工具、SubAgent 和私有 Runtime 边界仍需回归保护 | Public Surface、Exposure、Approval 和 Child 边界有稳定测试 |
-| P1 | Provider 兼容与失败语义 | 多 Provider 协议差异可能被隐藏 | 连接、模型能力、请求失败和降级状态可诊断 |
-| P1 | MicroApp 成熟度 | 产品入口、Definition、Runtime 和 Agent Access 容易混淆 | 每项能力有独立状态、验证和非目标说明 |
-| P2 | 发布与迁移 | 桌面升级、备份和恢复仍需持续收稳 | 安装、升级、备份、迁移和回滚路径可验证 |
-| P2 | 可观测与评测 | 优化缺少统一对照 | 固定数据集、Trace 和指标能够复现变化影响 |
+试用新版本时，建议优先确认日常依赖的三件事。
+
+1. 原来的对话和资料能否打开，新消息能否得到所选模型的回复。
+2. 授权能否限制操作范围，拒绝和撤销后是否真正生效。
+3. 任务中断后能否看清已经做了什么，最终文件、网页变化或引用是否可查。
+
+下面的场景可用来判断一次试用是否达到你的要求。
 
 ## Agent 稳定工作
 
-近期 Agent 工作聚焦：
+让智能体在测试目录里读取两份材料，整理为一个文件。查看 UChat 里的工具活动、子任务与审批，最后打开文件核对内容。子任务返回、生成了一段文字和文件实际写好是三件不同的事。
 
-- 修复已确认的终止合同漂移；
-- 稳定 waiting approval 和 checkpoint resume；
-- 减少 Planner 提前回答和局部 completed 误判；
-- 验证 Skill-owned SubAgent 完成后不被 Main Planner 重做；
-- 保护单层委派和禁止递归委派；
-- 完善失败、Requirement、Evidence 和最终交付的一致性。
-
-当前不主动重开：
-
-- Agent V2；
-- 通用 DAG Scheduler；
-- 开放式多 Agent 编排；
-- 并发 Tool Fan-out 主链；
-- 长期记忆大系统。
+如果遇到轮次耗尽、回复被截断或重启后无法继续，请记录最后一次成功的操作和仍缺少的产物。相关进度见[智能体执行连续性与结果交付](https://github.com/uichat-mira/mira-desktop/issues/623)。
 
 ## Tool 与 Harness 稳定工作
 
-近期 Tool 工作聚焦：
-
-- exact Invocation Identity；
-- Public Surface 和 Runtime Registry 的一致性；
-- `<=20` 全量暴露、`>20` 排名前 20 的回归保护；
-- Workspace、Network、Approval 和 Artifact 的真实执行边界；
-- GitHub、Mail、Browser、External Expert 和 External MCP 的动态可用性；
-- Tool Result 到 Evidence 的稳定投影。
-
-不通过增加正则或隐藏工具来替代 Schema、Availability 和 Policy。
+先用只读任务检查工具能看到哪些内容，再在测试环境验证写入和拒绝。对于触界，先选择「仅观察」，再按需切换到「操作前确认」。若网页提交后断线，先检查目标页面是否已发生变化。对 MCP 工具，还要看断开服务或撤回权限后旧调用能否被阻止。
 
 ## MicroApp 稳定工作
 
-每项 MicroApp 或 Studio 单独推进：
-
-1. 产品入口可用；
-2. Runtime / Provider 状态可检测；
-3. Task / Job 状态明确；
-4. 失败可诊断；
-5. Artifact 可验证；
-6. Agent 或 Integration 接入有明确合同；
-7. Smoke / E2E 可重复。
-
-不会为了“统一”而强行把所有 Studio 塞进 strict MicroAppDefinition Invoke。
+分别测试图像、语音等工作台。记录所选服务、任务状态和生成文件能否重新打开。如果要从外部平台调用，还需确认该版本有相应绑定。正式版的[企业微信问答](/guide/product/enterprise-integrations/)依赖原知识库，开发版已移除这条路径。
 
 ## Provider 与模型
 
-近期方向：
-
-- 保持多 Provider 和 OpenAI-compatible 基础路径；
-- 明确火山等非标准协议的独立适配；
-- 完善 Chat、Task、Embedding、Rerank、Voice 和 Image 能力画像；
-- 不把连接存在解释为所有模型能力均可用；
-- 改善同步、超时、限流和错误归一化。
+升级前记下使用的协议、地址和模型 ID，妥善保存凭据。开发版需重新核对接入商和主模型，辅助模型另行绑定。先测试一轮文字问答，再测试自己需要的图片、工具或摘要。详见[首次配置](/guide/configuration/model-settings/)。
 
 ## 知识与评测
 
-近期方向：
-
-- 保护文档解析、Chunk、索引和检索链；
-- 使用真实问题和固定数据集验证变化；
-- 让 Evaluation 覆盖 Provider、知识、Prompt 和 Agent 改动；
-- 区分检索命中、回答质量和业务正确性；
-- 保留来源、版本和运行参数。
+选一份可以公开的短文，准备一个有明确答案的问题。先检索并打开原文，修改短文后重新建立索引，检查新结果能否定位到新版本，旧引用会不会误指改过的段落。再核对智能体能否在获准范围内引用材料。旧知识库的评测分数和知屿的离线检索结果应分别保留。
 
 ## 桌面交付
 
-持续完善：
-
-- Electron 单一桌面壳的安装、升级与跨平台发布验证（Tauri 已从 `dev` 退役）；
-- 安装包和更新；
-- SQLite Migration；
-- 本地 Runtime 与资源打包；
-- Artifact 清理；
-- 数据备份与迁移；
-- Windows 平台诊断；
-- Web 独立运行边界。
+升级前备份资料，按操作系统和芯片选择安装包。安装后重启应用，核对历史会话、模型回复和本地文件。常用手机接续工作时，再用原会话测试一次发送、重连和权限撤回。桌面与手机请分别记录版本和下载渠道。
 
 ## 进入 Current 的条件
 
-计划能力只有同时满足以下条件，才进入当前实现文档：
-
-- 有真实产品入口；
-- 有明确 Runtime 和状态持有者；
-- 有失败语义；
-- 有代码锚点；
-- 有重复验证或回归测试；
-- 文档明确已实现和未实现部分；
-- 不依赖施工线程口头结论。
+[当前实现快照](/guide/status/current/)用具体提交标明开发能力、适用入口和限制。发布记录另外核对版本标签与可下载文件。涉及真机、远端服务和真实模型的结论，需要能对应到当时的设备、账号权限、运行条件和实际结果。
 
 ## 相关文档
 
-- [当前实现快照](/guide/status/current)
-- [Agent 当前运行真相](/api/architecture/agent)
-- [Harness 与工具边界](/api/architecture/harness)
-- [MicroApps 与独立 Runtime](/api/architecture/microapps)
-- [开发与验证](/api/engineering/development)
+- [智能体运行时](/api/architecture/agent/)
+- [工具执行与审批](/api/architecture/harness/)
+- [微应用的运行方式](/api/architecture/microapps/)
+- [开发与验证](/api/engineering/development/)
