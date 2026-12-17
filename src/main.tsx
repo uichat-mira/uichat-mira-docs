@@ -12,15 +12,12 @@ import "@fontsource/cormorant-garamond/600.css";
 import "@fontsource/jetbrains-mono/400.css";
 import "@fontsource/jetbrains-mono/500.css";
 import App from "./App";
-import ReleaseDownloadEnhancer from "./components/ReleaseDownloadEnhancer";
 import "./claude.theme.css";
 import "./tailwind.css";
 import "./styles.css";
-import "./release-download.css";
 import "./portal/portal.css";
 import "./portal/navigation.css";
-import "./mobile-landing.css";
-import "./about-landing.css";
+import "./portal/channel.css";
 import "./blog-list.css";
 import "./markdown.css";
 import "./blog-detail.css";
@@ -54,7 +51,6 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
     <React.StrictMode>
       <BrowserRouter basename={buildBase}>
         <App />
-        <ReleaseDownloadEnhancer />
       </BrowserRouter>
     </React.StrictMode>
   </>,

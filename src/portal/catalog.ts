@@ -54,10 +54,10 @@ export const navigation: FolioNavigationItem[] = [
     },
     children: [
       { label: "Mira Desktop", href: "/mira/#desktop", description: "在电脑上开始一段对话", group: "产品", icon: "terminal" },
-      { label: "Mira Mobile", href: "/guide/about/mobile/", description: "独立使用，或接回桌面会话", group: "产品", icon: "link" },
+      { label: "Mira Mobile", href: "/guide/about/mobile/#mobile", description: "独立使用，或接回桌面会话", group: "产品", icon: "link" },
       { label: "Oh My Mira!", href: "/mira/#oh-my-mira", description: "未来的云端个人智能体", group: "产品", icon: "sparkles" },
       { label: "下载 Mira", href: "/mira/#download", description: "桌面和手机安装包", group: "开始使用", icon: "archive" },
-      { label: "第一次对话", href: "/guide/configuration/model-settings/", description: "接入模型，收到第一条回复", group: "开始使用", icon: "book" },
+      { label: "第一次对话", href: "/guide/configuration/model-settings/#文档范围", description: "接入模型，收到第一条回复", group: "开始使用", icon: "book" },
       { label: "更新日志", href: "/guide/status/changelog/", description: "按版本查看变化", group: "开始使用", icon: "file" },
     ],
   },

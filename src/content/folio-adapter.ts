@@ -83,8 +83,7 @@ function inferDocAuthors(
   }
 
   return {
-    author: ["tomz"],
-    writingMode: "authored",
+
   };
 }
 
@@ -133,8 +132,10 @@ export function compareDocs(a: Doc, b: Doc): number {
   );
 }
 
-const specialDocs = [
+const specialDocs: Doc[] = [
   {
+    id: mobileLandingMeta.path,
+    type: "doc",
     path: mobileLandingMeta.path,
     title: mobileLandingMeta.title,
     description: mobileLandingMeta.description,
@@ -144,18 +145,17 @@ const specialDocs = [
     data: {},
     date: undefined,
     tags: ["Mobile", "Android", "iOS"],
-    cover: "/images/product/mira-hero-desktop-mobile.svg",
+    cover: "/images/portal/devices-1200.webp",
     body: mobileLandingSearchText,
     root: mobileLandingMeta.root,
     directory: mobileLandingMeta.directory,
     nav: undefined,
     merge: undefined,
     mergeIndex: false,
-    author: ["tomz"],
-    writingMode: "authored",
+
     headings: [],
     directoryHeadings: [],
-  } as unknown as Doc,
+  },
 ];
 
 const parsedDocs = [

@@ -65,10 +65,8 @@ import { Header } from "./portal/Header";
 import { Home } from "./portal/Home";
 import { navigation as navItems, organization, siteConfig } from "./portal/catalog";
 import { SearchDialog } from "./portal/Search";
-import MobileLandingPage from "./pages/MobileLandingPage";
-import AboutLandingPage from "./pages/AboutLandingPage";
+import { portalPages } from "./portal/pages";
 import { mobileLandingMeta } from "./content/mobile-landing";
-import { aboutLandingMeta } from "./content/about-landing";
 
 type SiteArea = {
   key: string;
@@ -144,8 +142,8 @@ const siteTitle = organization.name;
 
 function pageMeta(path: string) {
   if (path === "/") return { title: organization.motto, description: organization.description };
-  if (path === aboutLandingMeta.path) return aboutLandingMeta;
-  if (path === mobileLandingMeta.path) return mobileLandingMeta;
+  const portal = portalPages.find((page) => page.path === path);
+  if (portal) return portal;
   const archive = archivePages.find((number) => blogArchivePath(number) === path);
   if (archive) return {
     title: archive === 1 ? BLOG_ARCHIVE_LABEL : BLOG_ARCHIVE_LABEL + " · 第 " + archive + " 页",
@@ -370,14 +368,9 @@ function RoutedApp() {
       />
       <Routes>
         <Route path="/" element={<Home posts={blogDocsNewestFirst.slice(0, 3)} />} />
-        <Route
-          path={mobileLandingMeta.path}
-          element={<MobileLandingPage footer={null} />}
-        />
-        <Route
-          path={aboutLandingMeta.path}
-          element={<AboutLandingPage footer={null} />}
-        />
+        {portalPages.map(({ path, Page }) => (
+          <Route key={path} path={path} element={<Page />} />
+        ))}
         <Route element={<DocsLayout />}>
           <Route path="/guide/sitemap" element={<DocPage path="/guide/sitemap" />} />
           {siteAreas.map((area) => (

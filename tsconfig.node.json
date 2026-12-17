@@ -22,10 +22,18 @@
     "src/content/document-links.ts",
     "src/content/mobile-landing.ts",
     "src/pages/MobileLandingPage.tsx",
-    "src/content/about-landing.ts",
     "src/content/authors.ts",
     "src/site.config.ts",
     "src/portal/Home.tsx",
-    "src/portal/catalog.ts"
+    "src/portal/catalog.ts",
+    "src/pages/AboutLandingPage.tsx",
+    "src/portal/Channel.tsx",
+    "src/portal/Engineering.tsx",
+    "src/portal/Mira.tsx",
+    "src/portal/Ecosystem.tsx",
+    "src/portal/Create.tsx",
+    "src/portal/Downloads.tsx",
+    "src/portal/releases.ts",
+    "src/portal/pages.ts"
   ]
 }

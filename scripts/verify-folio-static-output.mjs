@@ -98,7 +98,22 @@ const legacyDocRoots = [
 visibleRoutes.add("/guide");
 visibleRoutes.add("/api");
 visibleRoutes.add("/guide/about/mobile");
-visibleRoutes.add("/about");
+const portalPages = new Map([
+  ["/about", ["关于 UIChat Mira", "Tomz Dang", "tzt2026", "Mira", "知薇", "AI", "fair-work"]],
+  ["/mira", ["Desktop 正式版", "Mobile 正式版", "Mobile 开发版", "Apple Silicon", "Intel", "Oh My Mira!", "未来规划"]],
+  ["/ecosystem", ["穿云", "Folio", "狐邮", "观澜", "拾言", "Mira ID", "由 UIChat Mira 开发"]],
+  ["/engineering", ["牛马", "审查员", "中央厂务室", "号脉", "烤派", "Cloud Pi", "规范与协作机制", "/issues/366", "/pull/367", "v0.5.2"]],
+  ["/create", ["实验室", "技术原型", "研究与观点", "开源技能", "工程实践", "成员独立作品"]],
+]);
+for (const [route, required] of portalPages) {
+  visibleRoutes.add(route);
+  const file = routeFile(route);
+  if (!existsSync(file)) continue;
+  const html = readFileSync(file, "utf8");
+  for (const value of required) {
+    if (!html.includes(value)) failures.push(`频道 ${route} 缺少 ${value}`);
+  }
+}
 
 const legacyMobileMarkdown = resolve(pagesRoot, "guide/about/mobile.md");
 if (existsSync(legacyMobileMarkdown)) {
@@ -164,7 +179,7 @@ if (!existsSync(aboutLandingPath)) {
   failures.push("缺少 Mira Organization 关于页静态页面");
 } else {
   const html = readFileSync(aboutLandingPath, "utf8");
-  if (!html.includes("我们在做 Mira，也在公开它是怎样被做出来的。")) {
+  if (!html.includes("关于 UIChat Mira")) {
     failures.push("Mira Organization 关于页缺少主标题");
   }
   if (!html.includes("People are not infrastructure.")) {
@@ -188,10 +203,10 @@ if (!existsSync(mobileLandingPath)) {
   if (!html.includes("Mira，跟你一起出门。")) {
     failures.push("Mira Mobile landing page 静态页面缺少主标题");
   }
-  if (!html.includes('class="mobile-landing-phone"')) {
+  if (!html.includes('class="portal-art"') || !html.includes('images/portal/devices-')) {
     failures.push("Mira Mobile landing page 缺少手机界面视觉");
   }
-  if (!html.includes("DESKTOP HOST CONNECTED")) {
+  if (!["Desktop Host", "独立模式", "原来", "Relay", "授权", "Mira Cloud"].every((word) => html.includes(word))) {
     failures.push("Mira Mobile landing page 缺少 Desktop Host 连接语义");
   }
 }
@@ -200,6 +215,8 @@ const requiredHomeAssets = [
   "images/portal/mira.webp",
   "images/portal/studio-720.webp", "images/portal/studio-1440.webp",
   "images/portal/devices-600.webp", "images/portal/devices-1200.webp",
+  "images/portal/craft-540.webp", "images/portal/craft-1080.webp",
+  "images/portal/delivery-540.webp", "images/portal/delivery-1080.webp",
 ];
 for (const asset of requiredHomeAssets) {
   const file = resolve(distRoot, asset);
@@ -329,12 +346,13 @@ verifyDocumentShell(claudeRoute, "Claude");
 const mobilePath = mobileLandingPath;
 if (existsSync(mobilePath)) {
   const html = readFileSync(mobilePath, "utf8");
-  if (!html.includes('class="mobile-landing-section"')) {
+  if (!/<section class="channel-row" id="desktop-host">/.test(html) ||
+      !html.includes('id="standalone"') || !html.includes('id="download"')) {
     failures.push("Mira Mobile 静态页缺少产品 section");
   }
   if (
-    html.includes("&lt;section class=&quot;mobile-landing-section&quot;") ||
-    html.includes("<pre><code>&lt;section class=\"mobile-landing-section\"")
+    html.includes("&lt;section class=&quot;channel-row&quot;") ||
+    html.includes("<pre><code>&lt;section class=\"channel-row\"")
   ) {
     failures.push("Mira Mobile 静态页把产品 section 泄漏成了源码代码块");
   }

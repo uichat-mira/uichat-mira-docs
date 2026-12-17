@@ -23,13 +23,7 @@ import {
   type FolioStaticRoute,
 } from "@uichat-mira/folio/vite";
 import { mobileLandingMeta } from "./src/content/mobile-landing";
-import MobileLandingPage from "./src/pages/MobileLandingPage";
-import {
-  aboutLandingMeta,
-  aboutOrganizationLinks,
-  aboutPrinciples,
-  aboutProjects,
-} from "./src/content/about-landing";
+import { portalPages } from "./src/portal/pages";
 import {
   MIRA_AUTHORS,
   MIRA_AUTHOR_KEYS,
@@ -309,13 +303,6 @@ function areaBody(
   return `${staticSiteHeader(context)}<div class="docs-app seo-static-docs-app"><div class="docs-shell">${main}</div></div>`;
 }
 
-function aboutLandingBody(context: FolioStaticBuildContext): string {
-  const projects = aboutProjects.map((project, index) => `<a class="about-project-card" href="${folioEscapeHtml(project.href)}"><span>${String(index + 1).padStart(2, "0")}</span><h3>${folioEscapeHtml(project.name)}</h3><strong>${folioEscapeHtml(project.role)}</strong><p>${folioEscapeHtml(project.description)}</p></a>`).join("");
-  const principles = aboutPrinciples.map((item, index) => `<article><span>${String(index + 1).padStart(2, "0")}</span><div><h3>${folioEscapeHtml(item.title)}</h3><p>${folioEscapeHtml(item.description)}</p></div></article>`).join("");
-  const main = `<main class="about-landing-page seo-static-content"><section class="about-hero"><div class="wrap"><span class="about-kicker">MIRA ORGANIZATION</span><h1>我们在做 Mira，也在公开它是怎样被做出来的。</h1><p>${folioEscapeHtml(aboutLandingMeta.description)}</p><p><a href="${folioEscapeHtml(aboutOrganizationLinks.github)}">GitHub Organization</a> · <a href="${folioEscapeHtml(aboutOrganizationLinks.controlRoom)}">Control Room</a></p></div></section><section class="about-section"><div class="wrap"><h2>一个组织，不是一只越来越大的仓库。</h2><div class="about-project-grid">${projects}</div></div></section><section class="about-section"><div class="wrap"><h2>把能力做大，但把责任边界写清楚。</h2><div class="about-principle-list">${principles}</div></div></section><section id="fair-work" class="about-section"><div class="wrap"><h2>People are not infrastructure.</h2><p>人不是基础设施。</p><p><a href="${folioEscapeHtml(aboutOrganizationLinks.fairWork)}">阅读 Mira 公平劳动声明</a></p></div></section></main>`;
-  return `${staticSiteHeader(context)}${main}`;
-}
-
 function notFoundBody(context: FolioStaticBuildContext): string {
   const main = `<main class="doc-main seo-static-content"><div class="doc-not-found"><h1>这条路径没有内容</h1><p>页面可能已经移动、被删除，或者地址输入有误。</p><a class="btn btn-primary" href="${docHref("/", context)}">返回首页</a></div></main>`;
   return `${staticSiteHeader(context)}${main}`;
@@ -434,15 +421,23 @@ function routes(context: FolioStaticBuildContext): FolioStaticRoute[] {
       type: "website",
       jsonLd: homepageJsonLd(context),
     },
-    {
-      path: aboutLandingMeta.path,
-      title: aboutLandingMeta.title,
-      description: aboutLandingMeta.description,
-      body: aboutLandingBody(context),
+    ...portalPages.map(({ path, title, description, Page }): FolioStaticRoute => ({
+      path, title, description,
+      body: staticSiteHeader(context) + renderStatic(createElement(Page), context),
       type: "website",
-      image: "/mira-logo.png",
-      jsonLd: websiteJsonLd(context, aboutLandingMeta.path),
-    },
+      jsonLd: {
+        "@context": "https://schema.org",
+        "@type": path === "/about" ? "AboutPage" : path === "/mira" ? "SoftwareApplication" : "WebPage",
+        name: path === "/mira" ? "Mira" : title,
+        description,
+        url: folioAbsoluteRouteUrl(context.config.siteUrl || "", context.base, path),
+        publisher: { "@type": "Organization", name: organization.name, sameAs: organization.github },
+        ...(path === "/mira" ? {
+          applicationCategory: "ProductivityApplication",
+          operatingSystem: ["Windows", "macOS", "Android"],
+        } : {}),
+      },
+    })),
   ];
 
   const roots = [
@@ -489,26 +484,6 @@ function routes(context: FolioStaticBuildContext): FolioStaticRoute[] {
       body: `${staticSiteHeader(context)}<div class="docs-app blog-app seo-static-docs-app"><div class="docs-shell blog-shell"><main class="doc-main blog-main"><div class="blog-list-page"><h1>${heading}</h1><p><a href="${docHref("/blogs", context)}">返回博客</a></p><section class="blog-archive-section"><div class="blog-archive-list">${rows}</div>${pager}</section></div></main></div></div>`,
     });
   }
-
-  result.push({
-    path: mobileLandingMeta.path,
-    title: mobileLandingMeta.title,
-    description: mobileLandingMeta.description,
-    body: staticSiteHeader(context) + renderToStaticMarkup(createElement(MobileLandingPage, { footer: null })),
-    type: "website",
-    image: "/images/product/mira-hero-desktop-mobile.svg",
-    jsonLd: {
-      "@context": "https://schema.org",
-      "@type": "WebPage",
-      name: mobileLandingMeta.title,
-      description: mobileLandingMeta.description,
-      url: folioAbsoluteRouteUrl(
-        context.config.siteUrl || "",
-        context.base,
-        mobileLandingMeta.path,
-      ),
-    },
-  });
 
   for (const doc of docs) {
     const { previous, next } = siblingDocs(doc, docs);
