@@ -1,6 +1,6 @@
 ---
 title: Chat 与 UChat Runtime
-description: Thread、Message、request-only context、Normal / RAG / Agent 路由、持久化、取消和媒体扩展的当前实现边界。
+description: 追踪 UChat 发送、Pi Durable 任务关联、断流恢复和历史消息的持久化边界，对照正式版的原知识库路径。
 group: 架构
 order: 7
 ---
@@ -9,429 +9,171 @@ order: 7
 
 ## 文档范围
 
-本页说明 Mira 当前 Chat 的状态所有权和调用链。重点不是页面长什么样，而是：
-
-- Thread 保存什么；
-- Message 何时持久化；
-- Normal、RAG 和 Agent 如何分流；
-- UChat core、UI 和 desktop integration 如何分层；
-- Role、Summary、附件与媒体在哪一层生效；
-- Stop、Edit 和 Delete 的真实语义。
-
-主项目最终核验依据是 `docs/CHAT_CURRENT_TRUTH.md`。
+回答在桌面端出现后，怎样知道它已保存？Agent 流断开后，能否安全重试？本页从 UChat 的状态、服务端记录和原生执行三处追踪一次发送。默认说明 [Desktop 开发版 4c54b55](/guide/status/current)，正式版 v0.107.1 的差异单独标明。
 
 ## 总体结构
 
+| 要核对的问题 | 应查看的记录 |
+| --- | --- |
+| 正在输入或显示什么 | UChat 内存中的草稿、上传状态、流式内容 |
+| 重开后还能看到什么 | SQLite 的 `threads`、`messages` 及相关媒体 |
+| 任务由谁发起、属于哪次回答 | `agent_runs` 中的用户、Thread 和消息关联 |
+| 工具调用与审批进行到哪里 | Pi Durable 的原生会话、回执及对外公开的运行状态 |
+
+### 一次发送的路径
+
 ```text
-UChat Core / UI
-→ Desktop Chat Integration
-→ Thread REST + Attachment REST + Chat SSE
-→ Request Context Assembly
-→ Normal Chat | RAG Pipeline | Agent Runtime
-→ Message / AgentRun / ChatMedia Persistence
+UChat → Desktop protocol → Chat route
+  ├─ 普通对话 → 主模型流 → 回答持久化
+  └─ Agent → 准入检查 → 绑定消息和 Run → Pi Durable → 活动与结果
 ```
 
-状态所有权：
-
-| 状态 | 真相来源 |
-| --- | --- |
-| Thread 配置 | SQLite `threads` |
-| 可见消息 | SQLite `messages` |
-| Agent 运行 | `agent_runs` |
-| Knowledge Base / Sources | Knowledge Base 与 RAG Runtime |
-| Tool execution | Harness Invocation / Evidence |
-| 当前 Composer / Streaming | UChat runtime memory |
-| 用户上传附件 | Attachment storage + Message parts |
-| 系统生成音频 / 图片 | ChatMedia + 领域 Runtime |
+桌面端仍从同一套 UChat 组件呈现两条路径。正式版另有原知识库问答，Agent 默认走 Pi Loop。
 
 ## ChatWorkspace
 
-Chat Workspace 保存：
-
-```text
-id
-userId
-name
-rootPath
-status
-```
-
-Thread 只保存 `workspaceId`。文件系统位置通过 Workspace row 的 `rootPath` 解析。
-
-普通 Thread 可以不绑定工作空间。显式选择工作空间时，运行时使用该 ChatWorkspace 的根目录。没有显式选择时，Agent 使用当前对话专属的私有执行目录，不会自动绑定共享的 `Mira BASE`，也不会把私有目录放进工作空间选择器。 一次 AgentRun 冻结创建时解析出的 `workspaceRoot`；稍后切换 Thread 的绑定不改变该 Run 或已有产物的来源。
+Thread 保存 `workspaceId`。服务端校验归属，再从工作空间记录解析 `rootPath`。未显式绑定的 Agent 对话使用私有目录。一次运行使用创建时解析的工作目录，切换绑定不会移动旧产物。工具还要经过[权限检查](/api/architecture/harness)。
 
 ## Thread
 
-Thread 当前保存：
-
-```text
-title
-modelName
-workspaceId
-knowledgeBaseId
-roleId
-agentEnabled
-ttsEnabled
-imageEnabled
-contextSummary
-status
-```
+对话保存标题、归档状态、工作空间、角色、Agent 开关、摘要和媒体偏好。开发版还能为单个对话设置努力程度与自动审批阈值。
 
 ### `modelName`
 
-字段存在并被 desktop 展示，但默认 Chat route 没有根据它选择模型。
-
-真实 Provider Resolution 仍从全局 `llm` role 开始：
-
-```text
-llm role
-→ Provider Connection
-→ model id
-→ adapter
-```
-
-因此 `Thread.modelName` 不是可靠的 per-thread model binding。
+这是显示字段。正式版普通对话从全局 `llm` 解析模型。开发版普通对话和 Agent 使用 `main` 绑定，输入区的模型选择也会更新这份绑定。符合条件的首轮标题和按需生成的摘要使用 `utility` 辅助模型。
 
 ### `knowledgeBaseId`
 
-- 非 Agent：满足文本问题条件时选择独立 RAG route；
-- Agent：作为 Agent Runtime 的检索输入；
-- 不代表每一轮都一定发生检索。
+正式版据此选择原知识库问答，或向 Agent 提供检索范围。开发版保留历史字段，拒绝新绑定，并阻止仍含旧绑定的对话继续发送。
 
 ### `roleId`
 
-Role 有两类作用：
-
-1. 把 Prompt fragments 拼成 request-only system context；
-2. 在 persisted Normal / Agent path 合并数值生成参数。
-
-独立 RAG route 会收到 Role Prompt，但当前没有接收 Role LLM profile 的数值参数覆盖。
+服务端按用户和角色 ID 读取[角色配置](/api/architecture/role-runtime)，分开处理提示内容与模型参数。历史消息保留原有内容。
 
 ### `contextSummary`
 
-Summary 持久化在 Thread，每轮临时注入，不创建可见 system Message。
-
-当前没有自动滚动 Summary 机制。
+这是保存到对话上的摘要。请求装配时才加入上下文。Pi Durable 的自动压缩针对执行中的 Conversation，二者分别维护。
 
 ## Message
 
-SQLite Message schema：
-
-```text
-id
-threadId
-role
-content
-partsJson
-metadata
-createdAt
-```
-
-没有：
-
-```text
-parentId
-status
-updatedAt
-version
-branchId
-error
-```
-
-Canonical parts：
-
-- text；
-- image；
-- file；
-- data。
-
-`content` 是兼容文本字段；富消息以 parts 为主要来源。
+消息按对话保存 `id`、`role`、`content`、`partsJson`、`metadata` 和创建时间。富内容以消息片段为准，包含文本、图片、文件和结构化活动。助手消息可关联任务，但仅靠消息正文无法判定审批、取消或执行结局。
 
 ## Request-only Context
 
-Thread-level context 在每轮请求时装配：
-
-```text
-Role
-→ Context Summary
-→ Memory Slot
-→ Agent Execution Context
-```
-
-这些 system messages 不进入可见历史。
+请求上下文按角色、对话摘要、用户记忆和 Agent 执行环境的顺序装配。各解析器可以返回空值。注入的系统消息不写入可见时间线。
 
 ### Memory Slot
 
-代码已经预留 `memoryContext` resolver，但当前 Thread schema 和桌面 API 没有持久化该值。
-
-所以它只是接入插槽，不是当前长期记忆能力。
+两版的默认解析器都会尝试按用户调用 `memoryService.buildContextSync`。没有可用内容或读取出错时跳过。正式版非 Agent 的原知识库对话跳过这一步。记忆提供背景，不能用来授权工具，也不能由注入行为推断每轮都写回了新记忆。
 
 ## 路由分流
 
 ### Normal Chat
 
-```text
-agentEnabled = false
-+ RAG conditions not satisfied
-→ persist User
-→ global llm
-→ SSE text
-→ persist Assistant on stop
-```
-
-Normal Chat 当前不经过 Agent Planner。
-
-项目中存在 Default Chat Tool Loop 文件，但当前调用条件使它不可达：
-
-- route 在 Normal branch 传 `agentEnabled=false`；
-- Tool Loop 立即返回 null；
-- Agent=true 时 route 已转入 Agent Runtime。
-
-不能从代码文件存在推断 Normal Chat 已支持 Harness Tool Calling。
+已登录且有 Thread 的普通请求保存用户消息，调用主模型并输出流，未接入自主工具循环。无 Thread 的直接流式请求不具备相同的会话持久化保证。
 
 ### RAG Chat
 
-```text
-knowledgeBaseId exists
-+ agentEnabled = false
-+ authenticated Thread
-+ latest User text exists
-→ RAG route
-```
-
-RAG route 保存 Answer 和 Sources metadata。
-
-Knowledge Base 为空时返回固定无上下文回答。
-
-只有 File / Image parts、没有文本时，RAG input 可能为 null，route 回退 Normal Chat。
+正式版需同时满足用户已登录、Thread 绑定知识库、未开 Agent、可以提取当前文本问题。检索路径返回答案及来源数据。纯附件输入可能回到普通对话。开发版已移除此分流，参见[原知识库与知屿](/api/architecture/knowledge-rag)。
 
 ### Agent Chat
 
-```text
-agentEnabled = true
-→ persist User
-→ create AgentRun
-→ Agent Runtime
-→ Assistant projection
-```
+开发版要求已登录且对话归属正确。服务端检查同一对话是否还有未结束的运行，验证主模型、附件和上下文，随后在同一个 SQLite 事务里提交用户消息、运行记录和助手占位关联。原生执行在此基础上继续。
 
-AgentRun 持有 approval、checkpoint、Evidence 和 terminal state。Message 不是 Agent 运行真相。
+桌面提交会携带 `clientRequestId`。远程追加只允许一个用户回合，必须提供消息编号和预期末条消息编号。若会话已变更，`THREAD_TAIL_CONFLICT` 返回 HTTP 409，调用方需要重新加载历史。重复准入也会被拒绝。
 
 ## UChat 分层
 
 ### Core
 
-负责：
-
-- canonical types；
-- Thread list / hydration；
-- Composer Draft；
-- Attachment upload state；
-- optimistic messages；
-- send / edit / regenerate / stop；
-- run event state transition。
-
-Core 不认识 Mira REST、Provider 或 Agent backend。
+`desktop/src/shared/uchat/core` 管理草稿、历史载入、乐观消息和按对话区分的运行状态。发送、编辑、重生成、停止均由这里协调。
 
 ### UI
 
-负责：
-
-- Thread、Message、Composer；
-- Markdown 与 streaming text；
-- Execution Trace；
-- Agent status / approval；
-- extension slots。
+`desktop/src/shared/uchat/ui` 呈现输入框、消息、流式正文和可扩展的活动区域。流式片段可能仍会变化，不能把它当作已提交的结果。
 
 ### Desktop Integration
 
-负责：
-
-- Thread REST adapter；
-- Attachment adapter；
-- SSE protocol mapping；
-- Agent submission options；
-- TTS / Image post-send lifecycle。
+[桌面协议适配器](https://github.com/uichat-mira/mira-desktop/blob/4c54b55e341558d43b030a6c9f4fc72cd92bbd4d/desktop/src/features/chat/core/protocol.ts)负责 Thread 和附件请求、SSE 解码、任务身份检查、重新订阅与取消。桌面组件另行协调审批和回答后的媒体生成。
 
 ## 应用级生命周期
 
-同一登录会话内 UChat runtime 不随普通页面切换重建。
+打开欢迎页只会建立草稿。发送或绑定工作空间等需要持久记录的操作才会创建 Thread。普通页面切换可以保留同一登录会话的运行状态。
 
-它保存：
-
-- Thread summaries；
-- hydrated histories；
-- per-thread Composer Draft；
-- active Run ownership；
-- optimistic / streaming Message state。
-
-同一 runtime 当前只允许一个进行中发送。
-
-Welcome 状态不会立即创建数据库 Thread；第一次发送才创建。
+正式版的同一 UChat 实例只允许一个发送进行中。开发版按 Thread 管理控制器和运行状态，不同对话可以并行，同一对话避免重复发送。
 
 ## 持久化时序
 
 ### 发送开始
 
-```text
-UChat append optimistic User
-+ optimistic Assistant
-→ POST Chat
-→ backend persist latest User
-→ execute
-```
+客户端先插入问题和助手占位。开发版 Agent 通过准入后，服务端发出 `data-durable-binding`。客户端核对用户、对话、运行和助手消息编号，后续事件必须属于同一个绑定。
 
 ### Assistant 成功
 
-只有：
-
-```text
-finishReason = stop
-+ non-empty answer
-```
-
-才写入 Message 表。
-
-发送后 UChat refresh Thread 和列表，与 backend truth 对账。
+普通对话只在 `finishReason = stop` 且正文非空时保存助手回答。Agent 先有消息关联，再持续更新公开活动和最终结果，见 [Pi Durable 的终态处理](/api/architecture/agent)。
 
 ### Error
 
-普通 Chat / RAG error 通常不会持久化 Assistant Message。
+普通对话出错时，本地提示可能只保留到刷新。对于已取得运行编号的开发版 Agent，一旦事件流提前结束，客户端会尝试重新订阅原任务，最多重试三轮。
 
-UChat 当前可以显示 error bubble，但刷新后可能只剩 User。
+1. 用 `GET /agent/runs/:runId/events` 订阅。
+2. 只有订阅返回 404 时才尝试 `POST /agent/runs/:runId/recover`，恢复同一个原生运行。
+3. 三轮重试后仍无结果，客户端会报错。此时请手动刷新历史。开发者也可检查 `GET /agent/runs/:runId`。客户端不会重发创建任务的 Chat 请求。
+
+本地登录用户还能从 `GET /threads/:threadId/trajectory/runs` 读取运行轨迹，按运行和 Conversation 核对主任务与子任务。远程设备和云端调用方不能使用该本地接口。
 
 ### Stop
 
-Desktop AbortController 取消 Fetch 和本地流读取。
-
-Server 没有统一 cancellation token 传给 Provider、RAG、Agent 或 Tool。因此：
-
-```text
-client stopped reading
-!= backend work stopped
-```
+普通停止首先中止本地流读取。开发版若已经绑定 Durable Run，会另发 `POST /agent/runs/:runId/cancel`。断开订阅本身不取消任务。即使确认取消，已经写入的文件或已送出的外部请求仍需单独核对。
 
 ## Edit 与 Regenerate
 
-Backend 会根据请求携带的 parent / lineage 找到锚点，并删除后续 Message、File attachment 和 ChatMedia。
-
-Message 表没有 parentId 或版本表。Desktop hydration 又按返回顺序重建线性 parentId。
-
-所以当前行为是：
-
-```text
-replace linear tail
-```
-
-不是持久化 Branch Tree。
+本地编辑问题或重新生成回答都会替换线性历史的后半段。服务端定位锚点后删除被替换的消息，处理相关文档附件与生成媒体。桌面端按历史顺序还原父子关系，数据库没有可选回旧版本的消息分支树。远程追加接口不提供这种改写能力。
 
 ## Attachment Runtime
 
-上传 endpoint 限制：
+单次上传一个文件，上限 8 MiB。常规文档先交本地读取器验证。普通对话取最新用户消息的文件内容，历史附件不会逐轮重新全文解析。服务端支持的格式和上限见[上传路由](https://github.com/uichat-mira/mira-desktop/blob/4c54b55e341558d43b030a6c9f4fc72cd92bbd4d/server/src/routes/attachments.ts)。
 
-- 单文件；
-- 最大 8 MB；
-- 常见图片和文档白名单；
-- 非图片先经过本地 Structured Document Reader。
-
-File attachment 在生成前转换为最新 User Message 的文本 context。
-
-历史 File 不会每轮重新解析。
-
-当前清理缺口：
-
-- uploaded-but-unsent file；
-- Composer 移除后的 uploaded file；
-- 普通 Image attachment 删除；
-- 没有 asset reference count 或周期 GC。
+- 正式版 Agent 可将文件放进执行目录。
+- 开发版 [Durable 上下文预检](https://github.com/uichat-mira/mira-desktop/blob/4c54b55e341558d43b030a6c9f4fc72cd92bbd4d/server/src/agent/durable-runtime/configured-context.ts) 会检查所收消息中的全部 `file` 片段，发现文档附件就拒绝。可以另开对话，通过工作空间相对路径访问文件。
+- 开发版当前回合的图片要求主模型声明图片输入能力。支持合规的本地上传引用或内联图片，不抓取任意远端图片 URL。按执行上下文，图片还可能伴随本地来源路径和文件信息。
 
 ## ChatMedia
 
-ChatMedia 是系统生成媒体，与用户上传 Attachment 分开。
+生成的音频和图片通过独立媒体记录关联到回答。媒体失败不会撤销已经成功的文字回答。
 
 ### TTS
 
-成功 Assistant 后调用 TTS Runtime，绑定 audio media。
+启用语音后，桌面端在成功回答后发起语音合成，使用独立的服务和音色配置。
 
 ### Image
 
-当前自动条件：
-
-```text
-imageEnabled
-+ roleId
-+ no knowledgeBaseId
-```
-
-Assistant text 作为 prompt。媒体失败只更新 metadata，不回滚文本回答。
+自动配图要求 `imageEnabled`、已绑定角色、没有原知识库绑定。回答文本用作生成提示，可能发送给单独的服务商。
 
 ## 删除语义
 
 ### Thread
 
-删除 Thread 清理 ChatMedia 和 File attachment，再通过外键级联 Messages。
+单独删除会话会先清理私有 Agent 目录、生成媒体和文档附件，再删除对话及关联消息。未发送的上传或部分图片仍可能残留。
 
 ### Workspace
 
-删除非默认 Workspace 当前硬删除其 active Threads。Archived Threads 通过 `SET NULL` 解绑。
+删除非默认工作空间会先删除绑定的活动对话。剩下的归档对话按外键 `SET NULL` 解除绑定。该批量路径直接调用仓库删除，不能据此假定执行了单对话的全部文件清理步骤。
 
-### Knowledge Base：High 缺陷
+### 删除原知识库前的备份
 
-当前外键：
-
-```text
-threads.knowledge_base_id
-ON DELETE CASCADE
-```
-
-Knowledge Base service 直接删除 row，SQLite foreign keys 开启。
-
-所以删除 KB 会删除绑定 Thread 和 Messages。
-
-目标语义不应如此。合理修复需要：
-
-```text
-migration: ON DELETE SET NULL
-+ service explicit detach
-+ regression tests
-+ destructive UI warning
-```
-
-在修复前，产品层必须明确警告用户。
+正式版[对话表](https://github.com/uichat-mira/mira-desktop/blob/91cb97bfb333fba4a057fd8c39c8fcea61cad5a4/server/src/db/thread.db.ts#L25-L27)中的原知识库外键为 `ON DELETE CASCADE`。**删除非默认知识库前，先备份并解除重要对话的绑定，包括已归档对话。** 否则绑定对话和消息会随知识库删除。开发版保留历史字段，原知识库管理路径已退役。
 
 ## 已知漂移
 
-- Normal Chat Tool Loop 不可达；
-- Thread modelName 不驱动模型；
-- Role 数值参数未统一进入 RAG；
-- Edit / Regenerate 不保存分支；
-- Stop 不保证 backend cancellation；
-- Error Assistant 不完整持久化；
-- Attachment storage 缺少完整 GC；
-- Memory resolver 没有 persistence source；
-- Workspace 删除活动 Thread 是破坏性行为；
-- Knowledge Base 删除级联 Thread 是 High 数据缺陷。
+原知识库问答、单实例一次发送和 Pi Loop 适用于正式版。排查开发版时应从[当前 Chat 路由](https://github.com/uichat-mira/mira-desktop/blob/4c54b55e341558d43b030a6c9f4fc72cd92bbd4d/server/src/routes/proxy-provider/chat.routes.ts)和实际任务绑定开始。
 
 ## 当前非目标
 
-Chat Runtime 当前没有承诺：
-
-- Normal Chat 自主 Tool Calling；
-- per-thread model selection；
-- 三条路径完全一致的 Role 参数；
-- durable Message Branch；
-- backend cooperative cancellation；
-- persistent error timeline；
-- attachment reference counting；
-- automatic rolling summary；
-- integrated long-term memory；
-- Workspace 作为强隔离 Sandbox。
+工作空间不能替代系统级隔离。重新订阅解决的是同一任务的观察和恢复，无法提供外部服务的事务回滚。需要重跑有副作用的操作时，先检查原调用回执和目标系统的状态。
 
 ## 相关文档
 
 - [对话工作区](/guide/product/workspace)
 - [Provider 与模型运行时](/api/architecture/provider-context)
-- [Knowledge Base 与 RAG Runtime](/api/architecture/knowledge-rag)
-- [Agent 当前运行真相](/api/architecture/agent)
-- [Harness 与工具边界](/api/architecture/harness)
-- [MicroApps 与独立 Runtime](/api/architecture/microapps)
+- [微应用与独立运行时](/api/architecture/microapps)

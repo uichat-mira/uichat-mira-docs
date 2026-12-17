@@ -1,218 +1,102 @@
 ---
-title: Agent 当前运行真相
-description: AgentRun、稳定门面、Pi Loop、受控委派与当前边界。
+title: Agent 执行与恢复
+description: 对照正式版 Pi Loop 与开发版 Pi Durable，说明主任务、单层委派、审批恢复、上下文压缩和轮次上限。
 group: 架构
 order: 11
 ---
 
-# Agent 当前运行真相
-
-> 本页描述 Desktop dev 的默认运行方式，不把历史 LangGraph 方案当作当前主链。当前版本和源码核对边界见[当前实现快照](/guide/status/current)。
+# Agent 执行与恢复
 
 ## 一句话结论
 
-Mira 当前的 Agent 是一个由 Main Agent 负责全局治理、允许受控局部委派的任务运行时。
-
-它不是一张固定 LangGraph 流程图，也不是 Agent 可以自由复制、互相讨论和无限扩张的多智能体社会。
+**Desktop 正式版 v0.107.1 默认使用 Pi Loop。开发版已切换到 Pi Durable。** 两份源码的版本字段相同，请按[安装来源和提交](/guide/status/current)判断适用说明。本文把一次智能体任务记为 Run，把接收请求的桌面服务称为 Host。
 
 ## 当前主线
 
-```text
-Conversation / Skill preparation
-→ AgentRun
-→ AgentGraph stable facade
-→ Pi Loop（应用默认）
-→ Main Planner
-→ direct action / governed delegation
-→ Harness / Skill-private Runtime
-→ Evidence / Artifact
-→ Planner acceptance 或冻结交付
-→ Generate
-→ Finalize
-```
+| 运行入口 | 正式版 v0.107.1 | 开发版 4c54b55 |
+| --- | --- | --- |
+| 普通问答 | 默认语言模型直答，可按条件分流到原知识库 | 由主模型流式回答，旧知识库绑定会话只读 |
+| Agent | Pi Loop 默认执行，保留 LangGraph 选择 | 新任务和符合条件的恢复只走 Pi Durable |
+| 子任务和技能 | 保留通用子任务与旧技能执行器 | 主任务可委派一层 Child，两者均可按需读取标准技能包 |
 
-## AgentRun 是产品运行真相
+参见[正式版运行时选择](https://github.com/uichat-mira/mira-desktop/blob/91cb97bfb333fba4a057fd8c39c8fcea61cad5a4/server/src/agent/runtime-selection.ts)和[开发版入口](https://github.com/uichat-mira/mira-desktop/blob/4c54b55e341558d43b030a6c9f4fc72cd92bbd4d/server/src/routes/proxy-provider/chat.routes.ts)。下文以开发版为准。
 
-一次 Agent 请求首先创建 `AgentRun`。它保存：
+## AgentRun 与原生执行记录
 
-- 用户目标与运行时输入；
-- `running / waiting_user / waiting_approval / completed / failed / cancelled` 状态；
-- observations 与 Evidence；
-- frozen `pendingToolCall`；
-- exact approval 与 checkpoint；
-- SubAgent 局部执行结果；
-- finalization packet；
-- execution trace 与最终回答状态。
+一次请求涉及三份互相关联的记录。
 
-因此，产品里“这一项任务现在走到哪里”由 AgentRun 回答，而不是由某一个 UI 节点或某一段模型文本回答。
+- **应用**把账号、对话、用户消息、助手消息、任务目标和执行设置绑定到 `AgentRun`。准入前先检查模型、附件和上下文，确认对话没有其他未结束的运行。
+- **Pi Durable** 在自己的会话里持久化原生任务、调用、回执和审批信号。首次提交使用 Run ID，恢复时查找原提交。
+- **UChat** 展示公开活动与正文。断开事件流不会自动撤销已提交的任务。
 
-## AgentGraph 是稳定门面
+用户消息、Run 和首个助手消息占位在同一数据库事务中提交，随后才启动原生执行。具体实现见 [chat-transport.ts](https://github.com/uichat-mira/mira-desktop/blob/4c54b55e341558d43b030a6c9f4fc72cd92bbd4d/server/src/agent/durable-runtime/chat-transport.ts)。
 
-`AgentGraph` 表示稳定输入、输出、节点语义和 trace 契约，不意味着底层必须由 LangGraph `StateGraph` 驱动。
+## 旧引擎的适用范围
 
-当前运行时选择是：
+正式版通过 AgentGraph 选择引擎。排查旧运行时，可以从 Planner 和最终回答节点继续追踪当时的决策。开发版[只接受 Pi Durable](https://github.com/uichat-mira/mira-desktop/blob/4c54b55e341558d43b030a6c9f4fc72cd92bbd4d/server/src/agent/runtime-selection.ts)。开发环境请保持 `MIRA_AGENT_RUNTIME` 未设置，或设为 `durable`。仍指定 `pi_loop` 或 `langgraph` 会在 Agent 准入时被拒绝。
 
-| 场景 | 实际运行时 |
-| --- | --- |
-| 正常应用启动 | `Pi Loop` |
-| 显式选择 `pi_loop` | `Pi Loop` |
-| 显式选择 `langgraph` | LangGraph 兼容运行时 |
-| 部分历史测试与回归对照 | LangGraph |
+## 主模型与辅助模型
 
-Pi Loop 是产品默认主链；LangGraph 继续承担兼容、历史测试和对照价值。
+正式版先检查「模型设置」里的编排模型，未单独绑定时会[尝试使用小任务模型](https://github.com/uichat-mira/mira-desktop/blob/91cb97bfb333fba4a057fd8c39c8fcea61cad5a4/server/src/services/provider-proxy.service/resolution.ts#L72-L83)。
 
-## Main Planner 管全局目标
+开发版在「设置 → 智能体 → 模型配置」选择主模型。新任务的 Main 和 Child [使用同一主模型绑定](https://github.com/uichat-mira/mira-desktop/blob/4c54b55e341558d43b030a6c9f4fc72cd92bbd4d/server/src/agent/durable-runtime/configured-model.ts)。辅助模型用于标题、摘要等文本任务，子任务无需再配一个专用模型。具体接入步骤见[模型设置](/guide/configuration/model-settings)。
 
-Main Planner 是下一步语义决策中心。它负责：
+## 执行、委派与技能
 
-- 理解用户真正想完成什么；
-- 维护当前任务框架和轻量计划；
-- 区分“已有证据可以说什么”和“用户任务是否真正完成”；
-- 选择回答、提问、检索、具体工具或局部委派；
-- 接受 SubAgent 返回的结构化结果；
-- 判断全局目标是否完成；
-- 冻结最终交付所需的 Evidence。
+### 主任务直接执行
 
-`planList` 只表示任务方向与完成状态，不保存事实、工具结果或内部推理。
+例如，用户要求「读一遍 README，列出启动命令」。Main 可以调用 `read`，核对工具回执后回答。Pi 负责模型与工具之间的循环，Host 将基础工具和按需加载的能力交给它。
 
-## 三类执行路径
+### 单层子任务
 
-### 1. Main Agent 直接路径
+Main 可以通过 `delegate_task` 提交一个明确目标和 1 至 8 条验收条件。Child 在独立原生会话内执行，只获得委派输入和父级范围内的工具，不能继续委派。父任务收到结果后仍须整合、核对。比如，子任务已找到命令，不能据此声称命令运行成功。
 
-简单回答、检索或一个具体工具调用由 Main Agent 直接推进：
+### 标准技能包
 
-```text
-answer → Generate → Finalize
+Main 与 Child 均可按需读取已安装且可用的 Skill。可在消息开头使用 `/skill:name` 或 `$name` 指定技能，把 `name` 换成实际包名。技能目录给出摘要，`read` 按需读取 `skill://` 资源。包内说明不增加工具权限。恢复时还要核验已读取资源的内容。
 
-retrieve → Evidence → Planner
+## 工具调用边界
 
-concrete tool
-→ Normalize
-→ Policy / Approval
-→ Tool
-→ Evidence
-→ Planner
-```
+Host 检查工具可用性、参数和工作空间，固定本次调用，再判定允许、拒绝或等待审批。模型可见的工具、允许执行的动作和实际成功的操作应分别核对。可以对照 [Harness 与工具边界](/api/architecture/harness)中的[审批检查](/api/architecture/harness#当前实现说明)。
 
-### 2. Generic SubAgent：局部工作包
+## 如何判断交付结果
 
-当任务包含一个边界清楚、可以独立验收、通常需要多次顺序工具调用的工作包时，Main Planner 可以使用 `delegate_task`：
-
-```text
-Main Planner
-→ delegate_task
-→ Generic SubAgent
-→ local plan / act / observe / recover
-→ structured Evidence
-→ Main Planner acceptance
-```
-
-这里有几条硬边界：
-
-- `delegate_task` 是 Planner-only 委派协议，不是普通 Harness Tool；
-- Child 只拥有被委派的局部目标和验收条件；
-- Child 只看见当前允许的 concrete tools；
-- V1 不允许 Child 再次委派，避免递归扩张；
-- Child 的真实工具调用仍受 Policy、审批、workspace 和运行环境约束；
-- Child completed 只表示局部工作包完成，用户全局目标仍由 Main Planner 判断。
-
-### 3. Skill-owned SubAgent：领域施工
-
-任务型 Skill 可以声明 execution profile，把领域施工交给隔离的 Skill-owned SubAgent：
-
-```text
-Skill match / continuation
-→ Skill Context + Execution Profile
-→ Skill-owned SubAgent
-→ Skill-scoped Harness tools
-→ optional Skill-private Runtime
-→ Evidence / Artifact / Requirement
-→ Parent governance and delivery
-```
-
-Parent 保留：
-
-- 用户对话；
-- 全局目标；
-- Policy 与审批；
-- 恢复和终止治理；
-- Evidence 接收；
-- 最终 Generate 与交付。
-
-Skill-owned SubAgent 负责局部规划、工具循环、领域 Runtime、结果验证和 Artifact 构造。
-
-当它返回 `completed` 时，Parent 会提交 Evidence 与 Artifact、冻结 finalization packet，并进入 Generate。Main Planner 不再把已经完成的领域施工重做一遍。
-
-## Concrete tool 的不可破坏边界
-
-普通工具调用必须遵守：
-
-1. Planner 只输出使用哪个具体工具以及参数意图；
-2. Normalize 校验 schema 并冻结 `pendingToolCall`；
-3. Policy 只判断这次被冻结的调用；
-4. 审批绑定 `toolId + toolCallId + inputHash`；
-5. Tool 只执行与审批一致的 invocation；
-6. Tool 或 Retrieve 先产生原始事实；
-7. Evidence 累计事实并交还 Planner；
-8. Generate 只能使用 finalization packet 引用到的真实 Evidence。
-
-能力匹配、embedding、rerank 或 UI 选中状态都不能直接成为执行请求。上面是审批的产品合同；底层匹配的现有偏差见 [Harness 与工具边界](/api/architecture/harness#当前实现说明)。
-
-## Evidence answerable 不等于 task completable
-
-找到候选文件，不等于已经读完文件；得到一个工具结果，不等于完成了用户要求的比较、修改或验证。
-
-Mira 把这两个问题分开：
-
-- **Evidence answerable**：现有证据能够支持哪些表述；
-- **Task completable**：用户要求的全部目标是否已经覆盖。
-
-只有 Main Planner 可以根据全局目标宣布任务完成。
+在桌面端「查看执行轨迹」中核对主任务、子任务、工具和回执。用量只计入原生记录中上报的部分，缺失值不能按零费用解释。涉及写入时，再打开目标文件核对内容。遇到外部动作结果不确定，先查看目标系统的实际状态，避免重复提交。
 
 ## 审批与恢复
 
-高风险调用会进入 `waiting_approval`。恢复时使用原 frozen invocation 和 checkpoint，而不是根据用户的“同意”重新猜一次参数。
+`GET /agent/runs/:runId/events` 订阅原有运行。需要恢复已中断的驱动时，`POST /agent/runs/:runId/recover` 核对原请求、消息、模型和工具范围。重新发送聊天会产生新的请求，不应当作恢复操作。
 
-SubAgent 审批还会保存局部 transcript checkpoint。旧批准不能跨任务、跨 fork 或跨参数变化复用。
+待审批时，原生任务会等待决定信号，客户端通过对应运行的 `approve` 或 `reject` 接口提交 `approvalId`。原始参数和审批身份来自受保护的审批记录，不能从活动描述重建。缺少现行执行设置的旧 Run 不能按新合同恢复。
+
+## 上下文压缩与轮次
+
+「设置 → 智能体 → 运行设置」中的自动压缩默认开启。Pi 整理模型可见的上下文，原始执行记录仍供核对和恢复。它与用户手动维护的对话摘要分开。
+
+`maxTurns` 限制每个原生会话的工具交互轮次。Main 和 Child 各自计数。一次任务的总请求数、耗时、费用和 Token 用量还取决于模型及调用行为。[源码中的 256](https://github.com/uichat-mira/mira-desktop/blob/4c54b55e341558d43b030a6c9f4fc72cd92bbd4d/server/src/agent/execution-settings.ts) 是开发候选默认值。新 Run 固定自动压缩、轮次上限及生效的努力程度，恢复沿用原值。
 
 ## 终止语义
 
-目标合同如下：
-
-| 情况 | 目标状态 |
+| 观察到的结果 | 应用层含义 |
 | --- | --- |
-| 正常交付 | `completed` |
-| 需要补充信息 | `waiting_user` |
-| 等待审批 | `waiting_approval` |
-| terminal failure | `failed`，Generate 不运行 |
-| recoverable failure 仍可恢复 | Evidence 记录失败，回 Planner |
-| recoverable failure 恢复耗尽 | guarded answer，`completed` |
+| `waiting_approval` | 当前工具正在等待决定，运行尚未结束 |
+| `answered` | 有非空、未截断的最终回答，Run 记录为 `completed` |
+| `unanswered` | Run 记录为 `failed`。`output_limit` 表示单次输出截断，`turn_limit` 表示已达轮次限制 |
+| `blocked` | 外部操作结果存在不确定性，不能据此推断成功或失败 |
+| `cancelled` | 已确认取消，执行过的操作不会随之回滚 |
 
-### 当前已知实现漂移
+### 失败后的核对
 
-截至 2026 年 7 月 30 日，`dev` 在“recoverable failure 恢复耗尽”场景仍会直接进入 `error`，使 Graph `failed` 并跳过 Generate。
-
-这是高优先级实现漂移，不是目标合同改变。公开文档同时保留目标合同和当前真实行为，避免一边用理想掩盖代码，另一边又把回归误写成新设计。
+单次工具报错可作为回执返回，供模型继续调整。触及轮次或输出上限时，应先检查已完成的操作，再明确剩余目标。界面保留部分文字并不表示本轮已完成。见[原生结果判定](https://github.com/uichat-mira/mira-desktop/blob/4c54b55e341558d43b030a6c9f4fc72cd92bbd4d/server/src/agent/durable-runtime/candidate.ts)。
 
 ## 当前明确没有
 
-Mira 当前不是：
-
-- 开放式多 Agent 自治平台；
-- nested SubAgent 系统；
-- Agent 间自由通信或群体投票；
-- 并发工具 fan-out 与通用 DAG scheduler；
-- 通用 durable workflow engine；
-- 自动 sandbox 快照与回滚系统；
-- 已完成的长期记忆大系统。
-
-当前 SubAgent 是受控、单层、任务局部的执行所有权转移。
-
+子任务不能递归扩张。工作空间不保证进程级隔离。持久化也无法保证任意中断均可恢复，或自动撤销已执行的修改。
 
 ## Agent Core Benchmark
 
-Mira Agent 的公开质量基线见 [Mira Agent Core Benchmark](/guide/benchmark)。该专题展示冻结题库、测试方法与 Formal 结果；Benchmark 官网页面只消费公开投影，不替代主仓库中的 canonical contract、case-set 和 raw artifacts。
+[Mira Agent Core Benchmark](/guide/benchmark) 展示冻结题库、测试方法和历史结果。比较时请按原报告的版本与条件阅读，不能把旧成绩当作 Pi Durable 的复测结果。
 
 ## 当前阶段
 
-2026 年 8 月起，Agent 进入功能稳定迭代。重点是修复合同漂移、稳定审批恢复、减少提前完成、提高 Evidence 与 Artifact 可信度，并用回归测试保护已经形成的边界，而不是重新设计一套更大的 Agent Graph。
+可从[开发版的真实协议回环用例](https://github.com/uichat-mira/mira-desktop/blob/4c54b55e341558d43b030a6c9f4fc72cd92bbd4d/server/src/agent/durable-runtime/configured-model.test.ts)核对主模型、图片输入和流式响应的验证范围。真实供应商长任务、跨平台和安装包验证仍有边界。选用版本时以[正式发布记录](/guide/status/changelog)为准。
