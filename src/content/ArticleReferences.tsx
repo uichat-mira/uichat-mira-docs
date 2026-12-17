@@ -1,6 +1,5 @@
-// These articles cite branch URLs that have since moved. Keep their Markdown
-// and the RSS body intact. The audit records the original URLs, revisions
-// and content digests in .github/portal/historical-code-links.json.
+// Keep historical Markdown and RSS intact. The audit records the revisions
+// for moved source files in .github/portal/historical-code-links.json.
 const references: Record<string, [label: string, url: string][]> = {
   "/blogs/radar/agent-data-is-not-instruction": [
     ["RAG 检索节点", "https://github.com/uichat-mira/mira-desktop/blob/5036067d3a87ba95d798e01ededc7fbd678327de/server/src/agent/nodes/retrieve.ts"],
@@ -48,6 +47,17 @@ const references: Record<string, [label: string, url: string][]> = {
 export function ArticleReferences({ path }: { path: string }) {
   const links = references[path];
   const datedNote = {
+    "/blogs/product-journal/connection-not-orchestration": (
+      <p>如无法打开文献 05 的微软原站链接，可查阅
+        <a href="https://arxiv.org/pdf/2411.04468#page=14">Magentic-One 的 arXiv 预印本</a>。
+        协调器替换实验见第 5.3 节，第一版的图 3 在第 14 页。
+      </p>
+    ),
+    "/blogs/radar/who-gets-to-operate-your-computer": (
+      <p>如无法打开 goose 的发布文章，可在项目仓库阅读
+        <a href="https://github.com/aaif-goose/goose/blob/2ed11161f96c82377ace80a646222e2fbb6beb69/documentation/blog/2026-04-08-goose-acp-and-new-tui/index.md">关于 ACP 和新客户端的原文</a>。
+      </p>
+    ),
     "/blogs/engineering/github-worker-death-autopsy": (
       <p>OpenHands 已<a href="https://github.com/OpenHands/docs/commit/f25c869266bcaac9a09eb140e03f576590f635a5">撤下 GitHub Action 说明</a>。
         <a href="https://github.com/OpenHands/docs/blob/eed6e7b1236a8ce17238137808d1577aa7f8e78f/openhands/usage/run-openhands/github-action.mdx">旧版文档</a>仅供查阅历史设计。
