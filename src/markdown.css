@@ -49,4 +49,4 @@
 .markdown .folio-table-scroll{max-width:100%;overflow-x:auto}
 
 /* Legacy deep links retain the same header clearance as native headings. */
-.mira-document-fragment{display:block;scroll-margin-top:var(--docs-anchor-offset)}
+.mira-document-fragment{display:block;scroll-margin-top:inherit}

@@ -77,3 +77,11 @@
   .seo-static-header:has(+ .blog-app) .menu{display:flex}
   .seo-static-header:has(+ .blog-app) .menu li:not(:has(a[href$="/blogs/"])){display:none}
 }
+
+/* Folio 0.5 only sets this variable on the docs shell. A blog article
+   with headings also has a sticky summary at tablet and mobile widths. */
+@media (max-width: 1000px) {
+  .folio-article-layout:has(.folio-article-mobile-toc) {
+    --folio-reader-anchor-bar-offset: 45px;
+  }
+}
