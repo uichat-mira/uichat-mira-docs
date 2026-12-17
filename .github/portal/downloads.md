@@ -4,7 +4,7 @@
 
 ## 可用安装包
 
-这 6 份安装包的 12 条直链均实测 HEAD 最终返回 200，GET `Range: bytes=0-0` 返回 206 和一个字节，`Content-Range` 总量与 GitHub Release 记录一致。本次检查只验证当时的网络响应，未安装软件或复核数字签名。
+这 6 份安装包的 12 条直链均实测 HEAD 最终返回 200，GET `Range: bytes=0-0` 返回 206 和一个字节，`Content-Range` 总量与 GitHub Release 记录一致。首次检查验证网络响应，随后完成了整包比对。未安装软件或复核数字签名。
 
 | 平台 | GitHub 版本 | 字节数 | 版本直链 | 最新镜像 |
 | --- | --- | ---: | --- | --- |
@@ -31,7 +31,8 @@
 
 - 主站与 Pages 各自的 `Origin` 请求 [Desktop 最新](https://api.github.com/repos/uichat-mira/mira-desktop/releases/latest)、[Mobile 最新](https://api.github.com/repos/uichat-mira/mira-mobile/releases/latest)、[Mobile 列表](https://api.github.com/repos/uichat-mira/mira-mobile/releases?per_page=20) 均返回 200 和 `Access-Control-Allow-Origin: *`，匿名访问仍有速率限制。R2 清单、R2 安装包与 GitHub 跳转后的安装包均未见该头。只把 API 作为增量更新选项。安装包和镜像用普通链接，避免将跨域 fetch 失败误判为文件丢失。
 - 共 66 组请求，32 组 HEAD 最终 200，20 组清单、校验文件或 API 读取最终 200，14 组单字节 GET 最终 206（六份主包双源、两份 Android 版本化镜像）。另核对了 3 份 blockmap、Android 调试 APK、iOS 模拟器 ZIP 等同批资产的 HEAD。八份来自 GitHub 与 R2 的移动端校验文件内容与 GitHub 公布值相符，两个版本化校验文件与各自清单相符。唯一跨渠道差异如上。
-- 表中 SHA-256 取自 GitHub 公布的 `digest`。未整包下载或自行重算安装包 SHA-256。未进行官网生产烟测。
+- 2026-12-17 21:03 UTC 再次探测清单与网络响应，仍只有上述开发版的跨渠道差异。21:17 至 21:25 UTC 另用 HTTPS 逐份流式读取六份安装包的十二条官网直链，合计 2,752,431,098 字节。分别计算的 SHA-256 与下表 GitHub 公布的 `digest` 全部一致。第十三次读取专门核对官网没有引用的 R2 `dev/releases/0.5.8/`，实算摘要与较早提交一致，仍与最新包不同。[逐文件字节数、SHA-256 与请求时间](verification/packages.csv)。
+- 候选首页进入旗舰后可选全量平台，手机专题仅列手机渠道。另在两端直接打开下载区，实际发出的五次公开 Release 接口请求返回 200，渲染的链接和版本与清单一致。断网路径则显示「暂未确认最新版本」。[浏览器实测](verification/releases.json)。没有保存或执行安装包，文件一致性不证明厂商签名或安装可用性。未进行官网生产烟测。
 
 | 版本 | 公布的 SHA-256 |
 | --- | --- |
