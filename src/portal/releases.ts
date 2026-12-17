@@ -47,9 +47,12 @@ export function parseRelease(track: Track, json: unknown): string | undefined {
     if (!record(item) || item.draft !== false || item.prerelease !== dev) continue;
     const tag = item.tag_name;
     if (typeof tag !== "string" || !/^v\d+\.\d+\.\d+(-dev)?$/.test(tag) || tag.endsWith("-dev") !== dev) continue;
-    if (!Array.isArray(item.assets)) continue;
-    const assets = new Set(item.assets.filter(record).map((file) => file.name));
-    if (Object.values(assetNames(track, tag)).every((name) => assets.has(name))) return tag;
+    // Don't describe an older prerelease as current during an upload.
+    if (!Array.isArray(item.assets)) return;
+    const assets = new Set(item.assets.filter(record)
+      .filter((file) => file.state === "uploaded" && typeof file.size === "number" && file.size > 0)
+      .map((file) => file.name));
+    return Object.values(assetNames(track, tag)).every((name) => assets.has(name)) ? tag : undefined;
   }
 }
 

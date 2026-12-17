@@ -71,7 +71,7 @@ function ReleaseGroup({ track }: { track: Track }) {
         })}
       </ul>
       {track === "desktop" && <p>macOS 的两个 DMG 均为未签名兼容包。请核对芯片和来源后再安装。</p>}
-      {track === "mobile-dev" && <p>开发构建会滚动更新。iOS 仅提供真机测试包，需<a href={organization.github + "/mira-mobile/blob/dev/docs/ios-free-sideload-windows.md"}>自行签名并侧载</a>。</p>}
+      {track === "mobile-dev" && <p>开发构建会滚动更新。这里的 iOS 真机测试包未签名，需<a href={organization.github + "/mira-mobile/blob/dev/docs/ios-free-sideload-windows.md"}>自行签名并侧载</a>。</p>}
     </div>
   );
 }

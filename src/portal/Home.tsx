@@ -1,5 +1,5 @@
 import type { FolioDoc } from "@uichat-mira/folio";
-import { ArrowRight, ArrowUpRight, Mic2 } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { Link, useHref } from "react-router-dom";
 import { canonicalRoutePath } from "../content/document-links";
 import { organization, projects, type Project } from "./catalog";
@@ -41,8 +41,7 @@ export function ProjectIcon({ project, large = false }: { project: Project; larg
   const icon = project.id === "cloudpiercer" && !large ? "cloudpiercer-small.png" : project.icon;
   return (
     <span className={"project-icon icon-" + project.id} aria-hidden="true">
-      {icon ? <img src={folder + icon} alt="" width={large ? 72 : 32} height={large ? 72 : 32} loading="lazy" />
-        : <Mic2 strokeWidth={1.6} size={large ? 38 : 20} />}
+      <img src={folder + icon} alt="" width={large ? 72 : 32} height={large ? 72 : 32} loading="lazy" />
     </span>
   );
 }
@@ -53,10 +52,12 @@ export function FairWork({ full = false }: { full?: boolean }) {
       <div className="portal-width">
         <h2 id="home-values-title" lang="en">People are not infrastructure.</h2>
         <p>人不是基础设施。</p>
-        <p>我们反对 996，反对强迫加班和无偿劳动。每个创造者都有权休息，也有权决定自己的时间如何度过。</p>
+        <p>{full
+          ? "我们反对强迫加班、拒付依法应付的加班费，以及对维护合法权益的劳动者施加报复。开放源代码，也要尊重贡献者选择何时参与、何时休息的自由。"
+          : "我们反对 996 和强迫加班。每个创造者都有权休息，也有权决定自己的时间如何度过。"}</p>
         {full
           ? <a className="portal-link" href={organization.fairWork}>阅读公平劳动声明全文 <ArrowUpRight /></a>
-          : <Link className="portal-link" to="/about/#fair-work">阅读公平劳动声明 <ArrowRight /></Link>}
+          : <Link className="portal-link" to="/about/#fair-work">了解我们的公平劳动承诺 <ArrowRight /></Link>}
       </div>
     </section>
   );

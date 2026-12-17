@@ -5,7 +5,7 @@ import { assetNames, directLinks, parseRelease, snapshots } from "../src/portal/
 function fixture(track, tag = snapshots[track]) {
   return {
     tag_name: tag, draft: false, prerelease: track === "mobile-dev",
-    assets: Object.values(assetNames(track, tag)).map((name) => ({ name })),
+    assets: Object.values(assetNames(track, tag)).map((name) => ({ name, state: "uploaded", size: 1024 })),
   };
 }
 
@@ -23,6 +23,17 @@ test("use only the expected files on a published release of the right channel", 
   assert.equal(parseRelease("mobile-dev", [{ ...dev, assets: [{ name: "uichat-mira-mobile-dev.apk" }] }]), undefined);
   assert.equal(parseRelease("mobile", { ...stable, assets: [null, "apk", {}] }), undefined);
   assert.equal(parseRelease("mobile-dev", { message: "rate limited" }), undefined);
+});
+
+test("do not announce an unfinished release or label the preceding build as latest", () => {
+  const newer = fixture("mobile-dev", "v0.5.9-dev");
+  newer.assets[1].state = "starter";
+  assert.equal(parseRelease("mobile-dev", [newer, fixture("mobile-dev")]), undefined);
+  newer.assets[1].state = "uploaded";
+  newer.assets[1].size = 0;
+  assert.equal(parseRelease("mobile-dev", [newer]), undefined);
+  newer.assets[1].size = 20;
+  assert.equal(parseRelease("mobile-dev", [newer]), "v0.5.9-dev");
 });
 
 test("retain the Windows and both macOS file conventions across two mirrors", () => {

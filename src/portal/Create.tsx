@@ -23,7 +23,7 @@ export function CreatePage() {
         <Topic id="prototypes" title="技术原型" subtitle="把工程信息带进开发工具" links={[
           ["DeepSeek Harness 插件", github + "/mira-dsh-plugin"], ["本机 MCP 实验", github + "/mira-mcp"],
         ]}>
-          <p>Mira for DeepSeek Harness 是一个本地只读原型。在工具里查任务、PR 和验证结果，决定下一步前，先把相关记录读完。另一个 Windows 本机 MCP 实验，探索如何让客户端连接本地端点。</p>
+          <p>Mira for DeepSeek Harness 是我们为 DeepSeek Harness 编写的非官方插件原型。它在本机只读地查询任务、PR 和验证结果。另一个 Windows 本机 MCP 实验，探索如何让客户端连接本地端点。</p>
         </Topic>
         <Topic id="research" title="研究与观点" subtitle="应用如何与智能体相连" links={[
           ["读知薇的文章", "/blogs/product-journal/connection-not-orchestration/"],
@@ -33,8 +33,9 @@ export function CreatePage() {
         </Topic>
         <Topic id="skills" title="开源技能" subtitle="Mira Editorial" links={[
           ["阅读与复用编辑技能", github + "/mira-editorial"],
+          ["原作 rednote-writing-skill", "https://github.com/aislinn-yang/rednote-writing-skill"],
         ]}>
-          <p>拿到一批公开资料，怎样整理成可供审阅的稿件？Mira Editorial 把核对出处、保留署名和撰写初稿的过程写成可复用的技能。作者和编辑再核对事实与表达。</p>
+          <p>Mira Editorial 在 Aislinn Yang 的 rednote-writing-skill 基础上整理了一套小红书编辑方法。把公开的工程笔记或发版记录写成初稿，保留出处和署名，再由作者核对事实与表达。</p>
         </Topic>
         <Topic id="practice" title="工程实践" subtitle="谁为任务结果负责" links={[
           ["Pi 工程笔记", "/blogs/engineering/pi-notes-04-task-ownership/"],

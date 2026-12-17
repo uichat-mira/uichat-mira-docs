@@ -35,7 +35,14 @@ export function SearchDialog({ docs, onClose }: { docs: FolioDoc[]; onClose: () 
   const navigate = useNavigate();
   const dialog = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLInputElement>(null);
-  const results = useMemo(() => searchFolioDocs([...sections, ...docs], query), [docs, query]);
+  const index = useMemo(() => {
+    const portal = sections.filter((section) => {
+      const route = section.path.split("#")[0].replace(/\/$/, "");
+      return !docs.some((doc) => doc.path === route && doc.title === section.title);
+    });
+    return [...portal, ...docs];
+  }, [docs]);
+  const results = useMemo(() => searchFolioDocs(index, query), [index, query]);
 
   useEffect(() => {
     const element = dialog.current!;

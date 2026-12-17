@@ -32,7 +32,7 @@ export const projects = [
     href: "https://guanlan.tomz.io/",
   },
   {
-    id: "shiyan", name: "拾言", icon: null, repo: "cloud-shiyan",
+    id: "shiyan", name: "拾言", icon: "shiyan.svg", repo: "cloud-shiyan",
     summary: "把录音整理成可以核对的文稿",
     href: "https://github.com/uichat-mira/cloud-shiyan",
   },
@@ -58,7 +58,7 @@ export const navigation: FolioNavigationItem[] = [
       { label: "Oh My Mira!", href: "/mira/#oh-my-mira", description: "未来的云端个人智能体", group: "产品", icon: "sparkles" },
       { label: "下载 Mira", href: "/mira/#download", description: "桌面和手机安装包", group: "开始使用", icon: "archive" },
       { label: "第一次对话", href: "/guide/configuration/model-settings/#文档范围", description: "接入模型，收到第一条回复", group: "开始使用", icon: "book" },
-      { label: "更新日志", href: "/guide/status/changelog/", description: "按版本查看变化", group: "开始使用", icon: "file" },
+      { label: "更新日志", href: "/guide/status/changelog/#当前版本", description: "按版本查看变化", group: "开始使用", icon: "file" },
     ],
   },
   {

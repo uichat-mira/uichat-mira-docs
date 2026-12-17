@@ -105,7 +105,8 @@
   width: 26px;
   height: 26px;
 }
-.portal-header .folio-nav-menu__entry[href*="/ecosystem/#"]:not([href$="#shiyan"]) svg { display: none; }
+.portal-header .folio-nav-menu__entry[href*="/ecosystem/#"] svg { display: none; }
+.folio-nav-menu__entry[href$="#shiyan"] .folio-nav-menu__icon { background-image: url("/images/ecosystem/shiyan.svg"); }
 .folio-nav-menu__entry[href$="#cloudpiercer"] .folio-nav-menu__icon { background-image: url("/images/ecosystem/cloudpiercer-small.png"); }
 .folio-nav-menu__entry[href$="#folio"] .folio-nav-menu__icon { background-image: url("/images/ecosystem/folio.svg"); }
 .folio-nav-menu__entry[href$="#who-you"] .folio-nav-menu__icon { background-image: url("/images/ecosystem/who-you.png"); }

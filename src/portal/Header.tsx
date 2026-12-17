@@ -86,8 +86,14 @@ export function Header(props: Props) {
   // A mouse already opened the panel on hover. The first press should
   // retain it. A second press, Escape and leaving the header all dismiss it.
   function handleClick(event: MouseEvent<HTMLDivElement>) {
-    const button = (event.target as HTMLElement).closest<HTMLAnchorElement>(trigger);
-    if (!button || !event.detail || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+    if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+    const target = event.target as HTMLElement;
+    if (target.closest(mobileDrawer + " nav a")) {
+      event.currentTarget.querySelector<HTMLButtonElement>(mobileButton)?.focus({ preventScroll: true });
+      return;
+    }
+    const button = target.closest<HTMLAnchorElement>(trigger);
+    if (!button || !event.detail) return;
     if (button.getAttribute("aria-expanded") === "true" && selected.current !== button) {
       event.preventDefault();
       event.stopPropagation();
@@ -102,6 +108,10 @@ export function Header(props: Props) {
       className="portal-header"
       onKeyDownCapture={headerKeys}
       onClickCapture={handleClick}
+      onPointerOverCapture={(event) => {
+        const menu = (event.target as HTMLElement).closest(".folio-nav-menu");
+        if (menu && selected.current && !menu.contains(selected.current)) selected.current = null;
+      }}
       onBlurCapture={(event) => {
         // Moving from the previously focused group into a different,
         // hover-opened panel must not close it before the click lands.

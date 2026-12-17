@@ -137,7 +137,6 @@
   border-radius: 25%;
 }
 .project-icon img { display: block; }
-.icon-shiyan { background: #f6deba; color: #80391d; width: 32px; height: 32px; }
 .icon-who-you, .icon-folio { background: #fff8ee; }
 .row-arrow { color: var(--muted); transition: transform .2s; }
 .project-index a:hover h3, .project-index a:hover .row-arrow { color: var(--portal-accent); }
