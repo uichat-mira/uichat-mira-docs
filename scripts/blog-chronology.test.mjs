@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import { parseFolioDoc } from "@uichat-mira/folio";
-import { orderBlogDocs } from "../src/content/blog-chronology.ts";
+import { calendarDate, orderBlogDocs } from "../src/content/blog-chronology.ts";
 
 test("Folio orders magazine-calendar dates with Mira's stable editorial tie-break", () => {
   const a = { type: "article", path: "/blogs/a", date: "2026年9月30日", order: 9 };
@@ -31,4 +31,11 @@ test("existing Chinese dates retain the full blog order, including equal-day ent
     epoch(b) - epoch(a) || b.order - a.order || a.path.localeCompare(b.path),
   );
   assert.deepEqual(orderBlogDocs(existing), expected);
+});
+
+
+test("JSON-LD calendar keys retain the original publication day", () => {
+  assert.equal(calendarDate("2026年1月9日"), "2026-01-09");
+  assert.equal(calendarDate("2026-12-11"), "2026-12-11");
+  assert.equal(calendarDate(undefined), undefined);
 });

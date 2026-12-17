@@ -24,28 +24,24 @@ import {
   useLocation,
   useNavigate,
 } from "react-router-dom";
-import { siteUrl } from "./site.config";
+import { archiveMetadata, homePage, missingPage, pageMetadata, updateHead } from "./content/metadata";
 import { allDocs, blogDocsNewestFirst, siteAreas } from "./content/folio-adapter";
-import { type Doc, type SiteArea } from "./content/site-documents";
+import { renderDocument, type Doc, type SiteArea } from "./content/site-documents";
 import { ArticleReferences } from "./content/ArticleReferences";
 import { AreaLinks } from "./content/AreaLinks";
 import { ArticleByline, AuthorAvatar, SiteAuthors } from "./content/BlogAuthors";
 import { orderBlogCategories } from "./content/blog-taxonomy";
 import { MIRA_AUTHORS, MIRA_AUTHOR_KEYS } from "./content/authors";
 import { BLOG_ARCHIVE_LABEL, blogArchiveArticleSearch, blogArchivePage, blogArchivePages, blogArchivePath } from "./content/blog-archive";
-import { renderMiraDocumentMarkdown } from "./content/document-fragments";
-import { canonicalRoutePath, canonicalizeInternalHtmlLinks, miraDocumentHref } from "./content/document-links";
+import { canonicalRoutePath } from "./content/document-links";
 import { Header } from "./portal/Header";
 import { Home } from "./portal/Home";
-import { navigation as navItems, organization, siteConfig } from "./portal/catalog";
+import { navigation as navItems, siteConfig } from "./portal/catalog";
 import { SearchDialog } from "./portal/Search";
 import { portalPages } from "./portal/pages";
 import { mobileLandingMeta } from "./content/mobile-landing";
 
 const appBase = import.meta.env.BASE_URL;
-function docHref(path: string) {
-  return miraDocumentHref(path, appBase);
-}
 function decodedPathname(path: string) {
   let decoded = path;
   try {
@@ -57,17 +53,13 @@ function decodedPathname(path: string) {
 }
 
 const archivePages = blogArchivePages(blogDocsNewestFirst, appBase);
-const siteTitle = organization.name;
 
-function pageMeta(path: string) {
-  if (path === "/") return { title: organization.motto, description: organization.description };
+function findPage(path: string) {
+  if (path === "/") return homePage;
   const portal = portalPages.find((page) => page.path === path);
   if (portal) return portal;
   const archive = archivePages.find((number) => blogArchivePath(number) === path);
-  if (archive) return {
-    title: archive === 1 ? BLOG_ARCHIVE_LABEL : BLOG_ARCHIVE_LABEL + " · 第 " + archive + " 页",
-    description: "按时间查阅 Mira 博客文章。",
-  };
+  if (archive) return archiveMetadata(archive);
   return allDocs.find((item) => item.path === path) ?? siteAreas.find((area) => area.index.path === path)?.index;
 }
 
@@ -226,20 +218,10 @@ export default function App() {
     else window.scrollTo({ top: 0, behavior: "instant" });
   }, [location.pathname, location.hash]);
   useEffect(() => {
-    const meta = pageMeta(currentPath);
-    const title = (meta?.title || "页面不存在") + " · " + siteTitle;
-    const canonical = new URL(docHref(meta ? currentPath : "/404"), siteUrl).href;
-    document.title = title;
-    document.querySelector('link[rel="canonical"]')?.setAttribute("href", canonical);
-    document.querySelector('meta[property="og:url"]')?.setAttribute("content", canonical);
-    document.querySelector('meta[name="robots"]')?.setAttribute("content", meta ? "index,follow" : "noindex,nofollow");
-    for (const tag of document.querySelectorAll('meta[property="og:title"],meta[name="twitter:title"]')) {
-      tag.setAttribute("content", title);
-    }
-    for (const tag of document.querySelectorAll('meta[name="description"],meta[property="og:description"],meta[name="twitter:description"]')) {
-      tag.setAttribute("content", meta?.description || (meta ? organization.description : "页面不存在"));
-    }
-  }, [currentPath]);
+    const page = findPage(currentPath) ?? missingPage;
+    const doc = currentPath === mobileLandingMeta.path ? undefined : currentDoc;
+    updateHead(pageMetadata(page, appBase, doc), appBase);
+  }, [currentPath, currentDoc]);
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
@@ -256,7 +238,7 @@ export default function App() {
   const openSearch = () => setSearchOpen(true);
   useEffect(() => {
     const pathname = canonicalRoutePath(location.pathname);
-    if (pathname !== location.pathname && pageMeta(currentPath)) {
+    if (pathname !== location.pathname && findPage(currentPath)) {
       navigate({ pathname, search: location.search, hash: location.hash }, { replace: true });
     }
   }, [currentPath, location.pathname, location.search, location.hash, navigate]);
@@ -553,8 +535,8 @@ function DocumentReader({ area, doc, children }: { area: SiteArea; doc: FolioDoc
 
 function DocPage({ area, doc }: { area: SiteArea; doc: Doc }) {
   const html = useMemo(
-    () => canonicalizeInternalHtmlLinks(renderMiraDocumentMarkdown(doc.path, doc.body), appBase),
-    [doc.path, doc.body],
+    () => renderDocument(doc, appBase),
+    [doc],
   );
   if (doc.root !== "blogs") {
     return (

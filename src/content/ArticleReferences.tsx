@@ -47,20 +47,44 @@ const references: Record<string, [label: string, url: string][]> = {
 
 export function ArticleReferences({ path }: { path: string }) {
   const links = references[path];
-  if (!links) return null;
+  const datedNote = {
+    "/blogs/engineering/github-worker-death-autopsy": (
+      <p>OpenHands 已<a href="https://github.com/OpenHands/docs/commit/f25c869266bcaac9a09eb140e03f576590f635a5">撤下 GitHub Action 说明</a>。
+        <a href="https://github.com/OpenHands/docs/blob/eed6e7b1236a8ce17238137808d1577aa7f8e78f/openhands/usage/run-openhands/github-action.mdx">旧版文档</a>仅供查阅历史设计。
+      </p>
+    ),
+    "/blogs/dev-log/mira-stability-weekly-2026-09-11": (
+      <p>原文引用的 Mobile 议题 #34、#95 与拾言旧仓库的 PR #8 目前无法公开查阅。文中状态仅反映当周的记录。</p>
+    ),
+    "/blogs/dev-log/mira-stability-weekly-2026-09-18": (
+      <p>原文引用的 Mobile 议题 #34 目前无法公开查阅。文中状态仅反映当周的记录。</p>
+    ),
+  }[path];
+  if (!links && !datedNote) return null;
   return (
     <aside className="article-references" aria-label="历史引用补充">
       <h2>历史引用补充</h2>
-      <p>文中的部分源码已迁移。以下快照取自发表日期前后的公开提交，供对照阅读，作者当时使用的具体版本无法确认。</p>
-      <ul>
-        {links.map(([label, href]) => (
-          <li key={href}><a href={href}>{label}</a></li>
-        ))}
-      </ul>
+      {datedNote}
+      {links && (
+        <>
+          <p>文中的部分源码已迁移。以下快照取自发表日期前后的公开提交，供对照阅读，作者当时使用的具体版本无法确认。</p>
+          <ul>
+            {links.map(([label, href]) => (
+              <li key={href}><a href={href}>{label}</a></li>
+            ))}
+          </ul>
+        </>
+      )}
       {path === "/blogs/radar/webmcp-tools-are-not-permissions" && (
         <p>WebMCP 规范也更新了章节链接，参见
           <a href="https://webmachinelearning.github.io/webmcp/#security-privacy">安全和隐私</a>中的
           <a href="https://webmachinelearning.github.io/webmcp/#misrepresentation-of-intent">意图误述</a>。
+        </p>
+      )}
+      {path === "/blogs/radar/agent-policy-inclusion-needs-proof" && (
+        <p>OpenShell 已迁移仓库，原文引用的
+          <a href="https://github.com/ai-openshell/openshell/issues/4411">第 4411 号讨论</a>
+          可在新地址查阅。
         </p>
       )}
     </aside>

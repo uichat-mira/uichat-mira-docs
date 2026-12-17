@@ -11,8 +11,6 @@ import {
   type FolioConfig,
 } from "@uichat-mira/folio";
 import {
-  folioAbsoluteAssetUrl,
-  folioAbsoluteRouteUrl,
   folioEscapeHtml,
   renderFolioStaticArticleReader,
   renderFolioStaticPageNav,
@@ -24,13 +22,12 @@ import {
 } from "@uichat-mira/folio/vite";
 import { mobileLandingMeta } from "./src/content/mobile-landing";
 import { portalPages } from "./src/portal/pages";
-import { MIRA_AUTHORS } from "./src/content/authors";
+import { archiveMetadata, homePage, missingPage, pageMetadata } from "./src/content/metadata";
 import { ArticleByline, SiteAuthors } from "./src/content/BlogAuthors";
 import { ArticleReferences } from "./src/content/ArticleReferences";
 import { AreaLinks } from "./src/content/AreaLinks";
-import { prepareSiteDocuments, type Doc, type SiteArea } from "./src/content/site-documents";
-import { renderMiraDocumentMarkdown } from "./src/content/document-fragments";
-import { canonicalizeInternalHtmlLinks, canonicalRoutePath, miraDocumentHref } from "./src/content/document-links";
+import { prepareSiteDocuments, renderDocument, type Doc, type SiteArea } from "./src/content/site-documents";
+import { canonicalRoutePath, miraDocumentHref } from "./src/content/document-links";
 import { BLOG_ARCHIVE_LABEL, blogArchiveArticleSearch, blogArchivePage, blogArchivePages, blogArchivePath } from "./src/content/blog-archive";
 function docHref(path: string, context: FolioStaticBuildContext): string {
   return miraDocumentHref(path, context.base);
@@ -51,9 +48,9 @@ function staticSiteHeader(context: FolioStaticBuildContext): string {
   </nav>`;
 }
 
-function renderStatic(node: ReactNode, context: FolioStaticBuildContext) {
+function renderStatic(node: ReactNode, context: FolioStaticBuildContext, path = "/") {
   return renderToStaticMarkup(createElement(StaticRouter, {
-    location: context.base, basename: context.base, children: node,
+    location: docHref(path, context), basename: context.base, children: node,
   }));
 }
 
@@ -72,10 +69,7 @@ function documentBody(
   area: SiteArea,
   context: FolioStaticBuildContext,
 ): string {
-  const body = canonicalizeInternalHtmlLinks(
-    renderMiraDocumentMarkdown(doc.path, doc.body),
-    context.base,
-  );
+  const body = renderDocument(doc, context.base);
   const pager = renderFolioStaticPageNav(context, doc, {
     pageNeighbors: getFolioNavigationNeighbors(area.tree, doc.path),
   });
@@ -88,10 +82,7 @@ function articleBody(
   area: SiteArea,
   context: FolioStaticBuildContext,
 ): string {
-  const body = canonicalizeInternalHtmlLinks(
-    renderMiraDocumentMarkdown(doc.path, doc.body),
-    context.base,
-  );
+  const body = renderDocument(doc, context.base);
   const reading = renderFolioStaticArticleReader(doc, {
     markdownHtml: body,
     metadataHtml: renderToStaticMarkup(createElement(ArticleByline, { doc, base: context.base })),
@@ -127,140 +118,32 @@ function notFoundBody(context: FolioStaticBuildContext): string {
   return `${staticSiteHeader(context)}${main}`;
 }
 
-function imageUrl(
-  doc: Doc | undefined,
-  context: FolioStaticBuildContext,
-): string {
-  const image = doc?.cover?.trim() || "mira-logo.png";
-  if (/^https?:\/\//i.test(image)) return image;
-  return folioAbsoluteAssetUrl(
-    context.config.siteUrl || "",
-    context.base,
-    image,
-  );
-}
-
-function homepageJsonLd(
-  context: FolioStaticBuildContext,
-): Record<string, unknown> {
-  const siteUrl = folioAbsoluteRouteUrl(
-    context.config.siteUrl || "",
-    context.base,
-    "/",
-  );
-  return {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "WebSite",
-        "@id": `${siteUrl}#website`,
-        name: "UIChat Mira",
-        alternateName: "Mira",
-        url: siteUrl,
-        description: organization.description,
-      },
-      {
-        "@type": "Organization",
-        "@id": `${siteUrl}#organization`,
-        name: organization.name,
-        slogan: organization.motto,
-        url: siteUrl,
-        founder: { "@type": "Person", name: "Tomz Dang", url: "https://tomz.io/" },
-        sameAs: [organization.github],
-      },
-    ],
-  };
-}
-
-function websiteJsonLd(
-  context: FolioStaticBuildContext,
-  path: string,
-): Record<string, unknown> {
-  return {
-    "@context": "https://schema.org",
-    "@type": "WebSite",
-    name: "UIChat Mira",
-    url: folioAbsoluteRouteUrl(
-      context.config.siteUrl || "",
-      context.base,
-      path,
-    ),
-  };
-}
-
-function documentJsonLd(
-  doc: Doc,
-  context: FolioStaticBuildContext,
-): Record<string, unknown> {
-  const url = folioAbsoluteRouteUrl(
-    context.config.siteUrl || "",
-    context.base,
-    doc.path,
-  );
-  return {
-    "@context": "https://schema.org",
-    "@type": doc.root === "blogs" ? "Article" : "TechArticle",
-    headline: doc.title,
-    description: doc.description,
-    url,
-    image: imageUrl(doc, context),
-    datePublished: doc.date,
-    author: doc.authors.map((key) => ({ "@type": "Person", name: MIRA_AUTHORS[key].name })),
-    publisher: { "@type": "Organization", name: "UIChat Mira" },
-  };
-}
-
 function routes(context: FolioStaticBuildContext): FolioStaticRoute[] {
   const { siteAreas, blogDocsNewestFirst: orderedBlogDocs } = prepareSiteDocuments(context.docs);
   const footer = renderStatic(createElement(FolioFooter, { footer: siteConfig.footer }), context);
   const result: FolioStaticRoute[] = [
     {
-      path: "/",
-      title: organization.motto,
-      description: organization.description,
+      ...pageMetadata(homePage, context.base),
       body: staticSiteHeader(context) + renderStatic(createElement(Home, { posts: orderedBlogDocs.slice(0, 3) }), context),
-      type: "website",
-      jsonLd: homepageJsonLd(context),
     },
-    ...portalPages.map(({ path, title, description, Page }): FolioStaticRoute => ({
-      path, title, description,
-      body: staticSiteHeader(context) + renderStatic(createElement(Page), context),
-      type: "website",
-      jsonLd: {
-        "@context": "https://schema.org",
-        "@type": path === "/about" ? "AboutPage" : path === "/mira" ? "SoftwareApplication" : "WebPage",
-        name: path === "/mira" ? "Mira" : title,
-        description,
-        url: folioAbsoluteRouteUrl(context.config.siteUrl || "", context.base, path),
-        publisher: { "@type": "Organization", name: organization.name, sameAs: organization.github },
-        ...(path === "/mira" ? {
-          applicationCategory: "ProductivityApplication",
-          operatingSystem: ["Windows", "macOS", "Android"],
-        } : {}),
-      },
+    ...portalPages.map(({ Page, ...page }): FolioStaticRoute => ({
+      ...pageMetadata(page, context.base),
+      body: staticSiteHeader(context) + renderStatic(createElement(Page), context, page.path),
     })),
   ];
 
   for (const area of siteAreas) {
-    const { path, title, description } = area.index;
     result.push({
-      path, title, description,
+      ...pageMetadata(area.index, context.base),
       body: areaBody(area, context),
-      type: "website",
-      jsonLd: websiteJsonLd(context, path),
     });
     for (const doc of area.docs) {
       if (doc.path === mobileLandingMeta.path) continue;
       result.push({
-        path: doc.path,
-        title: doc.title,
-        description: doc.description || "UIChat Mira 文档",
+        ...pageMetadata(doc, context.base, doc),
         body: doc.root === "blogs"
           ? articleBody(doc, area, context)
           : documentBody(doc, area, context),
-        type: "article",
-        image: doc.cover,
-        jsonLd: documentJsonLd(doc, context),
         doc,
       });
     }
@@ -269,20 +152,15 @@ function routes(context: FolioStaticBuildContext): FolioStaticRoute[] {
   for (const number of blogArchivePages(orderedBlogDocs, context.base)) {
     const page = blogArchivePage(orderedBlogDocs, number, context.base);
     if (!page) continue;
-    const path = blogArchivePath(number);
-    const heading = number === 1 ? BLOG_ARCHIVE_LABEL : `${BLOG_ARCHIVE_LABEL} · 第 ${number} 页`;
+    const archive = archiveMetadata(number);
     const rows = page.entries.map((doc, index) => {
       const href = folioEscapeHtml(docHref(doc.path + blogArchiveArticleSearch(number), context));
       return `<article class="blog-archive-item"><span aria-hidden="true" class="blog-archive-dot blog-archive-dot-${(page.offset + index) % 5}"></span><h3><a href="${href}">${folioEscapeHtml(doc.title)}</a></h3><span class="blog-archive-date">${folioEscapeHtml(doc.date ?? "")}</span></article>`;
     }).join("");
     const pager = renderToStaticMarkup(createElement(FolioListPagination, { page }));
     result.push({
-      path,
-      title: heading,
-      description: "按时间查阅 Mira 博客文章。",
-      type: "website",
-      jsonLd: websiteJsonLd(context, path),
-      body: `${staticSiteHeader(context)}<div class="docs-app blog-app seo-static-docs-app"><div class="docs-shell blog-shell"><main class="doc-main blog-main"><div class="blog-list-page"><h1>${heading}</h1><p><a href="${docHref("/blogs", context)}">返回博客</a></p><section class="blog-archive-section"><div class="blog-archive-list">${rows}</div>${pager}</section></div></main></div></div>`,
+      ...pageMetadata(archive, context.base),
+      body: `${staticSiteHeader(context)}<div class="docs-app blog-app seo-static-docs-app"><div class="docs-shell blog-shell"><main class="doc-main blog-main"><div class="blog-list-page"><h1>${archive.title}</h1><p><a href="${docHref("/blogs", context)}">返回博客</a></p><section class="blog-archive-section"><div class="blog-archive-list">${rows}</div>${pager}</section></div></main></div></div>`,
     });
   }
 
@@ -292,35 +170,16 @@ function routes(context: FolioStaticBuildContext): FolioStaticRoute[] {
 export const folioStaticBuild: FolioStaticBuildOptions = {
   routes,
   notFound: (context: FolioStaticBuildContext): FolioStaticRoute => ({
-    path: "/404",
-    title: "页面不存在",
-    description: "你访问的页面不存在，可能已经移动、被删除，或者地址输入有误。",
+    ...pageMetadata(missingPage, context.base),
     body: notFoundBody(context) + renderStatic(createElement(FolioFooter, { footer: siteConfig.footer }), context),
-    type: "website",
-    robots: "noindex,nofollow",
-    jsonLd: websiteJsonLd(context, "/404"),
   }),
   locale: "zh_CN",
   siteName: "UIChat Mira",
-  defaultImage: "mira-logo.png",
-  image: {
-    type: "image/png",
-    width: 940,
-    height: 760,
-  },
+  // Covers include PNG and SVG files. Folio 0.5 applies image dimensions
+  // globally, so avoid declaring the logo's size and MIME for every post.
   twitterCard: "summary_large_image",
   title: (route: FolioStaticRoute, config: FolioConfig): string =>
     `${route.title} · ${config.title}`,
-  transformTemplate: (
-    template: string,
-    context: FolioStaticBuildContext,
-  ): string => {
-    const assetBase = context.base === "/" ? "/" : context.base;
-    return template.replace(
-      /(href|src)="\/mira-logo\.png"/g,
-      `$1="${assetBase}mira-logo.png"`,
-    );
-  },
   sitemap: true,
   robots: true,
 };

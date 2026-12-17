@@ -114,8 +114,7 @@
     color:var(--primary-active); background:rgba(204,120,92,.1);
     padding:4px 12px; border-radius:var(--rounded-pill); margin-bottom:var(--sp-sm);
   }
-  .claude-visual h1,.claude-visual h2,.claude-visual h3,.claude-visual h4{ font-family:var(--font-display); font-weight:500; margin:0 0 var(--sp-sm); letter-spacing:-.01em; }
-  .claude-visual h1{ font-size:clamp(40px,6vw,72px); line-height:1.02; letter-spacing:-.02em; }
+  .claude-visual h2,.claude-visual h3,.claude-visual h4{ font-family:var(--font-display); font-weight:500; margin:0 0 var(--sp-sm); letter-spacing:-.01em; }
   .claude-visual .hero-title{ font-size:48px; line-height:1.04; }
   @media (max-width:700px){ .claude-visual .hero-title{ font-size:clamp(36px,11vw,48px); } }
   .claude-visual h2{ font-size:clamp(30px,4vw,44px); line-height:1.1; }

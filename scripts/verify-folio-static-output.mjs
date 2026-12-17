@@ -3,6 +3,7 @@ import { relative, resolve } from "node:path";
 import { verifyBlogFeed } from "./blog-feed.mjs";
 import { parseFolioDoc } from "@uichat-mira/folio";
 import { historicalRoutes } from "./historical-routes.mjs";
+import { verifySiteLinks } from "./verify-site-links.mjs";
 
 const root = process.cwd();
 const pagesRoot = resolve(root, "src/pages");
@@ -508,6 +509,7 @@ if (existsSync(robotsPath)) {
   if (!robots.includes(expected)) failures.push("robots.txt sitemap 地址不正确");
 }
 
+if (!failures.length) failures.push(...verifySiteLinks({ distRoot, expectedBase, siteUrl, docsByRoute }));
 if (failures.length) {
   console.error("Folio 静态产物检查失败：");
   for (const failure of failures) console.error(`- ${failure}`);

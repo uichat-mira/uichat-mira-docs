@@ -27,3 +27,14 @@ test("a Pages reader keeps local media under its mount without changing examples
   const untouched = '<code>&lt;img src="/sample.svg"&gt;</code><img data-src="/remote" src="//example.org/b"><script src="/keep.js"></script>';
   assert.equal(canonicalizeInternalHtmlLinks(untouched, base), untouched);
 });
+
+test("absolute citations to this site follow the mirror, including the standalone roadshow", () => {
+  const origin = "https://mira.tomz.io";
+  const base = "/uichat-mira-docs/";
+  const html = '<a href="https://mira.tomz.io/blogs/">blog</a><a href="https://mira.tomz.io/blog-assets/show.html">show</a>';
+  const local = canonicalizeInternalHtmlLinks(html, base, origin);
+  assert.equal(local, '<a href="/uichat-mira-docs/blogs/">blog</a><a href="/uichat-mira-docs/blog-assets/show.html">show</a>');
+  assert.equal(canonicalizeInternalHtmlLinks(local, base, origin), local);
+  const external = '<a href="https://mira.tomz.io.example.com/blogs/">https://mira.tomz.io/blogs/</a>';
+  assert.equal(canonicalizeInternalHtmlLinks(external, base, origin), external);
+});

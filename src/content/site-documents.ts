@@ -1,10 +1,11 @@
 import { type FolioDoc, type FolioNavigationTree } from "@uichat-mira/folio";
 import { authorProfile, type AuthorKey } from "./authors";
 import { orderBlogDocs } from "./blog-chronology";
-import { canonicalRoutePath } from "./document-links";
+import { canonicalizeInternalHtmlLinks, canonicalRoutePath } from "./document-links";
 import { mergeFolioHandbookDocs } from "./folio-handbook";
 import { mobileLandingMeta, mobileLandingSearchText } from "./mobile-landing";
-import { directoryLabels } from "../site.config";
+import { renderMiraDocumentMarkdown } from "./document-fragments";
+import { directoryLabels, siteUrl } from "../site.config";
 
 export type Doc = FolioDoc & {
   root: string;
@@ -132,4 +133,8 @@ export function prepareSiteDocuments(docs: FolioDoc[]) {
   );
   const blogDocsNewestFirst = orderBlogDocs(allDocs.filter((doc) => doc.root === "blogs"));
   return { allDocs, siteAreas, blogDocsNewestFirst };
+}
+
+export function renderDocument(doc: Pick<Doc, "path" | "body">, base: string) {
+  return canonicalizeInternalHtmlLinks(renderMiraDocumentMarkdown(doc.path, doc.body), base, siteUrl);
 }
