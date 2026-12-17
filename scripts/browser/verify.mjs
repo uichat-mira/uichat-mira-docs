@@ -109,6 +109,20 @@ async function exercise(width) {
       await key("Enter");
       await at(group).first().focus();
       await searchFromMenu(button);
+      if (width === 390) {
+        await at(button).tap();
+        await at(group).first().tap();
+        await page.setViewportSize({ width: 1090, height: 540 });
+        await at(".folio-desktop-nav").waitFor();
+        await at(".folio-mobile-menu-button[aria-expanded=false]").waitFor({ state: "attached" });
+        await at(".folio-search-trigger").click();
+        await focus(".search-input");
+        await page.setViewportSize({ width, height: 844 });
+        await at(button).waitFor();
+        await key("Escape");
+        await focus(".folio-search-trigger");
+        assert.equal(await at(button).getAttribute("aria-expanded"), "false");
+      }
       await at(button).tap();
       await at(group).first().tap();
       await at('.folio-mobile-group__panel.is-open a[href*="/model-settings/"]').tap();
@@ -218,6 +232,7 @@ async function exercise(width) {
     await verifyPage("/blogs/engineering/codex-remotion-video-production/", "视频", "Article");
 
     await visit("/blogs/");
+    await axe();
     await activate(page.getByRole("button", { name: "工程现场", exact: true }));
     await activate(at(".timeline-item a").first());
     await at(".mira-article-byline").waitFor();
@@ -227,6 +242,15 @@ async function exercise(width) {
     await activate(at(".blog-archive-item a").first());
     await at(".mira-article-byline").waitFor();
     assert.ok(page.url().includes("archivePage=2"));
+
+    if (mobile) {
+      await visit("/guide/benchmark/method/");
+      const code = at("main pre").first();
+      await code.focus();
+      await key("ArrowRight");
+      await page.waitForFunction(() => document.querySelector("main pre").scrollLeft > 0);
+      await axe();
+    }
 
     await visit("/about/");
     await verifyPage("/about/", "关于我们", "AboutPage");

@@ -181,6 +181,7 @@ export default function App() {
   return (
     <>
       <Header
+        key={hasDesktopHeader ? "desktop" : "mobile"}
         navigation={navigation}
         currentDoc={currentDoc}
         actions={article && hasDesktopHeader

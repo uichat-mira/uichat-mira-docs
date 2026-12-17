@@ -1,6 +1,6 @@
 # WEB-004 · 逐页核对清单
 
-基线为 [prod 4770b269](https://github.com/uichat-mira/uichat-mira-docs/tree/4770b269b13881d1e9a9ce90533677dfb68f18bc) 中的 41 页，加上 [dev 906bef23](https://github.com/uichat-mira/uichat-mira-docs/tree/906bef235d43613c7df23ff18656ce8a99d8fbf4) 新增的手机远程访问指南。按 `src/pages/` 相对路径核对共 42 页。38 页更新，4 页历史评测原样保留。Mobile 产品落地页是单独渲染的公共页面。视觉手册 12 份源文件合成 4 个阅读地址，保持原文。
+基线为 [prod 4770b269](https://github.com/uichat-mira/uichat-mira-docs/tree/4770b269b13881d1e9a9ce90533677dfb68f18bc) 中的 41 页，加上 [dev 906bef23](https://github.com/uichat-mira/uichat-mira-docs/tree/906bef235d43613c7df23ff18656ce8a99d8fbf4) 新增的手机远程访问指南。按 `src/pages/` 相对路径核对共 42 页。38 页更新，4 页历史评测原样保留。Mobile 产品落地页是单独渲染的公共页面。视觉手册另有 12 份源文件，合成 4 个阅读地址。修正了视觉示例重复的一级标题和低对比度文字，说明色板与实用色的区别。18 个仅供展示的空链接已去掉跳转，邮箱样例为只读，未添加账号或销售流程。
 
 | 分组 | 数量 | 核对记录 |
 | --- | ---: | --- |

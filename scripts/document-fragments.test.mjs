@@ -33,3 +33,15 @@ test("Folio checklist inputs have accessible labels without changing list text",
   assert.match(html, /<label><input [^>]+> 已绑定<\/label>/);
   assert.match(html, /<li>普通条目<\/li>/);
 });
+
+test("wide code and inline diagrams can be scrolled by keyboard without changing code examples", () => {
+  const source = [
+    "```text", "<pre>verbatim</pre>", "```", "",
+    "```mermaid", "flowchart LR", "A --> B", "```", "",
+    '::: html', '<div style="overflow:auto">图</div>', ':::',
+  ].join("\n");
+  const html = renderMiraDocumentMarkdown("/blogs/example", source);
+  assert.match(html, /<pre tabindex="0"><code[^>]*>&lt;pre&gt;verbatim&lt;\/pre&gt;/);
+  assert.match(html, /<pre class="markdown-mermaid-source" tabindex="0">/);
+  assert.match(html, /<div style="overflow:auto" tabindex="0">图<\/div>/);
+});

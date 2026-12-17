@@ -127,10 +127,12 @@ const themeAliases: Record<string, string> = {
 export function renderMiraDocumentMarkdown(path: string, source: string): string {
   // A Markdown task is a read-only checklist. Associate Folio's disabled
   // checkbox with its text for screen readers in both HTML and React.
-  const html = renderFolioMarkdown(source, { removeH1: true }).replace(
-    /<li>(<input [^>]*disabled=""[^>]*type="checkbox"[^>]*>[^\n]*?)<\/li>/g,
-    "<li><label>$1</label></li>",
-  );
+  const html = renderFolioMarkdown(source, { removeH1: true })
+    .replace(/<li>(<input [^>]*disabled=""[^>]*type="checkbox"[^>]*>[^\n]*?)<\/li>/g, "<li><label>$1</label></li>")
+    // Mirror Folio's keyboard access for wide tables on code, diagram
+    // fallbacks and the horizontally scrolling diagram in the blog archive.
+    .replace(/<pre( class="markdown-mermaid-source")?>/g, '<pre$1 tabindex="0">')
+    .replace(/<div (style="[^"]*\boverflow:auto[^"]*")>/g, '<div $1 tabindex="0">');
   const renamed = path.startsWith("/design-md/视觉/theme/") ? themeAliases : outlineAliases[path];
   const legacy = publishedMiraFragments[path] ?? [];
   if (!legacy.length && !renamed) return html;

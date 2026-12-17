@@ -64,9 +64,9 @@
 .maintainer-mark img{position:relative;z-index:1;width:100%;height:100%;border-radius:50%;object-fit:cover;box-shadow:inset 0 0 0 1px rgba(74,45,35,.12)}
 .maintainer-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
 .maintainer-card h3{margin:0;font:600 18px var(--font-display);line-height:1.1}
-.maintainer-body{margin:0;max-width:none;font-size:12.5px;line-height:1.65;color:#69584f}
-.maintainer-meta{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;white-space:nowrap;min-width:0}
-.maintainer-pill{display:inline-flex;align-items:center;border:1px solid rgba(216,199,180,.9);background:transparent;padding:4px 8px;border-radius:999px;font-size:10.5px;font-weight:500;color:#69584f}
+.maintainer-body{margin:0;max-width:none;font-size:12.5px;line-height:1.65;color:var(--muted)}
+.maintainer-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;white-space:nowrap;min-width:0}
+.maintainer-pill{display:inline-flex;align-items:center;border:1px solid rgba(216,199,180,.9);background:transparent;padding:4px 8px;border-radius:999px;font-size:11px;font-weight:500;color:var(--muted)}
 .blog-archive-section{padding:56px 0 12px}
 .blog-archive-list{display:grid}
 .blog-archive-item{display:grid;grid-template-columns:14px minmax(0,1fr) auto;align-items:center;gap:12px;padding:22px 0;border-top:1px solid rgba(216,199,180,.65)}

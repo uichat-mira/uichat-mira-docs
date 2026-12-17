@@ -71,7 +71,11 @@ export function SearchDialog({ load, onClose }: SearchProps) {
     // Close while the dialog is still attached, before React removes it.
     return () => {
       element.close();
-      if (opener instanceof HTMLElement && opener.isConnected) opener.focus({ preventScroll: true });
+      // Rotating a device may have replaced the entire navigation while
+      // the dialog was open. Restore to a control in the active layout.
+      const target = opener instanceof HTMLElement && opener.isConnected && opener !== document.body
+        ? opener : document.querySelector<HTMLButtonElement>(".folio-search-trigger");
+      target?.focus({ preventScroll: true });
     };
   }, []);
 

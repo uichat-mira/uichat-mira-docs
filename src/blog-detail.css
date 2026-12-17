@@ -90,3 +90,9 @@
 .article-references p { margin: 0 0 10px; max-width: none; color: inherit; }
 .article-references ul { display: flex; flex-wrap: wrap; gap: 8px 24px; list-style: none; margin: 12px 0; padding: 0; }
 .article-references a { color: var(--portal-accent); text-decoration: underline; text-underline-offset: 4px; }
+
+/* Several published figures dim their captions with inline opacity.
+   Keep the original files and restore readable labels in both themes. */
+.blog-app .folio-markdown :is(figcaption, span, div)[style*="opacity:"] {
+  opacity: 1 !important;
+}

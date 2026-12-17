@@ -43,6 +43,10 @@ export function verifySiteLinks({ distRoot, expectedBase, siteUrl, docsByRoute }
       }
       if (tag === "main") main++;
       if (tag === "h1") h1++;
+      if (tag === "img") check("alt" in attrs, "missing alt text or explicit decorative alt");
+      if (tag === "a" && "href" in attrs) {
+        check(attrs.href.trim() && attrs.href.trim() !== "#", "empty link destination");
+      }
       if (tag === "title" && node.parentNode.tagName === "head") title = node.childNodes[0]?.value;
       if (tag === "meta" && (attrs.name || attrs.property)) {
         const key = attrs.name || attrs.property;

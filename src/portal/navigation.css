@@ -1,4 +1,7 @@
-.portal-header { display: contents; }
+.portal-header {
+  display: contents;
+  -webkit-tap-highlight-color: color-mix(in srgb, var(--portal-accent) 16%, transparent);
+}
 .portal-header .folio-header {
   z-index: 60;
   background: var(--canvas);
