@@ -66,6 +66,8 @@ svg {
   outline-offset: 2px;
 }
 
+html:has(.folio-docs-overlay.is-open) { overflow: hidden; }
+
 @layer base-type {
     h1,
     h2,

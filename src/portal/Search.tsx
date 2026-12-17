@@ -48,6 +48,7 @@ export function SearchDialog({ load, onClose }: SearchProps) {
   const navigate = useNavigate();
   const dialog = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLInputElement>(null);
+  const list = useRef<HTMLDivElement>(null);
   const index = useMemo(() => {
     if (!docs) return [];
     const portal = sections.filter((section) => {
@@ -57,6 +58,10 @@ export function SearchDialog({ load, onClose }: SearchProps) {
     return [...portal, ...docs];
   }, [docs]);
   const results = useMemo(() => searchFolioDocs(index, query), [index, query]);
+
+  useLayoutEffect(() => {
+    if (list.current) list.current.scrollTop = 0;
+  }, [query]);
 
   useLayoutEffect(() => {
     const element = dialog.current!;
@@ -112,7 +117,7 @@ export function SearchDialog({ load, onClose }: SearchProps) {
           <X size={18} aria-hidden="true" />
         </button>
       </div>
-      <div className="search-results" id="search-results" role="listbox" aria-label="搜索结果">
+      <div ref={list} className="search-results" id="search-results" role="listbox" aria-label="搜索结果">
         {results.map((doc, index) => (
           <Link
             className={"search-result" + (index === active ? " active" : "")}

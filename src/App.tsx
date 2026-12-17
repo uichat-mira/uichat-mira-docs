@@ -119,35 +119,32 @@ export default function App() {
     setDarkMode(!darkMode);
   }
   const previousPath = useRef(currentPath);
+  // A second activation of the same section must return to it. Changing
+  // only the blog filter, on the other hand, keeps its scroll position.
+  const sectionVisit = location.hash && location.key;
   useEffect(() => {
-    if (previousPath.current !== currentPath) {
-      previousPath.current = currentPath;
-      const heading = document.querySelector<HTMLElement>("main h1, .folio-doc-page h1");
-      if (heading) {
-        heading.tabIndex = -1;
-        heading.focus({ preventScroll: true });
-      }
-    }
-  }, [currentPath]);
-  useEffect(() => {
-    if (!location.hash) {
-      window.scrollTo({ top: 0, behavior: "instant" });
-      return;
-    }
+    const changed = previousPath.current !== currentPath;
+    previousPath.current = currentPath;
     let fragment = location.hash.slice(1);
     try {
       fragment = decodeURIComponent(fragment);
     } catch {
       // Keep the literal fragment for URLs with malformed escape sequences.
     }
-    const target = document.getElementById(fragment);
-    // Keep published aliases, but use the heading's scroll clearance.
+    const target = fragment ? document.getElementById(fragment) : null;
+    // Keep keyboard traversal and scroll position together. Old fragment
+    // aliases live inside the heading with the correct toolbar clearance.
     const anchor = target?.matches(".mira-document-fragment")
-      ? target.closest("h2,h3,h4") ?? target
+      ? target.closest<HTMLElement>("h2,h3,h4") ?? target
       : target;
     if (anchor) anchor.scrollIntoView({ behavior: "instant" });
     else window.scrollTo({ top: 0, behavior: "instant" });
-  }, [location.pathname, location.hash]);
+    const focus = anchor ?? (changed ? document.querySelector<HTMLElement>("main h1") : null);
+    if (focus) {
+      if (focus.tabIndex < 0) focus.tabIndex = -1;
+      focus.focus({ preventScroll: true });
+    }
+  }, [currentPath, location.hash, sectionVisit]);
   useEffect(() => {
     if (unavailable) {
       document.title = "阅读页面暂未载入 · UIChat Mira";
@@ -159,9 +156,15 @@ export default function App() {
     const handleKeyDown = (event: KeyboardEvent) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
-        if (document.querySelector(".folio-mobile-panel.is-open")) {
-          document.querySelector<HTMLButtonElement>(".folio-mobile-menu-button")?.click();
-        }
+        // A link hidden by closing a drawer cannot receive focus on Escape.
+        const opener = document.querySelector<HTMLElement>(
+          ".folio-mobile-menu-button[aria-expanded=true], .folio-nav-menu.is-open .folio-nav-menu__trigger, " +
+          ".folio-docs-mobile-bar__menu[aria-expanded=true], .folio-docs-mobile-bar__toc[aria-expanded=true]",
+        );
+        opener?.focus({ preventScroll: true });
+        if (opener?.matches(".folio-docs-mobile-bar__menu")) {
+          document.querySelector<HTMLButtonElement>(".folio-docs-drawer__head button")?.click();
+        } else opener?.click();
         setSearchOpen(true);
       }
     };
@@ -188,14 +191,15 @@ export default function App() {
         onToggleTheme={toggleTheme}
         darkMode={darkMode}
       />
-      <Routes>
-        <Route path="/" element={<Home posts={posts} />} />
-        {portalPages.map(({ path, Page }) => (
-          <Route key={path} path={path} element={<Page />} />
-        ))}
-        {library?.readingRoutes}
-        <Route path="*" element={unavailable ? <ReaderUnavailable /> : <NotFoundPage onSearch={openSearch} />} />
-      </Routes>
+      {page ? (
+        <Routes>
+          <Route path="/" element={<Home posts={posts} />} />
+          {portalPages.map(({ path, Page }) => (
+            <Route key={path} path={path} element={<Page />} />
+          ))}
+          {library?.readingRoutes}
+        </Routes>
+      ) : unavailable ? <ReaderUnavailable /> : <NotFoundPage onSearch={openSearch} />}
       <FolioFooter footer={siteConfig.footer} />
       {searchOpen && <SearchDialog load={loadReading} onClose={() => setSearchOpen(false)} />}
     </>

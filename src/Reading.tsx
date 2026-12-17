@@ -10,8 +10,8 @@ import {
 } from "@uichat-mira/folio";
 import { Link, Route, useLocation, useNavigate } from "react-router-dom";
 import { archiveMetadata } from "./content/metadata";
-import { allDocs, blogDocsNewestFirst, siteAreas } from "./content/folio-adapter";
-import { renderDocument, type Doc, type SiteArea } from "./content/site-documents";
+import folioContent from "virtual:folio/content";
+import { prepareSiteDocuments, renderDocument, type Doc, type SiteArea } from "./content/site-documents";
 import { ArticleReferences } from "./content/ArticleReferences";
 import { AreaLinks } from "./content/AreaLinks";
 import { ArticleByline, AuthorAvatar, SiteAuthors } from "./content/BlogAuthors";
@@ -19,9 +19,11 @@ import { orderBlogCategories } from "./content/blog-taxonomy";
 import { MIRA_AUTHORS, MIRA_AUTHOR_KEYS } from "./content/authors";
 import { BLOG_ARCHIVE_LABEL, blogArchiveArticleSearch, blogArchivePage, blogArchivePages, blogArchivePath } from "./content/blog-archive";
 import { canonicalRoutePath } from "./content/document-links";
+import { useDocumentMenu } from "./content/document-menu";
 import { mobileLandingMeta } from "./content/mobile-landing";
 
 const appBase = import.meta.env.BASE_URL;
+const { allDocs, blogDocsNewestFirst, siteAreas } = prepareSiteDocuments(folioContent);
 const archivePages = blogArchivePages(blogDocsNewestFirst, appBase);
 
 export { allDocs, blogDocsNewestFirst };
@@ -324,6 +326,7 @@ function BlogListPage({ archivePage }: { archivePage?: number }) {
 }
 
 function DocumentReader({ area, doc, children }: { area: SiteArea; doc: FolioDoc; children: ReactNode }) {
+  const reader = useDocumentMenu();
   const current = canonicalRoutePath(doc.path);
   const seen = new Set<string>();
   const headings = doc.headings.filter((heading) => {
@@ -332,7 +335,7 @@ function DocumentReader({ area, doc, children }: { area: SiteArea; doc: FolioDoc
     return true;
   });
   return (
-    <div className="docs-app folio-docs-container">
+    <div ref={reader} className="docs-app folio-docs-container">
       <FolioDocsShell
         doc={{ ...doc, headings }}
         docs={area.docs}

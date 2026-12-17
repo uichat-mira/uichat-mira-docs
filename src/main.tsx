@@ -30,12 +30,15 @@ import "./claude-visual.css";
 const buildBase = import.meta.env.BASE_URL;
 const normalizedBuildBase = buildBase === "/" ? "/" : buildBase.replace(/\/+$/, "");
 
-if (normalizedBuildBase !== "/" && window.location.pathname === normalizedBuildBase) {
-  window.history.replaceState(
-    null,
-    "",
-    `${normalizedBuildBase}/${window.location.search}${window.location.hash}`,
-  );
+const entry = new URL(window.location.href);
+if (normalizedBuildBase !== "/" && entry.pathname === normalizedBuildBase) {
+  entry.pathname += "/";
+} else if (entry.pathname.endsWith("/index.html") && !document.querySelector('meta[name="robots"][content*="noindex"]')) {
+  // A direct request for a generated file and its directory are the same page.
+  entry.pathname = entry.pathname.slice(0, -"index.html".length);
+}
+if (entry.href !== window.location.href) {
+  window.history.replaceState(window.history.state, "", entry.href);
 }
 
 // Keep the existing auto-update worker and its offline cache contract.

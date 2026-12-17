@@ -104,7 +104,7 @@ function areaBody(area: SiteArea, context: FolioStaticBuildContext): string {
   const title = `<div class="doc-title-block"><h1>${folioEscapeHtml(index.title)}</h1><p class="doc-lede">${folioEscapeHtml(index.description)}</p></div>`;
   const start = staticSiteHeader(context);
   if (area.key === "blogs") {
-    const links = area.docs.map((doc) =>
+    const links = orderBlogDocs(area.docs).map((doc) =>
       `<li><a href="${docHref(doc.path, context)}">${folioEscapeHtml(doc.title)}</a><p>${folioEscapeHtml(doc.description)}</p></li>`
     ).join("");
     const archive = `<p><a href="${docHref(blogArchivePath(), context)}">${BLOG_ARCHIVE_LABEL}</a></p>`;

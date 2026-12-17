@@ -88,6 +88,8 @@ export default defineConfig(({ mode }) => {
         workbox: {
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
           cleanupOutdatedCaches: true,
+          // Blog filters and return pages only affect the client-side view.
+          ignoreURLParametersMatching: [/^utm_/, /^fbclid$/, /^category$/, /^archivePage$/],
           // Keep cached pages, but let missing URLs reach the server's real 404.
           navigateFallback: undefined,
         },
