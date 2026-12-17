@@ -19,6 +19,9 @@ export default defineConfig(({ mode }) => {
   const base = isGitHubPagesBuild ? "/uichat-mira-docs/" : "/";
 
   return {
+    // The hook imports virtual:pwa-register/react. Only Vite's plugin
+    // pipeline resolves that virtual module, not esbuild's pre-bundler.
+    optimizeDeps: { exclude: ["@uichat-mira/folio/pwa/react"] },
     server: {
       port: 5174,
     },
