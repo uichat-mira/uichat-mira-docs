@@ -29,6 +29,6 @@ for (let page = 1; page <= pages; page++) {
 }
 assert.equal(new Set(links).size, links.length, "archive never repeats an article");
 assert.equal(links.length, listed.length, "archive and blog list have the same number of articles");
-assert.deepEqual(new Set(links), new Set(listed), "archive exposes every article from the blog list");
+assert.deepEqual(links, listed, "archive and static blog list expose the same newest-first sequence");
 assert.equal(existsSync(staticFile(href(pages + 1))), false, "missing page must not get a static file");
 console.log(`PASS static archive: ${links.length} articles across ${pages} page(s), base ${base || "/"}`);

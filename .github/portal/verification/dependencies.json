@@ -1,0 +1,68 @@
+{
+  "candidate": "3bfe507ad8d11441d22c0c5ae571c6ac5b17748e",
+  "lockSHA256": "b0eaf1ae83f051e655b94ae729eee626bee4b798a1381b35e3f3412799c0a42a",
+  "priorCandidate": "a465b017387f92a61bd474301129593e57ca2c8f",
+  "priorAll": {
+    "info": 0,
+    "low": 10,
+    "moderate": 27,
+    "high": 35,
+    "critical": 2
+  },
+  "all": {
+    "info": 0,
+    "low": 1,
+    "moderate": 4,
+    "high": 0,
+    "critical": 0
+  },
+  "prod": {
+    "info": 0,
+    "low": 1,
+    "moderate": 4,
+    "high": 0,
+    "critical": 0
+  },
+  "open": [
+    {
+      "module": "katex",
+      "advisory": "GHSA-238p-pmpm-9mq7",
+      "severity": "low",
+      "patched": ">=0.18.2",
+      "version": "0.16.47",
+      "example": ".>@uichat-mira/folio>mermaid>katex"
+    },
+    {
+      "module": "minimatch",
+      "advisory": "GHSA-g3hv-75wg-m249",
+      "severity": "moderate",
+      "patched": ">=11.0.1",
+      "version": "10.2.6",
+      "example": ".>@uichat-mira/folio>vite-plugin-pwa>workbox-build>glob>minimatch"
+    },
+    {
+      "module": "glob",
+      "advisory": "GHSA-3g3m-2fjr-6pw4",
+      "severity": "moderate",
+      "patched": ">=13.0.7",
+      "version": "11.1.0",
+      "example": ".>@uichat-mira/folio>vite-plugin-pwa>workbox-build>glob"
+    },
+    {
+      "module": "minimatch",
+      "advisory": "GHSA-c859-jr93-m5j4",
+      "severity": "moderate",
+      "patched": ">=11.0.8",
+      "version": "10.2.6",
+      "example": ".>@uichat-mira/folio>vite-plugin-pwa>workbox-build>glob>minimatch"
+    },
+    {
+      "module": "glob",
+      "advisory": "GHSA-c6wh-w8c3-cv3g",
+      "severity": "moderate",
+      "patched": ">=14.0.6",
+      "version": "11.1.0",
+      "example": ".>@uichat-mira/folio>vite-plugin-pwa>workbox-build>glob"
+    }
+  ]
+}

@@ -71,9 +71,28 @@
   }
 }
 
-/* The pre-rendered header has no menu toggle. Keep its existing blog link
-   visible on narrow article pages without adding another return control. */
-@media(max-width:820px){
-  .seo-static-header:has(+ .blog-app) .menu{display:flex}
-  .seo-static-header:has(+ .blog-app) .menu li:not(:has(a[href$="/blogs/"])){display:none}
+/* Folio 0.5 only sets this variable on the docs shell. A blog article
+   with headings also has a sticky summary at tablet and mobile widths. */
+@media (max-width: 1000px) {
+  .folio-article-layout:has(.folio-article-mobile-toc) {
+    --folio-reader-anchor-bar-offset: 45px;
+  }
+}
+
+.article-references {
+  margin-top: 48px;
+  border-top: 1px solid var(--hairline);
+  padding-top: 24px;
+  font: 15px/1.75 var(--font-sans);
+  color: var(--muted);
+}
+.article-references h2 { margin: 0 0 10px; font: 600 19px/1.4 var(--font-display); color: var(--ink); }
+.article-references p { margin: 0 0 10px; max-width: none; color: inherit; }
+.article-references ul { display: flex; flex-wrap: wrap; gap: 8px 24px; list-style: none; margin: 12px 0; padding: 0; }
+.article-references a { color: var(--portal-accent); text-decoration: underline; text-underline-offset: 4px; }
+
+/* Several published figures dim their captions with inline opacity.
+   Keep the original files and restore readable labels in both themes. */
+.blog-app .folio-markdown :is(figcaption, span, div)[style*="opacity:"] {
+  opacity: 1 !important;
 }

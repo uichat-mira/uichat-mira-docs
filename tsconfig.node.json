@@ -1,6 +1,7 @@
 {
   "compilerOptions": {
     "composite": true,
+    "jsx": "react-jsx",
     "target": "ES2022",
     "outDir": "./node_modules/.cache/tsc-node",
     "tsBuildInfoFile": "./node_modules/.cache/tsconfig.node.tsbuildinfo",
@@ -20,8 +21,24 @@
     "src/content/document-fragments.ts",
     "src/content/document-links.ts",
     "src/content/mobile-landing.ts",
-    "src/content/about-landing.ts",
+    "src/pages/MobileLandingPage.tsx",
     "src/content/authors.ts",
-    "src/site.config.ts"
+    "src/content/site-documents.ts",
+    "src/content/metadata.ts",
+    "src/content/BlogAuthors.tsx",
+    "src/content/AreaLinks.tsx",
+    "src/content/ArticleReferences.tsx",
+    "src/site.config.ts",
+    "src/portal/Home.tsx",
+    "src/portal/catalog.ts",
+    "src/pages/AboutLandingPage.tsx",
+    "src/portal/Channel.tsx",
+    "src/portal/Engineering.tsx",
+    "src/portal/Mira.tsx",
+    "src/portal/Ecosystem.tsx",
+    "src/portal/Create.tsx",
+    "src/portal/Downloads.tsx",
+    "src/portal/releases.ts",
+    "src/portal/pages.ts"
   ]
 }

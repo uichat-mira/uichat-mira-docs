@@ -2,6 +2,8 @@ import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { relative, resolve } from "node:path";
 import { verifyBlogFeed } from "./blog-feed.mjs";
 import { parseFolioDoc } from "@uichat-mira/folio";
+import { historicalRoutes } from "./historical-routes.mjs";
+import { verifySiteLinks } from "./verify-site-links.mjs";
 
 const root = process.cwd();
 const pagesRoot = resolve(root, "src/pages");
@@ -97,7 +99,22 @@ const legacyDocRoots = [
 visibleRoutes.add("/guide");
 visibleRoutes.add("/api");
 visibleRoutes.add("/guide/about/mobile");
-visibleRoutes.add("/about");
+const portalPages = new Map([
+  ["/about", ["关于 UIChat Mira", "Tomz Dang", "tzt2026", "Mira", "知薇", "AI", "fair-work"]],
+  ["/mira", ["Desktop 正式版", "Mobile 正式版", "Mobile 开发版", "Apple Silicon", "Intel", "Oh My Mira!", "未来规划"]],
+  ["/ecosystem", ["穿云", "Folio", "狐邮", "观澜", "拾言", "Mira ID", "由 UIChat Mira 开发"]],
+  ["/engineering", ["牛马", "审查员", "中央厂务室", "号脉", "烤派", "Cloud Pi", "规范与协作机制", "/issues/366", "/pull/367", "v0.5.2"]],
+  ["/create", ["实验室", "技术原型", "研究与观点", "开源技能", "工程实践", "成员独立作品"]],
+]);
+for (const [route, required] of portalPages) {
+  visibleRoutes.add(route);
+  const file = routeFile(route);
+  if (!existsSync(file)) continue;
+  const html = readFileSync(file, "utf8");
+  for (const value of required) {
+    if (!html.includes(value)) failures.push(`频道 ${route} 缺少 ${value}`);
+  }
+}
 
 const legacyMobileMarkdown = resolve(pagesRoot, "guide/about/mobile.md");
 if (existsSync(legacyMobileMarkdown)) {
@@ -111,7 +128,8 @@ const retiredDocPaths = [
 ];
 function isLegacyDocPath(path) {
   const normalized = trimTrailingSlashes(path);
-  // The About landing is current; only its former children are retired.
+  // The portal reclaimed this landing. Its former document children are redirects.
+  if (normalized === "/engineering") return false;
   return normalized.startsWith("/about/") ||
     retiredDocPaths.some((prefix) => normalized === prefix || normalized.startsWith(`${prefix}/`));
 }
@@ -162,7 +180,7 @@ if (!existsSync(aboutLandingPath)) {
   failures.push("缺少 Mira Organization 关于页静态页面");
 } else {
   const html = readFileSync(aboutLandingPath, "utf8");
-  if (!html.includes("我们在做 Mira，也在公开它是怎样被做出来的。")) {
+  if (!html.includes("关于 UIChat Mira")) {
     failures.push("Mira Organization 关于页缺少主标题");
   }
   if (!html.includes("People are not infrastructure.")) {
@@ -186,16 +204,20 @@ if (!existsSync(mobileLandingPath)) {
   if (!html.includes("Mira，跟你一起出门。")) {
     failures.push("Mira Mobile landing page 静态页面缺少主标题");
   }
-  if (!html.includes('class="mobile-landing-phone"')) {
+  if (!html.includes('class="portal-art"') || !html.includes('images/portal/devices-')) {
     failures.push("Mira Mobile landing page 缺少手机界面视觉");
   }
-  if (!html.includes("DESKTOP HOST CONNECTED")) {
+  if (!["Desktop Host", "独立模式", "原来", "Relay", "授权", "Mira Cloud"].every((word) => html.includes(word))) {
     failures.push("Mira Mobile landing page 缺少 Desktop Host 连接语义");
   }
 }
 
 const requiredHomeAssets = [
-  "images/product/mira-hero-desktop-mobile.svg",
+  "images/portal/mira.webp",
+  "images/portal/studio-720.webp", "images/portal/studio-1440.webp",
+  "images/portal/devices-600.webp", "images/portal/devices-1200.webp",
+  "images/portal/craft-540.webp", "images/portal/craft-1080.webp",
+  "images/portal/delivery-540.webp", "images/portal/delivery-1080.webp",
 ];
 for (const asset of requiredHomeAssets) {
   const file = resolve(distRoot, asset);
@@ -242,11 +264,14 @@ if (existsSync(indexPath)) {
   if (html.includes(">MiraDocs</a>") || html.includes("/mira-docs-api")) {
     failures.push("顶部导航仍残留 MiraDocs 入口");
   }
-  if (!html.includes(">指南</a>") || !html.includes(">API</a>")) {
-    failures.push("顶部导航缺少指南或 API");
+  const header = html.match(/<nav class="top-nav docs-header seo-static-header"[\s\S]*?<\/nav>/)?.[0] ?? "";
+  for (const [path, label] of [["mira", "Mira"], ["ecosystem", "开放生态"], ["engineering", "工程体系"],
+    ["create", "创造"], ["blogs", "博客"], ["guide", "文档"], ["about", "关于"], ["api", "API"]]) {
+    if (!header.includes(`href="${expectedBase}/${path}/">${label}</a>`)) failures.push(`顶部导航缺少 ${label} 或目标有误`);
   }
-  if (html.includes(">文档</a>")) {
-    failures.push("顶部导航仍残留旧文档入口");
+  for (const marker of ["愿技术的进步，", "自由", "『接住你』", "People are not infrastructure.", "公平劳动声明",
+    "穿云", "Folio", "狐邮", "观澜", "拾言", "Mira ID", "Oh My Mira!", "Mira Mobile", "Mira Desktop"]) {
+    if (!html.includes(marker)) failures.push("首页缺少 " + marker);
   }
 }
 
@@ -271,10 +296,9 @@ if (!existsSync(visualRootPath)) {
   }
 }
 
-const miraDocsAreaPath = routeFile("/mira-docs-api");
-if (existsSync(miraDocsAreaPath)) {
-  failures.push("MiraDocs 公开区域仍被构建");
-}
+// The retired public area may only exist as a noindex redirect to the
+// current site guide. It must never be a content route or enter the sitemap.
+if (readFileSync(sitemapPath, "utf8").includes("/mira-docs-api/")) failures.push("MiraDocs 公开区域仍被构建");
 
 const designSystemRoute = "/design-md/视觉/product-design-system";
 const designSystemPath = routeFile(designSystemRoute);
@@ -320,16 +344,16 @@ if (existsSync(claudePath)) {
 }
 verifyDocumentShell(claudeRoute, "Claude");
 
-const mobileRoute = "/mobile";
-const mobilePath = routeFile(mobileRoute);
+const mobilePath = mobileLandingPath;
 if (existsSync(mobilePath)) {
   const html = readFileSync(mobilePath, "utf8");
-  if (!html.includes('class="mobile-product-section"')) {
+  if (!/<section class="channel-row" id="desktop-host">/.test(html) ||
+      !html.includes('id="standalone"') || !html.includes('id="download"')) {
     failures.push("Mira Mobile 静态页缺少产品 section");
   }
   if (
-    html.includes("&lt;section class=&quot;mobile-product-section&quot;") ||
-    html.includes("<pre><code>&lt;section class=\"mobile-product-section\"")
+    html.includes("&lt;section class=&quot;channel-row&quot;") ||
+    html.includes("<pre><code>&lt;section class=\"channel-row\"")
   ) {
     failures.push("Mira Mobile 静态页把产品 section 泄漏成了源码代码块");
   }
@@ -445,6 +469,22 @@ if (existsSync(sitemapPath)) {
 if (existsSync(redirectsPath) && existsSync(sitemapPath)) {
   const redirects = readFileSync(redirectsPath, "utf8");
   const sitemap = readFileSync(sitemapPath, "utf8");
+  const rules = new Set(redirects.split("\n"));
+  for (const [from, to] of Object.entries(historicalRoutes)) {
+    const url = new URL(to.startsWith("/") ? expectedBase + to : to, siteUrl);
+    const destination = to.startsWith("/") ? url.pathname + url.search : url.href;
+    for (const source of [from, from.slice(0, -1)]) {
+      if (!rules.has(`${expectedBase}${source} ${destination} 301`)) failures.push("缺少历史跳转 " + source);
+    }
+    const file = routeFile(from);
+    const body = existsSync(file) ? readFileSync(file, "utf8") : "";
+    if (!body.includes('name="robots" content="noindex"') || !body.includes('rel="canonical" href="' + url.href + '"') ||
+        !body.includes('<a href="' + destination + '">') || !body.includes('content="0;url=' + destination + '"') ||
+        sitemap.includes("<loc>" + siteUrl + expectedBase + from + "</loc>")) {
+      failures.push("旧链接必须仅跳转到现址 " + from);
+    }
+  }
+  if (!rules.has(`${expectedBase}/blog/* ${expectedBase}/blogs/ 301`)) failures.push("缺少原博客通配跳转");
   const canonicalPaths = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)]
     .map((match) => new URL(match[1]).pathname)
     .filter((pathname) => pathname !== "/" && pathname.endsWith("/"));
@@ -469,6 +509,7 @@ if (existsSync(robotsPath)) {
   if (!robots.includes(expected)) failures.push("robots.txt sitemap 地址不正确");
 }
 
+if (!failures.length) failures.push(...verifySiteLinks({ distRoot, expectedBase, siteUrl, docsByRoute }));
 if (failures.length) {
   console.error("Folio 静态产物检查失败：");
   for (const failure of failures) console.error(`- ${failure}`);

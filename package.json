@@ -5,8 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "verify:folio": "node --experimental-strip-types --test scripts/folio-handbook.test.mjs scripts/blog-chronology.test.mjs scripts/document-fragments.test.mjs scripts/document-links.test.mjs && node scripts/verify-folio-compat.mjs",
+    "verify:folio": "node --experimental-strip-types --test scripts/folio-handbook.test.mjs scripts/blog-chronology.test.mjs scripts/document-fragments.test.mjs scripts/document-links.test.mjs scripts/downloads.test.mjs && node scripts/verify-folio-compat.mjs",
     "verify:static-output": "node scripts/verify-folio-static-output.mjs && node scripts/verify-agent-core-benchmark-static.mjs && node scripts/verify-blog-archive-output.mjs",
+    "verify:browser": "node scripts/browser/verify.mjs",
     "verify:feed": "node --test scripts/blog-feed.test.mjs && node scripts/blog-feed.mjs verify",
     "comic:inspect": "node scripts/comic-pipeline/inspect.mjs",
     "comic:build": "node scripts/comic-pipeline/build.mjs",
@@ -26,22 +27,25 @@
     "@fontsource/public-sans": "^5.2.7",
     "@uichat-mira/folio": "0.5.0",
     "lucide-react": "^1.24.0",
-    "mermaid": "^11.16.0",
+    "mermaid": "^11.17.2",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
-    "react-router-dom": "^7.18.1",
+    "react-router-dom": "^7.18.8",
     "workbox-window": "^7.4.1"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@tailwindcss/vite": "^4.3.2",
     "@types/node": "^26.1.1",
     "@types/react": "^19.2.2",
     "@types/react-dom": "^19.2.2",
     "@vitejs/plugin-react": "^5.0.4",
-    "sharp": "^0.35.3",
+    "parse5": "^8.1.1",
+    "playwright": "^1.66.0",
+    "sharp": "^0.35.6",
     "tailwindcss": "^4.3.2",
     "typescript": "^5.9.3",
-    "vite": "^7.2.2",
-    "vite-plugin-pwa": "^1.3.0"
+    "vite": "^7.3.8",
+    "vite-plugin-pwa": "^2.0.0"
   }
 }

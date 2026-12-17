@@ -1,6 +1,6 @@
 ---
 title: 可控自主原则
-description: Main Agent、SubAgent、Harness、审批与用户控制权的责任边界。
+description: 从只读审阅到实际修改，了解桌面智能体、子任务、工作目录和审批各自能决定什么。
 group: 产品哲学
 order: 5
 ---
@@ -9,145 +9,45 @@ order: 5
 
 ## 原则定义
 
-可控自主表示：模型可以根据目标决定下一步，但具体执行权必须受到明确的 Runtime、Policy、审批、Workspace 和 Evidence 合同约束。
-
-```text
-自主决策
-!= 无条件执行
-```
+「读一下这份发布说明，列出可能写错的版本号」和「改好版本号，发布到网站」是两项权限不同的任务。让智能体自己安排检查顺序时，仍可以限制它读哪些文件、允许写到哪里，以及哪些操作要停下来等你决定。
 
 ## 责任分配
 
-| 组件 | 负责 | 不负责 |
-| --- | --- | --- |
-| Main Planner | 维护全局目标、选择下一步、判断整体完成 | 直接绕过 Tool Runtime 执行动作 |
-| Normalize | 校验 concrete tool 与参数、冻结调用 | 判断业务目标是否完成 |
-| Policy / Approval | 判断一次具体调用是否允许 | 生成新的调用参数 |
-| Harness | 管理工具注册、可用性、暴露、执行和审计 | 用户目标分解和最终回答 |
-| Generic SubAgent | 完成一个受限、可验收的局部工作包 | 修改全局目标或递归委派 |
-| Skill-owned SubAgent | 在 Skill 约束内完成领域任务 | 自动获得全部公共工具和权限 |
-| Parent Agent | 保留用户对话、审批、恢复、Evidence 和最终交付 | 把治理责任永久移交给 Child |
-| User | 批准、拒绝、补充信息或终止高风险动作 | 为系统的模糊调用承担默认授权 |
+- **你**确定目标、允许操作的范围和验收条件。只需要审阅时，明确说出「只读，不改文件，不发布」，并检查实际工具权限。
+- **智能体**选择下一步，提出工具调用，整理结果与未完成事项。
+- **桌面运行环境**检查工具、参数、工作目录、当前权限和审批状态。自然语言约束仍需配合实际权限设置。
 
 ## 具体调用合同
 
-普通工具执行遵循：
-
-```text
-Planner Decision
-→ Normalize
-→ Frozen Invocation
-→ Policy / Approval
-→ Tool Runtime
-→ Tool Result
-→ Evidence
-→ Planner
-```
-
-一次批准必须针对明确的调用身份和参数。Settled contract 使用：
-
-```text
-toolId + toolCallId + inputHash
-```
-
-命令、参数、`cwd`、环境变量、超时或目标资源变化后，需要重新判断。
+审批前，核对这次操作的对象、参数、预期改动和可能的外部影响。例如，写入项目里的草稿和把同一段话发往群聊，应分别决定。开发版恢复审批时还会核验身份、任务、调用和参数，相关配置改变后可能需要重新操作。
 
 ## 委派边界
 
-### Generic SubAgent
+### 子任务
 
-适用于：
+Desktop v0.107.1 正式版默认使用 Pi Loop。开发版使用 Pi Durable，主任务可以把一次明确的核对工作交给子任务，子任务不能再向下委派。它的工具范围受父任务限制。主任务要复核返回的结果，再判断整体目标是否达成。
 
-- 目标边界明确；
-- 可以独立验收；
-- 通常需要多步顺序工具调用；
-- 返回结构化 Evidence 后由 Main Planner 继续判断。
+### 技能
 
-限制：
-
-- 只接收局部目标；
-- 只看见受限 concrete tools；
-- 不允许 nested SubAgent；
-- 不允许再次调用 `delegate_task`；
-- completed 不等于用户全局目标完成。
-
-### Skill-owned SubAgent
-
-适用于具有领域 Skill、Execution Profile 和可选私有 Runtime 的任务。
-
-限制：
-
-- SkillContext 不扩大 Main Planner ToolExposure；
-- 私有 Runtime 不能因为 Manifest 声明而自动获得可用性；
-- Parent 保留审批、恢复、终止和最终交付；
-- Child 完成后返回 Evidence、Artifact 或 Requirement。
+正式版保留旧的技能执行路径。开发版主任务和子任务可按需阅读标准技能包。技能可以告诉智能体如何处理文稿，但写文件、使用终端和调用外部服务仍要经过各自的权限检查。
 
 ## 高风险操作
 
-需要显式审批的操作包括但不限于：
+正式版的终端调用需要审批。开发版默认关闭普通自动审批，可以按对话覆盖设置。选中高风险等级可能允许工作目录内的终端调用自动执行。目录限制无法提供进程级隔离，终端命令可能产生真实的文件和网络变更。
 
-- 文件写入、删除和移动；
-- Terminal 命令；
-- GitHub 远程写操作；
-- 邮件强制同步或发送；
-- Browser 输入、提交或外部传输；
-- External MCP Tool 调用；
-- 其他具有网络、副作用或不可逆影响的动作。
-
-风险处理不能通过“把工具隐藏起来”替代。Eligibility、Exposure 和 Approval 是不同层级。
+[触界浏览器](/guide/configuration/tools/#触界浏览器)另有操作策略。需要逐次核对网页操作时，把触界设为「操作前确认」。手机能够读取会话也不意味着能使用桌面上的浏览器或工具。
 
 ## 等待与恢复
 
-系统需要区分：
-
-| 状态 | 含义 |
-| --- | --- |
-| `waiting_user` | 缺少完成任务所需的信息 |
-| `waiting_approval` | 已冻结具体调用，等待用户决定 |
-| `running` | Runtime 正在处理 |
-| `completed` | 已形成可交付结果 |
-| `failed` | Terminal failure，不能继续 Generate |
-
-恢复必须使用同一 frozen invocation 和 checkpoint，不重新根据“同意”生成一套相似参数。
-
-## 禁止的隐式扩张
-
-当前设计禁止：
-
-- Child 修改 Parent 的全局目标；
-- Child 递归创建 SubAgent；
-- Skill 私有 Runtime 进入 Main Planner 公共工具面；
-- 旧批准跨参数、跨任务或跨 fork 复用；
-- Tool Result 直接宣布用户任务完成；
-- UI 选中状态、ranking 结果或 capability match 直接成为 Invocation；
-- 连接成功自动等于 Agent Access。
-
-## 当前非目标
-
-Mira 当前不实现：
-
-- 开放式 Agent 社会；
-- Agent 间自由通信与群体投票；
-- 无限长自主循环；
-- 通用 DAG Scheduler；
-- 不受用户治理的后台执行；
-- 自动授予全部本地和远端权限。
+看到等待审批时，先核对具体操作，再批准或拒绝。若连接中断，先回到原会话，查看执行记录和外部系统的结果。一次发送可能已经成功，只是回执没有回来。未查明前不要重复发送或提交。取消任务也不会自动撤销已经完成的改动。
 
 ## 验证问题
 
-评审自主执行功能时，应回答：
-
-1. 谁维护全局目标？
-2. 谁生成参数，谁冻结参数？
-3. 审批绑定哪一次具体调用？
-4. Child 获得哪些上下文和工具？
-5. 失败如何进入 Evidence？
-6. 谁判断最终完成？
-7. 用户如何暂停、拒绝或终止？
+只要求审阅时，交付应是带出处的问题清单。若批准修改，再核对变更文件和测试结果。发布操作要另查授权和发布回执。
 
 ## 相关文档
 
-- [Agent 当前运行真相](/api/architecture/agent)
-- [Harness 与工具边界](/api/architecture/harness)
-- [Agent 策略](/api/architecture/agent-strategy)
-- [证据优先原则](/guide/philosophy/evidence)
+- [工具与权限](/guide/configuration/tools/)
+- [Agent 执行与恢复](/api/architecture/agent/)
+- [Harness 与工具边界](/api/architecture/harness/)
+- [MCP 连接与授权](/guide/configuration/mcp/)

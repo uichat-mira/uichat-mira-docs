@@ -13,8 +13,8 @@ merge: product-design-system
         <span class="eyebrow">非官方 · 第三方逆向分析 · 基于 VoltAgent/awesome-design-md</span>
         <div class="hero-grid">
           <div>
-            <h1 class="hero-title">Mira 的设计系统</h1>
-            <p class="lede">这份文档完整还原了社区对 Claude / Anthropic 网站视觉语言的公开分析。</p>
+            <h2 class="hero-title">Mira 的设计系统</h2>
+            <p class="lede">这份手册参考了社区对 Claude / Anthropic 网站的公开分析。色板保留参考色值，部分组件加深了文字或底色，方便阅读。下方的登录、定价与试用按钮仅用于展示样式。</p>
             <div class="hero-cta">
               <a class="btn btn-primary" href="#colors-brand">浏览完整色板</a>
               <a class="btn btn-secondary" href="#comp-nav">浏览全部组件</a>

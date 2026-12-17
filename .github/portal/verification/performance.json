@@ -1,0 +1,74 @@
+{
+  "root-perf.json": [
+    {
+      "width": 1440,
+      "trials": 3,
+      "bytes": 1830967,
+      "js": 839884,
+      "css": 47634,
+      "imageBytes": 769963,
+      "lcp": 2180,
+      "fcp": 372,
+      "cls": 0.0314805578328618
+    },
+    {
+      "width": 390,
+      "trials": 3,
+      "bytes": 1830967,
+      "js": 839884,
+      "css": 47634,
+      "imageBytes": 769963,
+      "lcp": 2088,
+      "fcp": 360,
+      "cls": 0
+    }
+  ],
+  "auditdom-root-perf.json": [
+    {
+      "width": 1440,
+      "trials": 3,
+      "bytes": 1184269,
+      "js": 851997,
+      "css": 41921,
+      "imageBytes": 194920,
+      "lcp": 1472,
+      "fcp": 352,
+      "cls": 0.0005805684156378601
+    },
+    {
+      "width": 390,
+      "trials": 3,
+      "bytes": 1182880,
+      "js": 851997,
+      "css": 41921,
+      "imageBytes": 193531,
+      "lcp": 508,
+      "fcp": 364,
+      "cls": 0
+    }
+  ],
+  "split-root-perf.json": [
+    {
+      "width": 1440,
+      "trials": 3,
+      "bytes": 522479,
+      "js": 190104,
+      "css": 41921,
+      "imageBytes": 194920,
+      "lcp": 760,
+      "fcp": 420,
+      "cls": 0.0005805684156378601
+    },
+    {
+      "width": 390,
+      "trials": 3,
+      "bytes": 521090,
+      "js": 190104,
+      "css": 41921,
+      "imageBytes": 193531,
+      "lcp": 536,
+      "fcp": 364,
+      "cls": 0
+    }
+  ]
+}
