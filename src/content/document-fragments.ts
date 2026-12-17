@@ -50,6 +50,30 @@ const publishedMiraFragments: Record<string, readonly string[]> = {
 // Titles changed as product behavior changed. URLs here map a published
 // heading or old table-of-contents spelling to the current Folio heading.
 const outlineAliases: Record<string, Record<string, string>> = {
+  "/api/engineering/docs-system": {
+    "tomzio-公共文档": "官网公共文档",
+  },
+  "/guide/philosophy/local-first": {
+    "适用范围": "数据边界",
+    "工程影响": "可退出性要求",
+    "非目标": "运行边界",
+  },
+  "/guide/philosophy/controlled-agency": {
+    "generic-subagent": "子任务",
+    "skill-owned-subagent": "技能",
+    "禁止的隐式扩张": "具体调用合同",
+    "当前非目标": "高风险操作",
+  },
+  "/guide/philosophy/evidence": {
+    "evidence-来源": "核对来源",
+    "evidence-流程": "核对来源",
+    "evidence-answerable": "能否回答问题",
+    "task-completed": "是否完成任务",
+    "失败也是-evidence": "失败也要记录",
+    "artifact-要求": "交付物怎么核对",
+    "完成声明要求": "交付物怎么核对",
+    "非目标": "两种判断",
+  },
   "/api/architecture/agent": {
     "agentrun-是产品运行真相": "agentrun-与原生执行记录",
     "agentgraph-是稳定门面": "旧引擎的适用范围",

@@ -5,7 +5,7 @@ import { verifyComicBuild } from "./verify-lib.mjs";
 const { positional, options } = parseCliArgs(process.argv.slice(2));
 const buildDir = positional[0];
 if (!buildDir) {
-  console.error("用法：pnpm comic:verify -- <build-directory> [--json]");
+  console.error("用法：pnpm run comic:verify <build-directory> [--json]");
   process.exit(2);
 }
 try {

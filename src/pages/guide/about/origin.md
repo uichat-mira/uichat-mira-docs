@@ -1,122 +1,79 @@
 ---
 title: UIChat Mira 是什么
-description: UIChat Mira 的权威产品定义：本地优先、桌面优先、多 Provider 的个人 AI 工作台，以及它的核心组成、运行边界与非目标。
+description: 认识开放的技术创造组织 UIChat Mira，按使用场景选择桌面或手机上的 Mira，了解数据、模型和工具的边界。
 group: 认识 Mira
 order: 1
 ---
 
 # UIChat Mira 是什么
 
-> 从聊天出发，最终回到「接住你」。
+> 愿技术的进步，成为人的自由。
 
 ## 一句话定义
 
-UIChat Mira 是一个**本地优先、桌面优先、多 Provider 的个人 AI 工作台**。它以聊天为主要入口，让模型、知识库、角色、Agent、MCP、工具、文件与微应用在同一工作环境中协作，并由用户掌握数据与具体执行的边界。
-
-公开语境中，**UIChat Mira** 是完整产品名称，**Mira** 是简称。`mira.tomz.io` 是 UIChat Mira 的产品知识与文档域名；本域名中的 “Mira” 均指 UIChat Mira。
+UIChat Mira 是一个开放的技术创造组织。我们做自己的产品，也向开放生态贡献代码、工具和经验。[Mira](/mira/) 是我们的旗舰个人智能体。
 
 ## 文档范围
 
-本页定义 UIChat Mira 当前的产品定位和一级能力边界。具体运行时、工具合同与功能状态以对应架构页和[当前实现快照](/guide/status/current)为准。
-
-本页不用于记录：
-
-- 单次版本的施工过程；
-- 尚未验证的功能设想；
-- 历史 Agent 或 Tool 方案；
-- 博客式产品叙事。
+这份指南面向准备使用 Mira 的人。想认识[共同创作的人与 AI](/about/)、了解[工程协作](/engineering/)或找[由 UIChat Mira 开发的生态项目](/ecosystem/)，可以直接去相应频道。
 
 ## 产品定义
 
-UIChat Mira 是一个**本地优先、桌面优先、多 Provider 的个人 AI 工作台**。
+**从聊天出发，最终回到『接住你』。**
 
-聊天是主要入口。桌面端把模型、知识库、角色、Agent、工具、MCP、微应用和集成带进同一个工作环境。手机可以用自己的模型，也可以连接桌面 Host；两条路径的会话、凭据和可执行范围不同。
+比如，写到一半的文章遇到了问题。你可以先在桌面发一段文字，和 Mira 讨论，再决定是否让它读项目文件。出门后，电脑保持在线，授权手机接回同一条会话，刚才的讨论和已发送的原文就都在。
 
-```text
-Desktop Workspace
-├─ Conversation / Thread / Message
-├─ Provider / Model Configuration
-├─ Knowledge Base / RAG / Evaluation
-├─ Role / Prompt Prototype
-├─ Agent / Harness / Tool Runtime
-├─ MCP Host
-├─ Skill / SubAgent
-└─ MicroApps Hub / Integration
-```
+一个 Mira，有多种形态。
+
+- [Mira Desktop](/mira/#desktop) 在电脑上保存会话和工作空间。你可以接入本地或远程模型，按需授权工具。
+- [Mira Mobile](/guide/about/mobile/) 可以独立连接模型服务，也可以操作已配对或获得云授权的在线桌面。
+- [Oh My Mira!](/mira/#oh-my-mira) 是未来规划。我们希望个人智能体能常驻云端，跨渠道工作，也能嵌入第三方应用。当前可查到的[烤派 Cloud Pi](/engineering/#cloud-pi) 是独立的工程实验。
 
 ## 核心产品域
 
-| 产品域 | 职责 | 当前入口 |
-| --- | --- | --- |
-| 对话工作区 | 承载线程、消息、附件、任务状态与最终交付 | Chat |
-| Provider 与模型 | 管理连接、模型目录、默认用途与能力画像 | 模型设置 |
-| 知识与评测 | 文档入库、分段、索引、检索、RAG 与质量评测 | 知识库、评测中心 |
-| 角色 | 管理可复用的提示词原型与生成参数 | 角色工作台 |
-| Agent 与工具 | 规划下一步、执行受治理的具体动作、形成 Evidence 与 Artifact | Chat、工具工作台 |
-| MCP | 桌面既可连接外部 MCP Server，也有独立鉴权的 Desktop MCP 服务入口 | 扩展 → 连接器；远程访问 |
-| MicroApps Hub | 提供独立 Studio、领域 Runtime、连接和企业集成入口 | 微应用、企业集成 |
-| 移动端与云身份 | 手机本地模型和桌面远程会话分开；Mira ID 管理云账号、设备及应用授权 | [Mira Mobile](/guide/about/mobile)、桌面端远程访问 |
+| 想完成的事 | 从这里开始 |
+| --- | --- |
+| 让模型第一次回复 | [设置模型](/guide/configuration/model-settings/)后，新建一条对话 |
+| 整理手头的材料 | 在[工作区](/guide/product/workspace/)发送附件，或按版本选择[知识库或知屿](/guide/product/knowledge/) |
+| 尝试不同的写作风格 | 在[角色工作台](/guide/product/roles-microapps/)保存提示词和参数 |
+| 让智能体使用工具 | 先了解[文件及工具权限](/guide/configuration/tools/)，再按需连接 [MCP 服务](/guide/configuration/mcp/) |
+| 单独处理图片或语音 | 为[微应用](/guide/product/microapps/)配置对应服务 |
+| 用手机接着聊 | [选择手机独立模式、直连或云连接](/guide/configuration/mobile-remote-access/) |
 
 ## 运行边界
 
-Mira 当前以桌面应用为主要交付形态：
-
-```text
-React / Vite Renderer
-→ Electron（唯一桌面壳）
-→ Fastify Backend
-→ SQLite / Local Artifact / External Provider
-```
-
-桌面对话与工作空间仍由本地运行环境持有。连接手机和使用第三方服务并不改变这一点。Mira ID 不接管本地模型凭据；服务如需邮箱等业务数据，由服务自己的授权和数据政策决定。
+手机里的本地会话和桌面会话分开保存。连回桌面时，手机只是入口，任务仍在主机上执行。Mira ID 管理云身份、设备与服务授权。浏览这个公共网站无需登录。
 
 ## 当前原则
 
 ### 本地优先
 
-对话、配置、知识、任务状态和本地产物优先由用户自己的运行环境持有。本地优先不等于离线限定，外部能力仍可按配置接入。
+由你决定资料放在哪台设备，什么内容可以发给模型。使用远程模型时，请先阅读[数据与网络边界](/guide/philosophy/local-first/)。
 
 ### Provider 可替换
 
-聊天、任务模型、Embedding、Rerank、语音、图像和评测可以使用不同 Provider。产品能力不应绑定某一家模型厂商。
+接入商（Provider）提供访问模型的方式。更换接入商前，核对协议、模型 ID 和任务需要的能力。能生成文本的模型未必能看图或调用工具。
 
 ### 具体调用受治理
 
-模型能够看到工具，不等于可以直接执行。具体 Invocation 需要经过 schema、Policy、审批、Runtime availability 和结果审计。
+看见工具名称只说明存在入口。实际调用还取决于工作目录、权限和本次审批。先从[可控自主](/guide/philosophy/controlled-agency/)了解如何把握范围。
 
 ### Evidence 先于完成声明
 
-对于依赖检索、工具、子任务或产物的工作，Main Planner 依据可追踪结果判断完成；运行结束或单次调用成功不等于整个用户目标已经完成。
+要一份改好的稿子，就打开交付文件核对内容。想知道某次修改能否运行，就看实际测试结果和覆盖范围。详见[证据优先](/guide/philosophy/evidence/)。
 
 ## 当前非目标
 
-Mira 当前不是：
-
-- 单一厂商的聊天客户端；
-- 开放式多 Agent 自治平台；
-- 所有操作默认自动执行的黑盒代理；
-- 强制用户迁移全部数据的云端平台；
-- 所有微应用共享同一套 Runtime 的应用操作系统；
-- 已完成的通用长期记忆系统或强隔离 Sandbox。
+桌面端没有为所有工具提供强隔离。不要把未核实的命令、来路不明的扩展或含有秘密的目录交给自动执行。
 
 ## 状态判断规则
 
-文档中出现一个能力名称，不代表该能力已经完整交付。至少需要分别确认：
-
-```text
-产品入口
-→ Runtime / Service
-→ 可用性条件
-→ Agent 或外部调用入口
-→ 验证与失败语义
-```
-
-当前事实见：[当前实现快照](/guide/status/current)。
+先确认安装包的发布标签，再对照界面。相同版本号有时对应不同的代码。Desktop v0.107.1 正式版使用「模型设置」和原知识库，后续开发版出现「语言模型」「智能体」与「知屿」。差异见[当前实现快照](/guide/status/current/)。
 
 ## 相关文档
 
-- [产品地图](/guide/about/product-map)
-- [桌面运行时](/api/architecture/runtime)
-- [Agent 当前运行真相](/api/architecture/agent)
-- [Harness 与工具边界](/api/architecture/harness)
-- [MicroApps 与独立 Runtime](/api/architecture/microapps)
+- [产品地图](/guide/about/product-map/)
+- [桌面运行时](/api/architecture/runtime/)
+- [Agent 执行与恢复](/api/architecture/agent/)
+- [Harness 与工具边界](/api/architecture/harness/)
+- [微应用运行方式](/api/architecture/microapps/)

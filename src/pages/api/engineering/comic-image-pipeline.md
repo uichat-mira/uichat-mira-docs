@@ -20,7 +20,7 @@ order: 17
 
 > 原图是事实，管线负责派生，manifest 是唯一交付物，前端不得参与图片加工。
 
-第一阶段 CLI 已在 `scripts/comic-pipeline/` 落地，支持源图检查、WebP 构建、产物校验与显式 R2 发布。当前《余光·上》阅读器仍使用低清精灵图与分片；它尚未切换到新 manifest，因此图片管线已经可用，不等于阅读端迁移已经完成。
+官网仓库的 [scripts/comic-pipeline/](https://github.com/uichat-mira/uichat-mira-docs/tree/dev/scripts/comic-pipeline) 支持源图检查、WebP 构建、产物校验与显式 R2 发布。以下以《余光·上》的目录结构为例，说明命令行工具与计划中的阅读器接口。当前官网没有画册阅读路由，示例中的页码和版本不能用来判断作品是否已发布。
 
 ## 已实现范围
 
@@ -169,16 +169,16 @@ comic-source/
 
 `.mira-cache/` 已加入 `.gitignore`。构建过程先写入同级 staging 目录，完成校验后再替换目标目录。目标目录不会在生成一半时被阅读器或发布命令消费。
 
-也可以显式指定输出目录：
+指定输出目录时，请使用专门存放这一版构建的空目录或可替换的缓存目录。**构建通过后将删除原有目标目录并以新目录替换**，不可指向原稿、仓库或其他需要保留的数据。
 
 ```bash
-pnpm comic:build -- D:/MiraAssets/comics/yuguang-vol-1 \
+pnpm run comic:build D:/MiraAssets/comics/yuguang-vol-1 \
   --output D:/MiraBuild/yuguang-vol-1-v1
 ```
 
 ## manifest 契约
 
-阅读器只消费 manifest，不读取源目录，也不推断文件名。
+以下是阅读器接入所用的清单示例，省略值仅表示字段形状。接入时从 manifest 取资源地址，无需读取源目录或推断文件名。
 
 ```json
 {
@@ -241,18 +241,18 @@ pnpm comic:build -- D:/MiraAssets/comics/yuguang-vol-1 \
 
 ## CLI 使用
 
-所有 pnpm 参数都放在 `--` 后面。
+从官网仓库根目录运行。使用 CI 采用的 pnpm 11.5.2 时，脚本名后直接跟目录。额外的 `--` 会被传入脚本，导致目录参数丢失。先执行 `pnpm run comic:test`，可用临时样本验证检查、构建、校验和发布计划。
 
 ### 检查源图
 
 ```bash
-pnpm comic:inspect -- D:/MiraAssets/comics/yuguang-vol-1
+pnpm run comic:inspect D:/MiraAssets/comics/yuguang-vol-1
 ```
 
 输出 JSON：
 
 ```bash
-pnpm comic:inspect -- D:/MiraAssets/comics/yuguang-vol-1 --json
+pnpm run comic:inspect D:/MiraAssets/comics/yuguang-vol-1 --json
 ```
 
 `inspect` 只读取源文件，不生成图片，不访问 R2。
@@ -260,34 +260,36 @@ pnpm comic:inspect -- D:/MiraAssets/comics/yuguang-vol-1 --json
 ### 构建
 
 ```bash
-pnpm comic:build -- D:/MiraAssets/comics/yuguang-vol-1
+pnpm run comic:build D:/MiraAssets/comics/yuguang-vol-1
 ```
 
 ### 校验已有构建
 
 ```bash
-pnpm comic:verify -- .mira-cache/comics/yuguang-vol-1/v1
+pnpm run comic:verify .mira-cache/comics/yuguang-vol-1/v1
 ```
 
 ### 查看发布计划
 
 ```bash
-pnpm comic:publish -- .mira-cache/comics/yuguang-vol-1/v1 --plan
+pnpm run comic:publish .mira-cache/comics/yuguang-vol-1/v1 --plan
 ```
 
 `--plan` 不执行任何外部操作，也不要求真实密钥。
 
 ### 显式发布
 
+仅在获得对应作品的发布授权、复核目标前缀和备份后使用。这个操作会更新线上内容并删除该目录内不再使用的对象。
+
 ```bash
-pnpm comic:publish -- .mira-cache/comics/yuguang-vol-1/v1 --confirm
+pnpm run comic:publish .mira-cache/comics/yuguang-vol-1/v1 --confirm
 ```
 
-没有 `--confirm` 时，发布命令直接失败。
+省略 `--plan` 和 `--confirm` 时，命令会拒绝发布。只想预览时使用 `--plan`，不要传入任何形式的 `--confirm`。
 
 ## R2 环境变量
 
-发布复用 Mira Mobile 已有的密钥命名：
+从获得授权的部署环境读取以下变量。不要把实际值写入源码、构建报告或文档。
 
 ```text
 AWS_ACCESS_KEY_ID
@@ -298,7 +300,7 @@ R2_PUBLIC_BASE_URL        # 可选，仅用于打印公开 manifest 地址
 R2_COMICS_PREFIX          # 可选，默认 mira/comics
 ```
 
-本地发布依赖 AWS CLI。GitHub Runner 已预装 AWS CLI；Windows 本机执行前需要保证 `aws` 命令可用。
+显式发布依赖 AWS CLI。请先核对执行环境中的 `aws` 命令及版本。
 
 ## R2 整目录替换语义
 
@@ -309,12 +311,12 @@ R2/S3 实际上没有可原子重命名的“文件夹”。因此不能假装�
 ```text
 本地完整构建
 → 上传到 .staging 临时前缀
-→ dry-run 校验 staging 与本地一致
+→ 按对象路径和大小比较 staging 与本地
 → 先复制全部新图片到 current
 → 复制 report.json
 → 最后复制 manifest.json，完成版本切换
 → manifest 切换后删除 current 中的旧文件
-→ dry-run 校验 current 与 staging 完全一致
+→ 按对象路径和大小比较 current 与 staging
 → 删除 staging 临时目录
 ```
 
@@ -337,9 +339,9 @@ mira/comics/.staging/<work-id>/<edition>-<fingerprint>-<timestamp>/
 这套策略的效果是：
 
 - 发布完成后，R2 只保留一份 `current`，不会永久堆积 edition 文件夹；
-- 正式目录最终与本地构建完全一致，旧文件会被删除；
+- 同步会删除目标目录里不再使用的文件。远端的 `--dryrun --size-only` 比较不校验文件内容哈希或缓存头。
 - 新 manifest 写入之前，新 manifest 引用的图片已经全部存在；
-- staging 只在发布期间短暂占用空间，成功后立即清理；
+- 默认在成功后清理 staging。指定 `--keep-staging` 或中途失败时可能保留临时对象。
 - 发布失败时不会先清空正式目录。
 
 对象存储无法提供真正的目录级原子事务。这里把 `manifest.json` 作为唯一切换点，是在不引入 Worker 和数据库的前提下最稳妥的边界。
@@ -369,7 +371,7 @@ Cache-Control: public, max-age=60, must-revalidate
 - 派生图宽度超过源图；
 - manifest 引用了不存在的文件；
 - 文件体积、宽高或 SHA-256 与 manifest 不一致；
-- R2 staging 或正式目录在提升后仍与本地构建不一致。
+- AWS CLI 返回失败，或远端同步检查报告对象路径或大小差异。
 
 以下情况默认警告：
 
@@ -382,7 +384,7 @@ Cache-Control: public, max-age=60, must-revalidate
 
 ## 前端消费契约
 
-画册列表、详情页和阅读器只根据 manifest 选择资源：
+以下为阅读器接入要求，尚未作为本站在线功能验收。画册列表、详情页和阅读器应根据 manifest 选择资源。
 
 - 画册列表只加载封面小图；
 - 页码目录只加载 320px 页图；
@@ -398,12 +400,4 @@ Cache-Control: public, max-age=60, must-revalidate
 
 ## 当前迁移顺序
 
-1. `inspect / build / verify / publish`：已完成第一阶段实现；
-2. 用《余光·上》原始页面跑真实构建并审查报告；
-3. 上传 R2，确认 `current/manifest.json` 与缓存头；
-4. 阅读器切换为逐页 manifest 加载；
-5. 验证目录、翻页、缩放、缺页、缓存和移动流量；
-6. 删除精灵图、Base64 分片和运行时 Blob 拼接逻辑；
-7. 后续再从同一 manifest 增加 CBZ 与 PDF。
-
-不允许长期并存“精灵图协议”和“逐页 manifest 协议”。任何无法由程序重复生成的手工图片处理，都不应进入正式发布链路。
+命令行检查、构建、校验与发布计划可用仓库测试样本复验。后续如要接入具体作品，先取得原稿使用授权、复核真实构建报告，再按发布授权核对对象和缓存头。接入阅读器后，另验目录、翻页、缩放、缺页、缓存与移动端流量。CBZ 和 PDF 尚未在这套管线中实现。

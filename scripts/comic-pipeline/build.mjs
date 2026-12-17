@@ -5,7 +5,7 @@ import { buildComic } from "./build-lib.mjs";
 const { positional, options } = parseCliArgs(process.argv.slice(2));
 const sourceDir = positional[0];
 if (!sourceDir) {
-  console.error("用法：pnpm comic:build -- <source-directory> [--output <directory>]");
+  console.error("用法：pnpm run comic:build <source-directory> [--output <directory>]");
   process.exit(2);
 }
 try {
