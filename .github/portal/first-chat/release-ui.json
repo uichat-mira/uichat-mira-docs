@@ -1,0 +1,651 @@
+{
+  "target": "release",
+  "sha": "91cb97bfb333fba4a057fd8c39c8fcea61cad5a4",
+  "node": "v26.13.1",
+  "chromium": "156.0.8078.79",
+  "model": {
+    "id": "qwen2.5-0.5b-instruct-q4_k_m",
+    "sha": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db"
+  },
+  "steps": [
+    [
+      "click",
+      "#btn portal-check"
+    ],
+    [
+      "click",
+      "#text 设置"
+    ],
+    [
+      "click",
+      "#text 模型设置"
+    ],
+    [
+      "wait",
+      240
+    ],
+    [
+      "shot",
+      "empty"
+    ],
+    [
+      "click",
+      "#btn 主模型 更多操作"
+    ],
+    [
+      "click",
+      "#text 选择模型"
+    ],
+    [
+      "wait",
+      280
+    ],
+    [
+      "click",
+      "#text LM Studio"
+    ],
+    [
+      "fill",
+      "input[placeholder=\"输入 API 密钥\"]",
+      "$key"
+    ],
+    [
+      "fill",
+      "input[placeholder=\"输入 API 地址\"]",
+      "$url"
+    ],
+    [
+      "click",
+      "#btn 保存配置并同步模型"
+    ],
+    [
+      "wait",
+      600
+    ],
+    [
+      "click",
+      "[role=combobox]:visible"
+    ],
+    [
+      "wait",
+      180
+    ],
+    [
+      "shot",
+      "models"
+    ],
+    [
+      "click",
+      "#text $model"
+    ],
+    [
+      "click",
+      "#btn 设置为主模型"
+    ],
+    [
+      "wait",
+      550
+    ],
+    [
+      "show",
+      "#text $model"
+    ],
+    [
+      "shot",
+      "binding"
+    ],
+    [
+      "click",
+      "a[href=\"#/chat\"]",
+      null,
+      0
+    ],
+    [
+      "click",
+      "#btn + 新建对话"
+    ],
+    [
+      "click",
+      "#btn 切换到兼容 Chat"
+    ],
+    [
+      "fill",
+      "textarea:visible",
+      "请只回复 OK"
+    ],
+    [
+      "click",
+      "#btn 发送"
+    ],
+    [
+      "show",
+      "#text OK"
+    ],
+    [
+      "wait",
+      440
+    ],
+    [
+      "result",
+      "ok"
+    ],
+    [
+      "shot",
+      "reply"
+    ],
+    [
+      "reload",
+      null
+    ],
+    [
+      "show",
+      "#text OK"
+    ],
+    [
+      "wait",
+      380
+    ],
+    [
+      "shot",
+      "reloaded"
+    ],
+    [
+      "fill",
+      "textarea:visible",
+      "法国的首都是哪里？请只回答中文城市名。"
+    ],
+    [
+      "click",
+      "#btn 发送"
+    ],
+    [
+      "show",
+      "#text 巴黎"
+    ],
+    [
+      "wait",
+      440
+    ],
+    [
+      "shot",
+      "followup"
+    ],
+    [
+      "result",
+      "followup",
+      "法国的首都是哪里？请只回答中文城市名。"
+    ],
+    [
+      "click",
+      "#btn Composer menu"
+    ],
+    [
+      "wait",
+      280
+    ],
+    [
+      "shot",
+      "composer"
+    ],
+    [
+      "click",
+      "#text Knowledge base"
+    ],
+    [
+      "wait",
+      240
+    ],
+    [
+      "shot",
+      "knowledge"
+    ]
+  ],
+  "errors": [],
+  "responses": [
+    {
+      "method": "POST",
+      "path": "/api/login",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/models",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/me",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/threads",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/models",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge-bases",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/chat-workspaces",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/mcp/tools",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/roles",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/chat-workspaces",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge-bases",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/threads",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/models",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge-bases",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/chat-workspaces",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/roles",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/chat-workspaces",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge-bases",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/microapps/office-suite/skills/catalog",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/general-settings",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/general-settings",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/providers",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/provider-templates",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/providers",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/provider-templates",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/providers/ollama",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/providers/ollama",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/providers",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/provider-templates",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/providers/ollama",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/providers/lmstudio",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/providers",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/provider-templates",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/providers/lmstudio",
+      "status": 200
+    },
+    {
+      "method": "PUT",
+      "path": "/api/providers/lmstudio",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/providers/lmstudio/sync-models",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/providers",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/providers/lmstudio",
+      "status": 200
+    },
+    {
+      "method": "PUT",
+      "path": "/api/providers/lmstudio/select-model/llm",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/providers",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/providers/lmstudio",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/models",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/models",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/models",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge-bases",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/chat-workspaces",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/roles",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/chat-workspaces",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge-bases",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge-bases",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/chat-workspaces",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/roles",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/chat-workspaces",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge-bases",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/threads",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/proxy/chat/default",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/threads/47623660a731c8ec594c5438dc198441",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/threads",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/models",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/me",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/models",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/me",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/threads",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge-bases",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/models",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/chat-workspaces",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/mcp/tools",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/roles",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/chat-workspaces",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge-bases",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/threads",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/models",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge-bases",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/chat-workspaces",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/roles",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/chat-workspaces",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge-bases",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/microapps/office-suite/skills/catalog",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/threads/47623660a731c8ec594c5438dc198441",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/proxy/chat/default",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/threads/47623660a731c8ec594c5438dc198441",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/threads",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/knowledge-bases",
+      "status": 200
+    }
+  ],
+  "inference": [
+    {
+      "model": "qwen2.5-0.5b-instruct-q4_k_m",
+      "stream": true,
+      "messageCount": 1,
+      "tools": 0,
+      "text": "OK",
+      "usage": {
+        "prompt_tokens": 75,
+        "completion_tokens": 2,
+        "total_tokens": 77
+      },
+      "stop": "stop"
+    },
+    {
+      "model": "qwen2.5-0.5b-instruct-q4_k_m",
+      "stream": true,
+      "messageCount": 3,
+      "tools": 0,
+      "text": "巴黎",
+      "usage": {
+        "prompt_tokens": 35,
+        "completion_tokens": 2,
+        "total_tokens": 37
+      },
+      "stop": "stop",
+      "user": "法国的首都是哪里？请只回答中文城市名。"
+    }
+  ],
+  "verifiedVisibleResponse": "巴黎"
+}

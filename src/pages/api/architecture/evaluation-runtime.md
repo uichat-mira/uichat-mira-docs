@@ -1,6 +1,6 @@
 ---
 title: Evaluation Runtime 与指标语义
-description: Evaluation Package、Dataset、Run、Sample、启发式指标、SQLite 持久化与客户端报告的当前边界。
+description: Desktop v0.107.1 原知识库评测包的精确格式、运行状态、重复试验、指标公式与本地持久化边界。
 group: 架构
 order: 24
 ---
@@ -9,448 +9,184 @@ order: 24
 
 ## 文档范围
 
-本页说明当前 Evaluation 的状态持有者、运行链和指标算法。
-
-```text
-Evaluation Package
-→ Parsed Dataset
-→ Evaluation Run
-→ Sample Attempts
-→ Metric Summary
-→ Client-side Markdown Report
-```
-
-这些对象不是同一层：
-
-```text
-Package
-!= Frozen Corpus
-
-Run Persisted
-!= Durable Job
-
-Metric Name
-!= Standard Algorithm
-
-Markdown Report
-!= Server Artifact
-```
+本页按 [Desktop v0.107.1 的评测代码](https://github.com/uichat-mira/mira-desktop/blob/v0.107.1/server/src/services/evaluation.service.ts)解释历史数据和正式版行为。[开发快照](https://github.com/uichat-mira/mira-desktop/blob/4c54b55e341558d43b030a6c9f4fc72cd92bbd4d/server/src/index.ts)已移除旧评测路由。下文的接口、数据集和分数不适用于[知屿](/api/architecture/knowledge-rag#开发版知屿运行链)或 [Agent Core Benchmark](/guide/benchmark)。
 
 ## 产品入口与 Runtime
 
-桌面端有两个入口：
-
-| 入口 | 当前职责 |
-| --- | --- |
-| 新建评测 | 包生成、ZIP 上传、Dataset 校验、Run 启动、日志和结果 |
-| 评测中心 | Run 列表、搜索、详情、Markdown 导出和删除 |
-
-后端主要对象：
-
-| 对象 | 状态持有者 |
-| --- | --- |
-| Parsed Dataset | Evaluation Service 内存 + SQLite |
-| Complete Samples | Evaluation Service 内存 + SQLite JSON |
-| Evaluation Run | Evaluation Service 内存 + SQLite JSON |
-| 执行调度 | 当前 Backend 进程 |
-| Markdown Report | 当前桌面客户端 |
+在正式版「扩展 → 连接器 → 内部 → 知识库 → 评测中心」进入「新建评测」。生成器产出 ZIP，解析器将数据集和样本写入 SQLite。运行服务调度每道题的尝试并保存结果，桌面客户端按需生成 Markdown 报告。
 
 ## HTTP 接口
 
-当前公开路由：
+下表是[正式版本地后端路由](https://github.com/uichat-mira/mira-desktop/blob/v0.107.1/server/src/routes/evaluation/index.ts)，需遵守桌面端鉴权规则。官网不提供这些 API。
 
-```text
-POST   /evaluation/packages/generate
-POST   /evaluation/datasets/parse
-GET    /evaluation/runs
-GET    /evaluation/runs/:runId
-POST   /evaluation/runs
-DELETE /evaluation/runs/:runId
-POST   /evaluation/runs/batch-delete
-```
-
-当前没有 Dataset 管理、Run Cancel、Retry、Resume、Compare 或服务端 Report API。
+| 方法和路径 | 操作 |
+| --- | --- |
+| `POST /evaluation/packages/generate` | 选取旧知识库片段，生成评测包 |
+| `POST /evaluation/datasets/parse` | 通过 multipart 上传并解析 ZIP |
+| `POST /evaluation/runs` | 用 `datasetId` 启动，可另传 `name` |
+| `GET /evaluation/runs` | 查看运行列表，可按状态筛选 |
+| `GET /evaluation/runs/:runId` | 读取状态、样本结果、指标和日志 |
+| `DELETE /evaluation/runs/:runId` | 删除已结束的运行 |
+| `POST /evaluation/runs/batch-delete` | 按 `runIds` 批量处理 |
 
 ## Evaluation Package
 
-推荐结构：
+下面给出一条可自行制作的测试样本。先把文件 `展览须知.md` 加入正式版知识库，正文写「本展览每周一闭馆。」。确认索引就绪后，将示例中的 `knowledgeBaseId` 换成该库实际 ID。可参考同一知识库生成的评测包。
 
-```text
-manifest.json
-evalset.json
-documents/*
+压缩包根目录的 `manifest.json` 中，**运行参数放在 `config` 下**。
+
+```json
+{
+  "datasetName": "展览资料试测",
+  "knowledgeBaseId": "替换为本机知识库 ID",
+  "config": {
+    "mode": "retrieve-generate",
+    "topK": 8,
+    "topN": 3,
+    "repeat": 1,
+    "concurrency": 1,
+    "timeoutSeconds": 300
+  }
+}
 ```
 
-Manifest 主要保存：
+同层的 `evalset.json` 可写成数组，也可写成包含 `samples` 数组的对象。
 
-```text
-datasetName
-knowledgeBaseId
-mode
-topK
-topN
-repeat
-concurrency
-timeoutSeconds
-```
-
-Sample 主要保存：
-
-```text
-id
-question
-expectedAnswer / referenceAnswer
-goldSources
-tags
+```json
+[
+  {
+    "id": "opening-01",
+    "question": "展览周几闭馆？",
+    "expectedAnswer": "每周一闭馆。",
+    "goldSources": ["展览须知.md"],
+    "tags": ["开放时间"]
+  }
+]
 ```
 
 ### Gold Source 匹配
 
-当前只做：
-
-```text
-trim(lowercase(retrieved documentName))
-===
-trim(lowercase(goldSource))
-```
-
-不支持 Document ID、Chunk ID、模糊名称或语义匹配。
+将返回的 `documentName` 和每个 `goldSources` 项去除首尾空白、转小写后做精确比较。片段 ID 不参与文档命中计算，同名文件也无法仅凭这项指标区分。
 
 ### Documents 条目的真实用途
 
-Parser 只记录 documents 名称和大小。它不会读取正文用于评测，也不会把文件导入 Knowledge Base。
-
-自动生成 ZIP 中 documents 内容是固定占位文本。因此当前 ZIP 不能在另一实例中独立重建相同语料和索引。
+还要放入 `documents/展览须知.md` 文件条目。解析器读取名称、类型和大小，实际检索仍使用本机知识库。自动生成包在这里写入同名占位文件，不包含完整语料。
 
 ## Package Generator
 
-自动生成器：
-
-```text
-ready + enabled documents
-→ 随机选择 documents / chunks
-→ evaluation role 生成 JSON Sample
-→ 校验字段和重复 question
-→ 写 ZIP
-```
-
-`evaluation` role 当前只用于 Sample Generation，不在 Run 中做 Judge。
-
-当前没有固定随机 seed、单条重试、自动事实校验或人工审批步骤。
+[正式版生成器](https://github.com/uichat-mira/mira-desktop/blob/v0.107.1/server/src/services/evaluation-package-generator.service.ts)随机抽取 `ready` 且已启用的文档与片段，规范化空白后最多取每个片段前 1,200 个 UTF-16 代码单元交给 `evaluation` 模型。`documentCount` 控制每批抽取的文档数，候选不足时可以继续抽取同库的其他资料。它要求可解析的 JSON、非空问题和非空参考答案，用实际文档名填入标准来源。题量不足时会失败。参数范围见[生成评测包](/guide/product/evaluation#3-检查参数)。
 
 ## Dataset Parser
 
-上传条件：
+单次上传一个 `.zip`，文件上限 100 MiB。解析器在内存中读取文件，查找 `manifest.json`、`documents/` 下的文件和以下任一题集路径。
 
-- 单个 `.zip`；
-- 最大 100 MB；
-- 完整读入内存。
+- `evalset.json`
+- `evalset/evalset.json`
+- `dataset/evalset.json`
 
-Parser 查找：
-
-```text
-manifest.json
-
-evalset.json
-或 evalset/evalset.json
-或 dataset/evalset.json
-
-documents/*
-```
-
-校验结果分为：
-
-- pass；
-- warning；
-- error。
-
-任一 error 阻止 Run。Reference Answer 或 Gold Source 缺失通常只产生 warning。
-
-Dataset 会立即写入 SQLite。当前没有 Dataset list / delete 入口，因此重复解析和删除 Run 后可能留下孤立 Dataset。
+空问题被过滤。可用 `referenceAnswer` 作为 `expectedAnswer` 的备选字段。缺少清单、文档条目、有效样本或可用知识库会阻止执行。缺少参考答案或标准来源会产生警告。预览只包含前四条样本，运行使用完整样本集。
 
 ## Run 生命周期
 
-```text
-POST /evaluation/runs
-→ status=queued
-→ persist
-→ queueMicrotask(executeRun)
-→ status=running
-→ Sample workers
-→ completed / failed
-```
-
-`queued` 是当前进程内事件循环调度，不是持久队列。
-
-Run 支持：
-
-- Sample concurrency；
-- Repeat；
-- Attempt timeout；
-- 持续 Sample / Metric / Log 持久化；
-- 最多 200 条日志。
-
-Run 不支持：
-
-- Cancel；
-- Pause；
-- Resume；
-- Checkpoint；
-- 独立 Worker；
-- 全局资源预算。
+创建时复查数据集、校验结果和知识库，保存 `queued` 记录，再通过 `queueMicrotask` 调度。进入 `running` 后，服务在同一进程内并发处理样本，每道题的重复尝试串行执行。服务更新结果、指标和最近 200 条日志，最后写入 `completed` 或 `failed`。
 
 ## 两种执行模式
 
 ### Retrieve
 
-Evaluation 调用名义上的 `retrieveOnly` 路径。
-
-但当前 `ragGraph.retrieve()` 仍运行完整图：
-
-```text
-rewrite
-→ embed
-→ retrieve
-→ rerank / fallback
-→ generate
-```
-
-最后只返回 Sources，丢弃 Answer。
-
-因此当前 Retrieve 模式仍可能依赖 `llm` 并产生 Generate 延迟和成本。生成指标在该模式中固定为 0，表示当前不评估，而不是质量为零。
+`config.mode = "retrieve"` 时，`ragPipeline.retrieveOnly()` 调用 [`ragGraph.retrieve()`](https://github.com/uichat-mira/mira-desktop/blob/v0.107.1/server/src/services/rag-graph.ts)。它仍执行完整图，包括生成或空召回时的答复分支。评测层只取重排或召回片段并将回答置空。应计入生成调用的耗时和费用，三个生成指标的 0 表示未评估。
 
 ### Retrieve + Generate
 
-执行完整 RAG，并保存最终 Answer 和 Sources。
-
-Run 不保存完整 RAG Node breakdown、Vector / Lexical 分路、RRF 明细、Rerank degraded 状态、Provider Observation、Token 或 Cost。
+`config.mode = "retrieve-generate"` 保存回答和来源预览，再计算下列生成指标。其他模式值解析为 `retrieve`。来源预览保留文档名、可用的片段 ID、分数与截短文本，不包含所有节点的执行轨迹。
 
 ## 模型依赖
 
-| 模型角色 | 当前用途 |
+| 正式版角色 | 用途 |
 | --- | --- |
-| `evaluation` | 自动生成 question、expectedAnswer、tags |
+| `evaluation` | 自动出题，生成参考答案和标签 |
 | `embedding` | 查询向量化 |
-| `rerank` | 可选重排 |
-| `llm` | Answer Generate；当前 Retrieve 模式也会因实现漂移调用 |
-| `task` | 只有需要根据对话历史改写 Query 时才使用；当前评测通常不带历史 |
+| `rerank` | 有条件执行的候选重排 |
+| `llm` | 生成回答，两种模式都可能调用 |
 
-当前没有 Judge Model。
+评测样本不附带历史对话。运行时没有模型裁判。
 
 ## Sample 与 Attempt
 
-同一 Sample 的 Repeat 顺序执行。
-
-成功 Attempt 记录：
-
-- Hit / Recall；
-- Sources；
-- Answer；
-- 三个生成启发式分数；
-- Latency。
-
-失败 Attempt 记录错误和实际耗时。
-
-Sample 聚合：
-
-- 成功 Attempt 的数值取平均；
-- 任一成功 Attempt 命中，Sample Hit 为 true；
-- 最佳 Attempt 按 Recall、Hit、Latency 选择；
-- 任一 Attempt 失败，Sample status 仍为 failed。
-
-Run 聚合：
-
-```text
-任一 Sample failed
-→ Run failed
-```
-
-因此 failed Run 仍可能包含大量成功结果。
+每次尝试独立保存状态和耗时。任一成功尝试命中，样本就记录命中。召回率、生成分数和延迟取成功尝试的均值。展示的回答和来源按召回率、命中、较短耗时选择一次。任一尝试失败，样本标记为失败，整次运行也标记为失败，已成功的尝试仍有记录。
 
 ## Timeout
 
-当前 Timeout 使用：
-
-```text
-Promise.race(ragCall, timeoutRejection)
-```
-
-没有把 AbortSignal 传递给底层 Provider。
-
-```text
-Attempt 已超时
-!= 底层请求已取消
-```
-
-全部 Attempt 失败时，Sample latency 使用配置 Timeout，而不是实际失败耗时平均。
+每次尝试用 `Promise.race` 限时，超时未向底层传递取消信号。全部尝试失败时，样本耗时按配置的超时时长填入，包括提前报错的情况。
 
 ## SQLite 持久化
 
-表：
-
-```text
-evaluation_datasets
-evaluation_runs
-```
-
-Dataset、Samples 和 Run 以 JSON 快照保存。
-
-当前没有 `userId` 字段。它适用于当前本地单实例，不构成未来服务器多用户隔离合同。
+[`evaluation_datasets` 和 `evaluation_runs`](https://github.com/uichat-mira/mira-desktop/blob/v0.107.1/server/src/db/evaluation.db.ts)分别保存数据集、完整样本以及运行 JSON。两表没有独立的 `user_id` 列，不能据此假设多用户隔离。删除运行不会清除对应数据集。
 
 ### Backend 重启
 
-启动时会 hydrate Dataset 和 Run JSON，但不会恢复执行。
-
-```text
-running / queued Run
-→ Backend restart
-→ 状态仍为 running / queued
-→ 不重新排队
-→ 当前 API 又拒绝删除
-```
-
-这会产生永久卡住的 Run，是当前最高优先级的生命周期缺口之一。
+服务启动时恢复已保存记录，不重启尚未完成的计算。处于 `queued` 或 `running` 的记录可能长期停留在原状态，同时删除接口也会拒绝操作。重试前先核对原任务状态，避免重复消耗额度。
 
 ## 指标基础
 
-当前 Gold Source 匹配只基于 documentName。
+下列公式描述已产生的样本结果。命中判断使用去重后的标准文档名集合。
 
 ### Hit@K
 
-```text
-至少命中一个 Gold documentName 的 Sample 数
-/
-全部 Sample 数
-```
-
-不检查首次命中排名，也不检查命中 Chunk 是否足以回答问题。
+至少命中一份标准文档的样本数除以结果数。仅判断文档名，无法单独证明命中的段落能回答问题。
 
 ### Recall@K
 
-```text
-命中的唯一 Gold documentName 数
-/
-Gold documentName 总数
-```
-
-Sample 多 Repeat 时先平均成功 Attempt，再对全部 Sample 聚合。
+每次尝试以命中的不同标准文档名数除以标准文档名总数。无标准来源时记 0。先按每条样本的成功尝试平均，再对样本结果求平均。
 
 ### MRR
 
-当前不是标准 Mean Reciprocal Rank。
-
-每条 Sample 当前贡献：
-
-```text
-hit ? max(recall, 1/3) : 0
-```
-
-代码没有读取首个正确来源的实际排名。该字段应理解为历史近似值，不能与外部 MRR 直接比较。
+每条样本的贡献为 `hit ? max(recall, 1 / 3) : 0`。它没有读取首次命中的排名。即使唯一正确文档排在第三位，若没有其他标准文档，该样本仍可得 1。与标准 MRR 直接比较会失真。
 
 ### Source Hit Rate
 
-当前：
-
-```text
-sourceHit = hit
-```
-
-所以 Source Hit Rate 在聚合结果中实质与 Hit@K 同义，不是返回来源中 Gold 来源所占比例。
+每次尝试的 `sourceHit` 取 `hit`。因此总值与 Hit@K 相同，不能用它推算来源精确率。
 
 ## 生成启发式指标
 
-当前没有 LLM Judge。Tokenization 主要是：
-
-```text
-lowercase
-→ 按非英文数字和非中文字符切分
-→ unique token set
-```
+文本归一化后转小写，按连续的英文小写字母、数字和基本汉字切出词项并去重。连续中文可能被当作一个很长的词项。这些重合分数无法识别同义、矛盾与事实真假。
 
 ### Faithfulness
 
-```text
-Answer tokens 中出现在 Retrieved Sources 的比例
-```
-
-Answer 为空时，当前代码会使用 `expectedAnswer` 作为计算 basis。
-
-它只能反映词项重合，不能检查逻辑、数字、否定关系、证据支持或幻觉。
+分母为回答的不同词项数，分子为其中出现在来源正文中的词项数。空回答改用参考答案。若仍无词项，有来源记 1，无来源记 0。
 
 ### Answer Relevance
 
-```text
-Question / Answer token overlap * 0.6
-+
-Expected Answer / Answer token overlap * 0.4
-```
-
-没有 expectedAnswer 时，第二项回退为 Question overlap。
+问题词项被回答覆盖的比例占 60%，参考答案词项被覆盖的比例占 40%。无参考词项时后一项也取问题覆盖率。回答为空、问题或回答无词项时记 0。
 
 ### Answer Completeness
 
-```text
-Expected Answer tokens 被 Answer 覆盖的比例
-```
-
-它不惩罚错误或多余内容，也不能识别同义表达。
+参考答案词项被回答覆盖的比例。无参考词项时，非空回答记 1，空回答记 0。因此参考答案缺失会显著影响读数。
 
 ## Average Latency 与 Failed Count
 
-Average Latency 是 Sample 总耗时平均，不是纯 Retrieval 延迟。
-
-当前 Retrieve 模式中的额外 Generate 也计入其中。
-
-Failed Count 统计最终 Sample status=failed。由于任一 Repeat 失败都会让 Sample failed，它同时包含部分成功和完全失败的样本。
+样本耗时取成功尝试均值，全部失败时按超时规则处理，再对全部样本结果求平均。失败数按最终状态统计，包含只失败过一次的样本。
 
 ## Aggregate 边界
 
-检索指标对全部 Sample 聚合，失败 Sample 以 0 进入分母。
-
-生成指标只对最终 status=success 的 Sample 聚合。因此有一个 Repeat 失败但其余成功的 Sample，会被排除在生成指标平均之外。
+检索指标纳入全部样本结果，全部尝试失败的样本按 0 贡献。已有成功尝试的失败样本仍保留其命中和召回。生成指标只聚合最终状态为成功的样本。
 
 ## Markdown Report
 
-报告由桌面端即时生成，不是服务器 Artifact。
-
-客户端还计算一套硬编码权重的加权平均，并对 Latency 与 Failed Count 做前端归一化。
-
-该分数：
-
-- 不保存到 Run；
-- 没有 algorithm version；
-- 不是 Runtime 成功标准；
-- 可能在未来导出同一旧 Run 时改变。
-
-报告中的 Mermaid、风险建议和指标解释也属于当前客户端代码。
+[桌面客户端](https://github.com/uichat-mira/mira-desktop/blob/v0.107.1/desktop/src/features/Evaluation/exportMarkdown.ts)重新读取运行数据，按导出时的权重、归一化方式和文案生成概览与图表。加权分没有写入运行记录，需保留当时的报告才能还原读数。
 
 ## 当前偏差与影响
 
-| 严重度 | 当前偏差 | 影响 |
-| --- | --- | --- |
-| 高 | queued / running 重启后不恢复且不能删除 | Run 可永久卡住 |
-| 高 | 指标名称强于算法 | 容易误当标准 RAG 评测 |
-| 中 | Retrieve 仍执行 Generate | 额外模型依赖、延迟和成本 |
-| 中 | ZIP 不冻结语料 | 跨时间和跨实例不可严格复现 |
-| 中 | Timeout 不取消底层调用 | 超时后资源可能继续占用 |
-| 中 | Dataset 无管理入口 | 数据可能持续积累 |
-| 中 | 任一 Repeat 失败令 Run failed | 总状态掩盖部分成功 |
-| 低 | Strict 600 秒被 clamp 为 300 秒 | UI 与 manifest 不一致 |
-| 低 | Report weighted score 未版本化 | 旧 Run 解释可能变化 |
+| 可能的误读 | 应核查的内容 |
+| --- | --- |
+| 同一个包就能复现结果 | 本机资料版本、分段、索引和模型是否相同 |
+| 检索模式不消耗生成额度 | 核对完整 RAG 调用与费用 |
+| 日志显示完成就算全通过 | 核对最终状态及失败样本 |
+| 高分说明资料回答正确 | 逐条查看原文、问题、引用和答案 |
 
 ## 当前非目标
 
-Evaluation 当前不是：
-
-- RAGAS；
-- LLM-as-a-Judge；
-- 研究型标准基准；
-- 模型排行榜；
-- Release Gate；
-- Experiment Tracking 平台；
-- Durable Worker 系统；
-- 跨实例自包含评测包；
-- 专业正确性证明。
+本页只解释原知识库的本机评测，无法替代人工审核、业务发布验收或跨系统的标准化基准。
 
 ## 相关文档
 

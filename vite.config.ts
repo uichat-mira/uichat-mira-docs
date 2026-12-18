@@ -2,13 +2,12 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { VitePWA } from "vite-plugin-pwa";
-import { miraDocs } from "@uichat-mira/docs/vite";
-import { miraDocsStaticBuild } from "./mira-docs-static";
+import { folio } from "@uichat-mira/folio/vite";
+import { folioStaticBuild } from "./folio-static";
 import { blogTaxonomyCheck } from "./scripts/blog-taxonomy-check";
 import { seo as seoConfig, siteUrl } from "./src/site.config";
 
-const productDescription =
-  "UIChat Mira 是一个本地优先、桌面优先、多 Provider 的个人 AI 工作台，统一承载对话、知识、Agent、MCP、工具与微应用。";
+import { organization } from "./src/portal/catalog";
 
 export default defineConfig(({ mode }) => {
   // Cloudflare Pages injects CF_PAGES=1. Treat it as a root deployment even if
@@ -19,18 +18,21 @@ export default defineConfig(({ mode }) => {
   const base = isGitHubPagesBuild ? "/uichat-mira-docs/" : "/";
 
   return {
+    // The hook imports virtual:pwa-register/react. Only Vite's plugin
+    // pipeline resolves that virtual module, not esbuild's pre-bundler.
+    optimizeDeps: { exclude: ["@uichat-mira/folio/pwa/react"] },
     server: {
       port: 5174,
     },
     plugins: [
-      miraDocs({
+      folio({
         contentDir: "src/pages",
         config: {
           title: "UIChat Mira",
-          description: productDescription,
+          description: organization.description,
           siteUrl,
         },
-        staticRoutes: seoConfig.enabled ? miraDocsStaticBuild : false,
+        staticRoutes: seoConfig.enabled ? folioStaticBuild : false,
         exclude: (sourcePath) => /(^|\/)README\.md$/i.test(sourcePath),
         route: (_sourcePath, doc) => doc.path || "/",
       }),
@@ -47,11 +49,15 @@ export default defineConfig(({ mode }) => {
           "pwa-icon-192.png",
           "pwa-icon-512.png",
           "pwa-maskable-512.png",
+          // The cached portal should still have its wordmark, illustrations
+          // and project icons when a visitor opens it without a connection.
+          "images/portal/*.webp",
+          "images/ecosystem/*",
         ],
         manifest: {
           name: "UIChat Mira",
           short_name: "Mira",
-          description: productDescription,
+          description: organization.description,
           lang: "zh-CN",
           start_url: "./",
           scope: "./",
@@ -82,6 +88,28 @@ export default defineConfig(({ mode }) => {
         workbox: {
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
           cleanupOutdatedCaches: true,
+          // Blog filters and return pages only affect the client-side view.
+          ignoreURLParametersMatching: [/^utm_/, /^fbclid$/, /^category$/, /^archivePage$/],
+          // Keep cached pages, but let missing URLs reach the server's real 404.
+          navigateFallback: undefined,
+          // Folio header links can omit the trailing slash. Keep normal
+          // server redirects online. Offline, only redirect a bookmark if
+          // its directory index actually exists in the installed cache.
+          runtimeCaching: [{
+            urlPattern: ({ request, url, sameOrigin }) =>
+              sameOrigin && request.mode === "navigate" && /\/[^/.]+$/.test(url.pathname),
+            handler: async ({ request, url }) => {
+              try {
+                return await fetch(request);
+              } catch (error) {
+                const directory = new URL(url.href);
+                directory.pathname += "/";
+                const index = new URL("index.html", directory);
+                if (!await caches.match(index.href, { ignoreSearch: true })) throw error;
+                return Response.redirect(directory.href, 302);
+              }
+            },
+          }],
         },
       }),
     ],

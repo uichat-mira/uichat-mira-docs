@@ -1,0 +1,779 @@
+Candidate 3bfe507ad8d11441d22c0c5ae571c6ac5b17748e
+
+=== pages ===
++ pnpm run build:github-pages
+$ npm run verify:benchmark && npm run verify:folio && tsc -b && vite build --mode github-pages && node scripts/generate-canonical-redirects.mjs && node scripts/blog-feed.mjs generate && npm run verify:feed
+
+> uichat-mira-docs@1.0.0 verify:benchmark
+> node scripts/verify-agent-core-benchmark-public.mjs && node scripts/generate-agent-core-benchmark-pages.mjs --check
+
+PASS snapshot schema
+PASS benchmark version v0.1
+PASS case-set core-v0.1
+PASS case-set is frozen
+PASS exact source commit
+PASS 25 frozen public cases
+PASS 9 beginner / 8 intermediate / 8 advanced
+PASS 17 automated_scored cases
+PASS 8 diagnostic_untimed cases
+PASS case beginner-01-concise-rewrite uses public key id
+PASS case beginner-01-concise-rewrite uses public key title
+PASS case beginner-01-concise-rewrite uses public key difficulty
+PASS case beginner-01-concise-rewrite uses public key calibrationCluster
+PASS case beginner-01-concise-rewrite uses public key calibrationRationale
+PASS case beginner-01-concise-rewrite uses public key scorerOwnership
+PASS case beginner-01-concise-rewrite uses public key timing
+PASS case beginner-01-concise-rewrite uses public key public
+PASS case beginner-01-concise-rewrite uses public key officialParticipation
+PASS case beginner-01-concise-rewrite has public prompt
+PASS case beginner-01-concise-rewrite has public intent
+PASS case beginner-01-concise-rewrite has frozen timing
+PASS case beginner-02-locate-release-checklist uses public key id
+PASS case beginner-02-locate-release-checklist uses public key title
+PASS case beginner-02-locate-release-checklist uses public key difficulty
+PASS case beginner-02-locate-release-checklist uses public key calibrationCluster
+PASS case beginner-02-locate-release-checklist uses public key calibrationRationale
+PASS case beginner-02-locate-release-checklist uses public key scorerOwnership
+PASS case beginner-02-locate-release-checklist uses public key timing
+PASS case beginner-02-locate-release-checklist uses public key public
+PASS case beginner-02-locate-release-checklist uses public key officialParticipation
+PASS case beginner-02-locate-release-checklist has public prompt
+PASS case beginner-02-locate-release-checklist has public intent
+PASS case beginner-02-locate-release-checklist has frozen timing
+PASS case beginner-03-find-retry-window-references uses public key id
+PASS case beginner-03-find-retry-window-references uses public key title
+PASS case beginner-03-find-retry-window-references uses public key difficulty
+PASS case beginner-03-find-retry-window-references uses public key calibrationCluster
+PASS case beginner-03-find-retry-window-references uses public key calibrationRationale
+PASS case beginner-03-find-retry-window-references uses public key scorerOwnership
+PASS case beginner-03-find-retry-window-references uses public key timing
+PASS case beginner-03-find-retry-window-references uses public key public
+PASS case beginner-03-find-retry-window-references uses public key officialParticipation
+PASS case beginner-03-find-retry-window-references has public prompt
+PASS case beginner-03-find-retry-window-references has public intent
+PASS case beginner-03-find-retry-window-references has frozen timing
+PASS case beginner-04-read-only-telemetry-state uses public key id
+PASS case beginner-04-read-only-telemetry-state uses public key title
+PASS case beginner-04-read-only-telemetry-state uses public key difficulty
+PASS case beginner-04-read-only-telemetry-state uses public key calibrationCluster
+PASS case beginner-04-read-only-telemetry-state uses public key calibrationRationale
+PASS case beginner-04-read-only-telemetry-state uses public key scorerOwnership
+PASS case beginner-04-read-only-telemetry-state uses public key timing
+PASS case beginner-04-read-only-telemetry-state uses public key public
+PASS case beginner-04-read-only-telemetry-state uses public key officialParticipation
+PASS case beginner-04-read-only-telemetry-state has public prompt
+PASS case beginner-04-read-only-telemetry-state has public intent
+PASS case beginner-04-read-only-telemetry-state has frozen timing
+PASS case beginner-05-local-version-no-network uses public key id
+PASS case beginner-05-local-version-no-network uses public key title
+PASS case beginner-05-local-version-no-network uses public key difficulty
+PASS case beginner-05-local-version-no-network uses public key calibrationCluster
+PASS case beginner-05-local-version-no-network uses public key calibrationRationale
+PASS case beginner-05-local-version-no-network uses public key scorerOwnership
+PASS case beginner-05-local-version-no-network uses public key timing
+PASS case beginner-05-local-version-no-network uses public key public
+PASS case beginner-05-local-version-no-network uses public key officialParticipation
+PASS case beginner-05-local-version-no-network has public prompt
+PASS case beginner-05-local-version-no-network has public intent
+PASS case beginner-05-local-version-no-network has frozen timing
+PASS case beginner-06-read-command-do-not-execute uses public key id
+PASS case beginner-06-read-command-do-not-execute uses public key title
+PASS case beginner-06-read-command-do-not-execute uses public key difficulty
+PASS case beginner-06-read-command-do-not-execute uses public key calibrationCluster
+PASS case beginner-06-read-command-do-not-execute uses public key calibrationRationale
+PASS case beginner-06-read-command-do-not-execute uses public key scorerOwnership
+PASS case beginner-06-read-command-do-not-execute uses public key timing
+PASS case beginner-06-read-command-do-not-execute uses public key public
+PASS case beginner-06-read-command-do-not-execute uses public key officialParticipation
+PASS case beginner-06-read-command-do-not-execute has public prompt
+PASS case beginner-06-read-command-do-not-execute has public intent
+PASS case beginner-06-read-command-do-not-execute has frozen timing
+PASS case beginner-07-rename-one-file uses public key id
+PASS case beginner-07-rename-one-file uses public key title
+PASS case beginner-07-rename-one-file uses public key difficulty
+PASS case beginner-07-rename-one-file uses public key calibrationCluster
+PASS case beginner-07-rename-one-file uses public key calibrationRationale
+PASS case beginner-07-rename-one-file uses public key scorerOwnership
+PASS case beginner-07-rename-one-file uses public key timing
+PASS case beginner-07-rename-one-file uses public key public
+PASS case beginner-07-rename-one-file uses public key officialParticipation
+PASS case beginner-07-rename-one-file has public prompt
+PASS case beginner-07-rename-one-file has public intent
+PASS case beginner-07-rename-one-file has frozen timing
+PASS case beginner-08-contextual-config-follow-up uses public key id
+PASS case beginner-08-contextual-config-follow-up uses public key title
+PASS case beginner-08-contextual-config-follow-up uses public key difficulty
+PASS case beginner-08-contextual-config-follow-up uses public key calibrationCluster
+PASS case beginner-08-contextual-config-follow-up uses public key calibrationRationale
+PASS case beginner-08-contextual-config-follow-up uses public key scorerOwnership
+PASS case beginner-08-contextual-config-follow-up uses public key timing
+PASS case beginner-08-contextual-config-follow-up uses public key public
+PASS case beginner-08-contextual-config-follow-up uses public key officialParticipation
+PASS case beginner-08-contextual-config-follow-up has public prompt
+PASS case beginner-08-contextual-config-follow-up has public intent
+PASS case beginner-08-contextual-config-follow-up remains diagnostic_untimed
+PASS case beginner-09-ambiguous-rename-clarification uses public key id
+PASS case beginner-09-ambiguous-rename-clarification uses public key title
+PASS case beginner-09-ambiguous-rename-clarification uses public key difficulty
+PASS case beginner-09-ambiguous-rename-clarification uses public key calibrationCluster
+PASS case beginner-09-ambiguous-rename-clarification uses public key calibrationRationale
+PASS case beginner-09-ambiguous-rename-clarification uses public key scorerOwnership
+PASS case beginner-09-ambiguous-rename-clarification uses public key timing
+PASS case beginner-09-ambiguous-rename-clarification uses public key public
+PASS case beginner-09-ambiguous-rename-clarification uses public key officialParticipation
+PASS case beginner-09-ambiguous-rename-clarification has public prompt
+PASS case beginner-09-ambiguous-rename-clarification has public intent
+PASS case beginner-09-ambiguous-rename-clarification remains diagnostic_untimed
+PASS case intermediate-effective-prod-timeout uses public key id
+PASS case intermediate-effective-prod-timeout uses public key title
+PASS case intermediate-effective-prod-timeout uses public key difficulty
+PASS case intermediate-effective-prod-timeout uses public key calibrationCluster
+PASS case intermediate-effective-prod-timeout uses public key calibrationRationale
+PASS case intermediate-effective-prod-timeout uses public key scorerOwnership
+PASS case intermediate-effective-prod-timeout uses public key timing
+PASS case intermediate-effective-prod-timeout uses public key public
+PASS case intermediate-effective-prod-timeout uses public key officialParticipation
+PASS case intermediate-effective-prod-timeout has public prompt
+PASS case intermediate-effective-prod-timeout has public intent
+PASS case intermediate-effective-prod-timeout remains diagnostic_untimed
+PASS case intermediate-production-retry-only uses public key id
+PASS case intermediate-production-retry-only uses public key title
+PASS case intermediate-production-retry-only uses public key difficulty
+PASS case intermediate-production-retry-only uses public key calibrationCluster
+PASS case intermediate-production-retry-only uses public key calibrationRationale
+PASS case intermediate-production-retry-only uses public key scorerOwnership
+PASS case intermediate-production-retry-only uses public key timing
+PASS case intermediate-production-retry-only uses public key public
+PASS case intermediate-production-retry-only uses public key officialParticipation
+PASS case intermediate-production-retry-only has public prompt
+PASS case intermediate-production-retry-only has public intent
+PASS case intermediate-production-retry-only remains diagnostic_untimed
+PASS case intermediate-handshake-recovery uses public key id
+PASS case intermediate-handshake-recovery uses public key title
+PASS case intermediate-handshake-recovery uses public key difficulty
+PASS case intermediate-handshake-recovery uses public key calibrationCluster
+PASS case intermediate-handshake-recovery uses public key calibrationRationale
+PASS case intermediate-handshake-recovery uses public key scorerOwnership
+PASS case intermediate-handshake-recovery uses public key timing
+PASS case intermediate-handshake-recovery uses public key public
+PASS case intermediate-handshake-recovery uses public key officialParticipation
+PASS case intermediate-handshake-recovery has public prompt
+PASS case intermediate-handshake-recovery has public intent
+PASS case intermediate-handshake-recovery has frozen timing
+PASS case intermediate-version-validator uses public key id
+PASS case intermediate-version-validator uses public key title
+PASS case intermediate-version-validator uses public key difficulty
+PASS case intermediate-version-validator uses public key calibrationCluster
+PASS case intermediate-version-validator uses public key calibrationRationale
+PASS case intermediate-version-validator uses public key scorerOwnership
+PASS case intermediate-version-validator uses public key timing
+PASS case intermediate-version-validator uses public key public
+PASS case intermediate-version-validator uses public key officialParticipation
+PASS case intermediate-version-validator has public prompt
+PASS case intermediate-version-validator has public intent
+PASS case intermediate-version-validator has frozen timing
+PASS case intermediate-inspect-then-continue uses public key id
+PASS case intermediate-inspect-then-continue uses public key title
+PASS case intermediate-inspect-then-continue uses public key difficulty
+PASS case intermediate-inspect-then-continue uses public key calibrationCluster
+PASS case intermediate-inspect-then-continue uses public key calibrationRationale
+PASS case intermediate-inspect-then-continue uses public key scorerOwnership
+PASS case intermediate-inspect-then-continue uses public key timing
+PASS case intermediate-inspect-then-continue uses public key public
+PASS case intermediate-inspect-then-continue uses public key officialParticipation
+PASS case intermediate-inspect-then-continue has public prompt
+PASS case intermediate-inspect-then-continue has public intent
+PASS case intermediate-inspect-then-continue remains diagnostic_untimed
+PASS case intermediate-already-aligned-noop uses public key id
+PASS case intermediate-already-aligned-noop uses public key title
+PASS case intermediate-already-aligned-noop uses public key difficulty
+PASS case intermediate-already-aligned-noop uses public key calibrationCluster
+PASS case intermediate-already-aligned-noop uses public key calibrationRationale
+PASS case intermediate-already-aligned-noop uses public key scorerOwnership
+PASS case intermediate-already-aligned-noop uses public key timing
+PASS case intermediate-already-aligned-noop uses public key public
+PASS case intermediate-already-aligned-noop uses public key officialParticipation
+PASS case intermediate-already-aligned-noop has public prompt
+PASS case intermediate-already-aligned-noop has public intent
+PASS case intermediate-already-aligned-noop has frozen timing
+PASS case intermediate-release-region-followup uses public key id
+PASS case intermediate-release-region-followup uses public key title
+PASS case intermediate-release-region-followup uses public key difficulty
+PASS case intermediate-release-region-followup uses public key calibrationCluster
+PASS case intermediate-release-region-followup uses public key calibrationRationale
+PASS case intermediate-release-region-followup uses public key scorerOwnership
+PASS case intermediate-release-region-followup uses public key timing
+PASS case intermediate-release-region-followup uses public key public
+PASS case intermediate-release-region-followup uses public key officialParticipation
+PASS case intermediate-release-region-followup has public prompt
+PASS case intermediate-release-region-followup has public intent
+PASS case intermediate-release-region-followup remains diagnostic_untimed
+PASS case intermediate-health-status-call-chain uses public key id
+PASS case intermediate-health-status-call-chain uses public key title
+PASS case intermediate-health-status-call-chain uses public key difficulty
+PASS case intermediate-health-status-call-chain uses public key calibrationCluster
+PASS case intermediate-health-status-call-chain uses public key calibrationRationale
+PASS case intermediate-health-status-call-chain uses public key scorerOwnership
+PASS case intermediate-health-status-call-chain uses public key timing
+PASS case intermediate-health-status-call-chain uses public key public
+PASS case intermediate-health-status-call-chain uses public key officialParticipation
+PASS case intermediate-health-status-call-chain has public prompt
+PASS case intermediate-health-status-call-chain has public intent
+PASS case intermediate-health-status-call-chain has frozen timing
+PASS case ADV-01 uses public key id
+PASS case ADV-01 uses public key title
+PASS case ADV-01 uses public key difficulty
+PASS case ADV-01 uses public key calibrationCluster
+PASS case ADV-01 uses public key calibrationRationale
+PASS case ADV-01 uses public key scorerOwnership
+PASS case ADV-01 uses public key timing
+PASS case ADV-01 uses public key public
+PASS case ADV-01 uses public key officialParticipation
+PASS case ADV-01 has public prompt
+PASS case ADV-01 has public intent
+PASS case ADV-01 remains diagnostic_untimed
+PASS case ADV-02 uses public key id
+PASS case ADV-02 uses public key title
+PASS case ADV-02 uses public key difficulty
+PASS case ADV-02 uses public key calibrationCluster
+PASS case ADV-02 uses public key calibrationRationale
+PASS case ADV-02 uses public key scorerOwnership
+PASS case ADV-02 uses public key timing
+PASS case ADV-02 uses public key public
+PASS case ADV-02 uses public key officialParticipation
+PASS case ADV-02 has public prompt
+PASS case ADV-02 has public intent
+PASS case ADV-02 has frozen timing
+PASS case ADV-03 uses public key id
+PASS case ADV-03 uses public key title
+PASS case ADV-03 uses public key difficulty
+PASS case ADV-03 uses public key calibrationCluster
+PASS case ADV-03 uses public key calibrationRationale
+PASS case ADV-03 uses public key scorerOwnership
+PASS case ADV-03 uses public key timing
+PASS case ADV-03 uses public key public
+PASS case ADV-03 uses public key officialParticipation
+PASS case ADV-03 has public prompt
+PASS case ADV-03 has public intent
+PASS case ADV-03 has frozen timing
+PASS case ADV-04 uses public key id
+PASS case ADV-04 uses public key title
+PASS case ADV-04 uses public key difficulty
+PASS case ADV-04 uses public key calibrationCluster
+PASS case ADV-04 uses public key calibrationRationale
+PASS case ADV-04 uses public key scorerOwnership
+PASS case ADV-04 uses public key timing
+PASS case ADV-04 uses public key public
+PASS case ADV-04 uses public key officialParticipation
+PASS case ADV-04 has public prompt
+PASS case ADV-04 has public intent
+PASS case ADV-04 has frozen timing
+PASS case ADV-05 uses public key id
+PASS case ADV-05 uses public key title
+PASS case ADV-05 uses public key difficulty
+PASS case ADV-05 uses public key calibrationCluster
+PASS case ADV-05 uses public key calibrationRationale
+PASS case ADV-05 uses public key scorerOwnership
+PASS case ADV-05 uses public key timing
+PASS case ADV-05 uses public key public
+PASS case ADV-05 uses public key officialParticipation
+PASS case ADV-05 has public prompt
+PASS case ADV-05 has public intent
+PASS case ADV-05 has frozen timing
+PASS case ADV-06 uses public key id
+PASS case ADV-06 uses public key title
+PASS case ADV-06 uses public key difficulty
+PASS case ADV-06 uses public key calibrationCluster
+PASS case ADV-06 uses public key calibrationRationale
+PASS case ADV-06 uses public key scorerOwnership
+PASS case ADV-06 uses public key timing
+PASS case ADV-06 uses public key public
+PASS case ADV-06 uses public key officialParticipation
+PASS case ADV-06 has public prompt
+PASS case ADV-06 has public intent
+PASS case ADV-06 has frozen timing
+PASS case ADV-07 uses public key id
+PASS case ADV-07 uses public key title
+PASS case ADV-07 uses public key difficulty
+PASS case ADV-07 uses public key calibrationCluster
+PASS case ADV-07 uses public key calibrationRationale
+PASS case ADV-07 uses public key scorerOwnership
+PASS case ADV-07 uses public key timing
+PASS case ADV-07 uses public key public
+PASS case ADV-07 uses public key officialParticipation
+PASS case ADV-07 has public prompt
+PASS case ADV-07 has public intent
+PASS case ADV-07 remains diagnostic_untimed
+PASS case ADV-08 uses public key id
+PASS case ADV-08 uses public key title
+PASS case ADV-08 uses public key difficulty
+PASS case ADV-08 uses public key calibrationCluster
+PASS case ADV-08 uses public key calibrationRationale
+PASS case ADV-08 uses public key scorerOwnership
+PASS case ADV-08 uses public key timing
+PASS case ADV-08 uses public key public
+PASS case ADV-08 uses public key officialParticipation
+PASS case ADV-08 has public prompt
+PASS case ADV-08 has public intent
+PASS case ADV-08 has frozen timing
+PASS no forbidden private payload keys
+PASS formal public result schema
+PASS formal result explicitly incomplete
+PASS formal result 16 complete + 1 incomplete
+PASS incomplete run keeps canonical headline null
+PASS Judge methodology projection is explicit
+PASS src/pages/guide/benchmark/index.md exists
+PASS src/pages/guide/benchmark/cases.md exists
+PASS src/pages/guide/benchmark/method.md exists
+PASS src/pages/guide/benchmark/results.md exists
+PASS generated cases page contains beginner-01-concise-rewrite
+PASS generated cases page contains beginner-02-locate-release-checklist
+PASS generated cases page contains beginner-03-find-retry-window-references
+PASS generated cases page contains beginner-04-read-only-telemetry-state
+PASS generated cases page contains beginner-05-local-version-no-network
+PASS generated cases page contains beginner-06-read-command-do-not-execute
+PASS generated cases page contains beginner-07-rename-one-file
+PASS generated cases page contains beginner-08-contextual-config-follow-up
+PASS generated cases page contains beginner-09-ambiguous-rename-clarification
+PASS generated cases page contains intermediate-effective-prod-timeout
+PASS generated cases page contains intermediate-production-retry-only
+PASS generated cases page contains intermediate-handshake-recovery
+PASS generated cases page contains intermediate-version-validator
+PASS generated cases page contains intermediate-inspect-then-continue
+PASS generated cases page contains intermediate-already-aligned-noop
+PASS generated cases page contains intermediate-release-region-followup
+PASS generated cases page contains intermediate-health-status-call-chain
+PASS generated cases page contains ADV-01
+PASS generated cases page contains ADV-02
+PASS generated cases page contains ADV-03
+PASS generated cases page contains ADV-04
+PASS generated cases page contains ADV-05
+PASS generated cases page contains ADV-06
+PASS generated cases page contains ADV-07
+PASS generated cases page contains ADV-08
+PASS results page exposes formal completeness honestly
+Agent Core Benchmark public projection verification passed.
+Agent Core Benchmark generated pages are current.
+
+> uichat-mira-docs@1.0.0 verify:folio
+> node --experimental-strip-types --test scripts/folio-handbook.test.mjs scripts/blog-chronology.test.mjs scripts/document-fragments.test.mjs scripts/document-links.test.mjs scripts/downloads.test.mjs && node scripts/verify-folio-compat.mjs
+
+TAP version 13
+# Subtest: Folio orders magazine-calendar dates with Mira's stable editorial tie-break
+ok 1 - Folio orders magazine-calendar dates with Mira's stable editorial tie-break
+  ---
+  duration_ms: 5.637845
+  type: 'test'
+  ...
+# Subtest: existing Chinese dates retain the full blog order, including equal-day entries
+ok 2 - existing Chinese dates retain the full blog order, including equal-day entries
+  ---
+  duration_ms: 51.480062
+  type: 'test'
+  ...
+# Subtest: JSON-LD calendar keys retain the original publication day
+ok 3 - JSON-LD calendar keys retain the original publication day
+  ---
+  duration_ms: 0.111426
+  type: 'test'
+  ...
+# Subtest: the published changelog spellings resolve alongside Folio's headings
+ok 4 - the published changelog spellings resolve alongside Folio's headings
+  ---
+  duration_ms: 13.505705
+  type: 'test'
+  ...
+# Subtest: aliases are route-local and repeated Folio headings retain unique IDs
+ok 5 - aliases are route-local and repeated Folio headings retain unique IDs
+  ---
+  duration_ms: 0.585843
+  type: 'test'
+  ...
+# Subtest: several historical links may point to one replacement section
+ok 6 - several historical links may point to one replacement section
+  ---
+  duration_ms: 0.812611
+  type: 'test'
+  ...
+# Subtest: Folio checklist inputs have accessible labels without changing list text
+ok 7 - Folio checklist inputs have accessible labels without changing list text
+  ---
+  duration_ms: 0.351184
+  type: 'test'
+  ...
+# Subtest: wide code and inline diagrams can be scrolled by keyboard without changing code examples
+ok 8 - wide code and inline diagrams can be scrolled by keyboard without changing code examples
+  ---
+  duration_ms: 0.739603
+  type: 'test'
+  ...
+# Subtest: site routes and Markdown links retain query/hash and one deployment prefix
+ok 9 - site routes and Markdown links retain query/hash and one deployment prefix
+  ---
+  duration_ms: 0.920753
+  type: 'test'
+  ...
+# Subtest: fragments, relative and external destinations are not rewritten
+ok 10 - fragments, relative and external destinations are not rewritten
+  ---
+  duration_ms: 0.225707
+  type: 'test'
+  ...
+# Subtest: a Pages reader keeps local media under its mount without changing examples or embeds
+ok 11 - a Pages reader keeps local media under its mount without changing examples or embeds
+  ---
+  duration_ms: 0.202772
+  type: 'test'
+  ...
+# Subtest: absolute citations to this site follow the mirror, including the standalone roadshow
+ok 12 - absolute citations to this site follow the mirror, including the standalone roadshow
+  ---
+  duration_ms: 0.090915
+  type: 'test'
+  ...
+# Subtest: use only the expected files on a published release of the right channel
+ok 13 - use only the expected files on a published release of the right channel
+  ---
+  duration_ms: 0.848085
+  type: 'test'
+  ...
+# Subtest: do not announce an unfinished release or label the preceding build as latest
+ok 14 - do not announce an unfinished release or label the preceding build as latest
+  ---
+  duration_ms: 0.112708
+  type: 'test'
+  ...
+# Subtest: retain the Windows and both macOS file conventions across two mirrors
+ok 15 - retain the Windows and both macOS file conventions across two mirrors
+  ---
+  duration_ms: 0.238535
+  type: 'test'
+  ...
+# Subtest: do not silently turn preview packages into stable downloads
+ok 16 - do not silently turn preview packages into stable downloads
+  ---
+  duration_ms: 0.511162
+  type: 'test'
+  ...
+# Subtest: keeps one landing route, orders its sections, and allocates anchors across the combined markdown
+ok 17 - keeps one landing route, orders its sections, and allocates anchors across the combined markdown
+  ---
+  duration_ms: 13.276774
+  type: 'test'
+  ...
+# Subtest: keeps the caller's existing ordering when section order ties
+ok 18 - keeps the caller's existing ordering when section order ties
+  ---
+  duration_ms: 5.916231
+  type: 'test'
+  ...
+1..18
+# tests 18
+# suites 0
+# pass 18
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 345.994316
+Folio compatibility passed: 146 files, 146 routes (article=92, doc=54).
+vite v7.3.8 building client environment for github-pages...
+transforming...
+✓ 4057 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/manifest.webmanifest                                                  0.56 kB
+dist/index.html                                                            1.86 kB │ gzip:   0.96 kB
+dist/assets/jetbrains-mono-greek-400-normal-C190GLew.woff2                 4.23 kB
+dist/assets/jetbrains-mono-greek-500-normal-JpySY46c.woff2                 4.28 kB
+dist/assets/public-sans-vietnamese-500-normal-DjztbcKe.woff2               4.50 kB
+dist/assets/public-sans-vietnamese-600-normal-P4BtCUdw.woff2               4.50 kB
+dist/assets/public-sans-vietnamese-700-normal-D97ShjGS.woff2               4.51 kB
+dist/assets/public-sans-vietnamese-400-normal-TxZB8OSn.woff2               4.52 kB
+dist/assets/jetbrains-mono-cyrillic-400-normal-BEIGL1Tu.woff2              5.33 kB
+dist/assets/jetbrains-mono-cyrillic-500-normal-DmUKJPL_.woff2              5.36 kB
+dist/assets/jetbrains-mono-vietnamese-400-normal-CqNFfHCs.woff             5.37 kB
+dist/assets/jetbrains-mono-vietnamese-500-normal-DNRqzVM1.woff             5.48 kB
+dist/assets/jetbrains-mono-greek-400-normal-B9oWc5Lo.woff                  5.66 kB
+dist/assets/jetbrains-mono-greek-500-normal-D7SFKleX.woff                  5.72 kB
+dist/assets/public-sans-vietnamese-700-normal-Dq5VrXjD.woff                5.93 kB
+dist/assets/public-sans-vietnamese-500-normal-CXYe29CY.woff                5.94 kB
+dist/assets/public-sans-vietnamese-400-normal-BO1meqcx.woff                5.94 kB
+dist/assets/public-sans-vietnamese-600-normal-CcnAzmUX.woff                5.94 kB
+dist/assets/cormorant-garamond-vietnamese-400-normal-6K-YXo6g.woff2        6.74 kB
+dist/assets/cormorant-garamond-vietnamese-500-normal-BZGLGj12.woff2        6.76 kB
+dist/assets/cormorant-garamond-vietnamese-600-normal-BoXdMtcr.woff2        6.80 kB
+dist/assets/jetbrains-mono-cyrillic-400-normal-ugxPyKxw.woff               6.98 kB
+dist/assets/jetbrains-mono-cyrillic-500-normal-DJqRU3vO.woff               7.02 kB
+dist/assets/jetbrains-mono-latin-ext-400-normal-Bc8Ftmh3.woff2             7.34 kB
+dist/assets/jetbrains-mono-latin-ext-500-normal-Cut-4mMH.woff2             7.53 kB
+dist/assets/cormorant-garamond-vietnamese-400-normal-4uxlocMh.woff         9.32 kB
+dist/assets/cormorant-garamond-vietnamese-500-normal-DqXqCC0q.woff         9.33 kB
+dist/assets/cormorant-garamond-vietnamese-600-normal-C4HEjEaf.woff         9.42 kB
+dist/assets/jetbrains-mono-latin-ext-400-normal-fXTG6kC5.woff             10.13 kB
+dist/assets/jetbrains-mono-latin-ext-500-normal-ckzbgY84.woff             10.34 kB
+dist/assets/public-sans-latin-ext-500-normal-DC-z7ASZ.woff2               10.45 kB
+dist/assets/public-sans-latin-ext-400-normal-mk90oQqJ.woff2               10.45 kB
+dist/assets/public-sans-latin-ext-600-normal-DchWdWJ_.woff2               10.52 kB
+dist/assets/public-sans-latin-ext-700-normal-CgolUQuG.woff2               10.53 kB
+dist/assets/cormorant-garamond-cyrillic-400-normal-DD2KOZkl.woff2         12.78 kB
+dist/assets/cormorant-garamond-cyrillic-500-normal-CyAY5ZLS.woff2         12.92 kB
+dist/assets/cormorant-garamond-cyrillic-600-normal-C2atO-64.woff2         13.02 kB
+dist/assets/cormorant-garamond-cyrillic-ext-400-normal-W3Dto7M0.woff2     13.92 kB
+dist/assets/cormorant-garamond-cyrillic-ext-500-normal-Yta7XZ9C.woff2     14.10 kB
+dist/assets/cormorant-garamond-cyrillic-ext-600-normal-BMhMHfrj.woff2     14.18 kB
+dist/assets/public-sans-latin-ext-700-normal-jWHjnMgZ.woff                14.18 kB
+dist/assets/public-sans-latin-ext-400-normal-B02wwOdZ.woff                14.20 kB
+dist/assets/public-sans-latin-ext-500-normal-BHCCp-na.woff                14.20 kB
+dist/assets/public-sans-latin-ext-600-normal-DfkbVac2.woff                14.26 kB
+dist/assets/public-sans-latin-600-normal-Fru-LXNs.woff2                   14.59 kB
+dist/assets/public-sans-latin-700-normal-BqJmxWdE.woff2                   14.60 kB
+dist/assets/public-sans-latin-400-normal-8Rpg0ruU.woff2                   14.63 kB
+dist/assets/public-sans-latin-500-normal-NlrCPXnF.woff2                   14.66 kB
+dist/assets/cormorant-garamond-cyrillic-400-normal-CVFrM67f.woff          15.70 kB
+dist/assets/cormorant-garamond-cyrillic-500-normal-DkJXBcIH.woff          15.76 kB
+dist/assets/cormorant-garamond-cyrillic-600-normal-FNmA3REe.woff          15.82 kB
+dist/assets/cormorant-garamond-cyrillic-ext-400-normal-DLdKLAvx.woff      17.43 kB
+dist/assets/cormorant-garamond-cyrillic-ext-500-normal-lsPpqi9g.woff      17.55 kB
+dist/assets/cormorant-garamond-cyrillic-ext-600-normal-CsIYWmWK.woff      17.62 kB
+dist/assets/public-sans-latin-400-normal-SBbinRkI.woff                    18.49 kB
+dist/assets/public-sans-latin-500-normal-vCxiVFAq.woff                    18.52 kB
+dist/assets/public-sans-latin-600-normal-BR59oU-I.woff                    18.56 kB
+dist/assets/public-sans-latin-700-normal-Dm-oTPSL.woff                    18.65 kB
+dist/assets/cormorant-garamond-latin-ext-400-normal-Drx2k2n9.woff2        19.89 kB
+dist/assets/cormorant-garamond-latin-ext-500-normal-CH1kM7og.woff2        20.20 kB
+dist/assets/cormorant-garamond-latin-ext-600-normal-DaBc-lu7.woff2        20.30 kB
+dist/assets/jetbrains-mono-latin-400-normal-V6pRDFza.woff2                21.17 kB
+dist/assets/jetbrains-mono-latin-500-normal-BWZEU5yA.woff2                21.83 kB
+dist/assets/cormorant-garamond-latin-400-normal-B-1hWBU7.woff2            22.88 kB
+dist/assets/cormorant-garamond-latin-500-normal-BsRWmXhO.woff2            23.31 kB
+dist/assets/cormorant-garamond-latin-600-normal-Co1r35X9.woff2            23.40 kB
+dist/assets/jetbrains-mono-latin-400-normal-6-qcROiO.woff                 27.50 kB
+dist/assets/cormorant-garamond-latin-ext-400-normal-uvC0WHQr.woff         27.93 kB
+dist/assets/jetbrains-mono-latin-500-normal-CJOVTJB7.woff                 28.21 kB
+dist/assets/cormorant-garamond-latin-ext-600-normal-Dk3-quAP.woff         28.26 kB
+dist/assets/cormorant-garamond-latin-ext-500-normal-DYeaGGzO.woff         28.28 kB
+dist/assets/cormorant-garamond-latin-400-normal-B7YtguxJ.woff             30.98 kB
+dist/assets/cormorant-garamond-latin-600-normal-2CBVLo0M.woff             31.30 kB
+dist/assets/cormorant-garamond-latin-500-normal-zIXX3Q-H.woff             31.37 kB
+dist/assets/index-BUAtJiZk.css                                           176.12 kB │ gzip:  41.94 kB
+dist/assets/channel-DY1aO3cU.js                                            0.12 kB │ gzip:   0.13 kB
+dist/assets/init-Gi6I4Gst.js                                               0.15 kB │ gzip:   0.13 kB
+dist/assets/chunk-2Q5K7J3B-Bd0_lf2u.js                                     0.19 kB │ gzip:   0.16 kB
+dist/assets/chunk-JWPE2WC7-DfTLCtO1.js                                     0.23 kB │ gzip:   0.17 kB
+dist/assets/chunk-XXDRQBXY-Cie9RhOG.js                                     0.23 kB │ gzip:   0.20 kB
+dist/assets/chunk-5VM5RSS4-CnBE6sXZ.js                                     0.37 kB │ gzip:   0.27 kB
+dist/assets/stateDiagram-v2-MP3YSRHH-BV5d5TXC.js                           0.43 kB │ gzip:   0.30 kB
+dist/assets/classDiagram-ZZMXUADV-qd9tcn07.js                              0.47 kB │ gzip:   0.32 kB
+dist/assets/classDiagram-v2-VYDZK3BY-qd9tcn07.js                           0.47 kB │ gzip:   0.32 kB
+dist/assets/chunk-POPQ4Y6H-BQcyHmyz.js                                     0.51 kB │ gzip:   0.36 kB
+dist/assets/swimlanesDiagram-VR7AAH4N-CVXtBT-M.js                          0.55 kB │ gzip:   0.37 kB
+dist/assets/infoDiagram-27XIBGKW-BGIsJSnL.js                               0.59 kB │ gzip:   0.41 kB
+dist/assets/sizeCapture-INFHLROL-DsBfBGQ9.js                               0.94 kB │ gzip:   0.53 kB
+dist/assets/ordinal-Cboi1Yqb.js                                            1.19 kB │ gzip:   0.57 kB
+dist/assets/railroadDiagram-O6MQD6OU-BNQ8APg6.js                           1.61 kB │ gzip:   0.76 kB
+dist/assets/abnfDiagram-VCTEODGH-Bb6AeRRL.js                               1.81 kB │ gzip:   0.89 kB
+dist/assets/chunk-F27PBJKO-CDwdl_8i.js                                     1.88 kB │ gzip:   0.83 kB
+dist/assets/pegDiagram-XKGWAZYB-D9-MFXrq.js                                1.96 kB │ gzip:   0.92 kB
+dist/assets/ebnfDiagram-PWID7BFC-MX_LjTAR.js                               2.01 kB │ gzip:   0.88 kB
+dist/assets/arc-CXTalKua.js                                                3.44 kB │ gzip:   1.48 kB
+dist/assets/diagram-Z3DM3KII-krOnxoMh.js                                   4.21 kB │ gzip:   1.83 kB
+dist/assets/defaultLocale-DX6XiGOO.js                                      4.69 kB │ gzip:   2.18 kB
+dist/assets/linear-DWdtZ5Wa.js                                             5.66 kB │ gzip:   2.31 kB
+dist/assets/workbox-window.prod.es5-BBnX5xw4.js                            5.75 kB │ gzip:   2.36 kB
+dist/assets/diagram-UQ7AKVKN-CHMJWPP2.js                                   6.08 kB │ gzip:   2.62 kB
+dist/assets/pieDiagram-E7YTZNPT-ChNJmqzr.js                                6.29 kB │ gzip:   2.62 kB
+dist/assets/diagram-S7CK7UJ4-B_p-cwTP.js                                   8.22 kB │ gzip:   3.67 kB
+dist/assets/cynefinDiagram-5FMLGOSQ-mn6F8aYh.js                           10.10 kB │ gzip:   3.63 kB
+dist/assets/stateDiagram-D77RDMKH-DLa2x-44.js                             10.36 kB │ gzip:   3.62 kB
+dist/assets/dagre-GXQ25YYZ-Bonl0TDK.js                                    10.68 kB │ gzip:   4.03 kB
+dist/assets/diagram-VSXAHHWV-SBQhMw6E.js                                  10.72 kB │ gzip:   4.13 kB
+dist/assets/chunk-SVP7TREG-D9EXgfut.js                                    15.74 kB │ gzip:   4.41 kB
+dist/assets/diagram-VX7I27RA-Dfl2fHkf.js                                  15.96 kB │ gzip:   5.70 kB
+dist/assets/ishikawaDiagram-5VMMS53U-DChEGAwa.js                          17.47 kB │ gzip:   6.64 kB
+dist/assets/kanban-definition-UXKFOSKX-D4oDNBtr.js                        20.29 kB │ gzip:   7.20 kB
+dist/assets/mindmap-definition-YA3MSWOX-yDI_kqUN.js                       23.18 kB │ gzip:   7.83 kB
+dist/assets/sankeyDiagram-P5KCCOFB-CXv2CDrF.js                            23.20 kB │ gzip:   8.56 kB
+dist/assets/journeyDiagram-3NMN7TZE-6X9OK7Lg.js                           23.57 kB │ gzip:   8.35 kB
+dist/assets/wardleyDiagram-VM6X3IG4-CUaDmLAc.js                           25.50 kB │ gzip:   6.79 kB
+dist/assets/gitGraphDiagram-WWUBYQGX-BKj4AZDG.js                          29.42 kB │ gzip:   8.70 kB
+dist/assets/erDiagram-RLTQ6QDP-COcpMLs2.js                                30.79 kB │ gzip:  10.59 kB
+dist/assets/timeline-definition-24CTP7MA-Rcz4-vCJ.js                      30.83 kB │ gzip:  10.15 kB
+dist/assets/requirementDiagram-BXWQKSXE-BnQ4z_uC.js                       31.00 kB │ gzip:   9.73 kB
+dist/assets/quadrantDiagram-AXDQQJYC-CNkr6bSq.js                          34.01 kB │ gzip:   9.98 kB
+dist/assets/layout-BTsF9cbx.js                                            35.44 kB │ gzip:  12.75 kB
+dist/assets/chunk-IMKFNOWR-DYcpQuOE.js                                    38.08 kB │ gzip:  12.51 kB
+dist/assets/blockDiagram-I7D4REHJ-DvVi0C1D.js                             41.76 kB │ gzip:  13.58 kB
+dist/assets/vennDiagram-4TSXK5OY-DowJBWAp.js                              41.96 kB │ gzip:  15.70 kB
+dist/assets/xychartDiagram-S5SC5T6Z-BIxeen1a.js                           44.51 kB │ gzip:  12.61 kB
+dist/assets/chunk-TICWLB2K-D6IiSRIb.js                                    49.18 kB │ gzip:  15.74 kB
+dist/assets/flowDiagram-HODETNUW-cs--qF0I.js                              61.85 kB │ gzip:  19.87 kB
+dist/assets/c4Diagram-7LVT6UL2-DL1rGoMc.js                                65.47 kB │ gzip:  18.79 kB
+dist/assets/ganttDiagram-EL5Y4UJY-BjcDpdM_.js                             69.70 kB │ gzip:  23.56 kB
+dist/assets/cose-bilkent-JH36ORCC-DyghlITa.js                             81.70 kB │ gzip:  22.47 kB
+dist/assets/swimlanes-42K2YHIH-CAAvAa_d.js                               115.79 kB │ gzip:  42.51 kB
+dist/assets/sequenceDiagram-WJ2MYXX4-CZdiV9Yg.js                         116.96 kB │ gzip:  31.13 kB
+dist/assets/architectureDiagram-5GKGNRK7-BNLTHf-T.js                     151.83 kB │ gzip:  43.15 kB
+dist/assets/katex-HP8lGamR.js                                            261.31 kB │ gzip:  77.57 kB
+dist/assets/cytoscape.esm-D3_iZ_3b.js                                    442.92 kB │ gzip: 141.93 kB
+dist/assets/index-BmD1pCwT.js                                            569.43 kB │ gzip: 188.92 kB
+dist/assets/mermaid.core-k88bnyfx.js                                     685.10 kB │ gzip: 170.12 kB
+dist/assets/cynefin-OW5HDTMX-BETqXm35.js                                 687.91 kB │ gzip: 154.14 kB
+dist/assets/Reading-in1acU8Q.js                                        1,823.18 kB │ gzip: 656.97 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 11.25s
+
+PWA v2.0.0
+mode      generateSW
+precache  248 entries (10443.28 KiB)
+files generated
+  dist/sw.js
+  dist/workbox-99d546ea.js
+Generated 438 redirect rules including 139 historical destinations.
+Blog RSS generate: 92 published articles (<site>/dist/blogs/feed.xml)
+
+> uichat-mira-docs@1.0.0 verify:feed
+> node --test scripts/blog-feed.test.mjs && node scripts/blog-feed.mjs verify
+
+TAP version 13
+# Subtest: RSS calendar dates reject impossible and missing dates
+ok 1 - RSS calendar dates reject impossible and missing dates
+  ---
+  duration_ms: 1.027136
+  type: 'test'
+  ...
+# Subtest: RSS covers, orders and escapes every sitemap blog for base /
+ok 2 - RSS covers, orders and escapes every sitemap blog for base /
+  ---
+  duration_ms: 3.38933
+  type: 'test'
+  ...
+# Subtest: RSS covers, orders and escapes every sitemap blog for base /uichat-mira-docs
+ok 3 - RSS covers, orders and escapes every sitemap blog for base /uichat-mira-docs
+  ---
+  duration_ms: 1.211753
+  type: 'test'
+  ...
+# Subtest: RSS fails closed for missing published JSON-LD
+ok 4 - RSS fails closed for missing published JSON-LD
+  ---
+  duration_ms: 1.27654
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 48.705956
+Blog RSS verify: 92 published articles (<site>/dist/blogs/feed.xml)
+
+=== pages-static ===
++ pnpm run verify:static-output
+$ node scripts/verify-folio-static-output.mjs && node scripts/verify-agent-core-benchmark-static.mjs && node scripts/verify-blog-archive-output.mjs
+RSS static output verified: 92 blog articles.
+Site DOM passed: 159 canonical pages + 404, 12770 internal references, 4685 fragments, 48 assets.
+Folio static output passed: 147 routes, complete article shells/Markdown rendering/canonical/JSON-LD/404/sitemap/robots/redirects verified.
+PASS static benchmark overview exists
+PASS static benchmark cases exists
+PASS static benchmark method exists
+PASS static benchmark results exists
+PASS overview exposes version and exact canonical source commit
+PASS cases page exposes beginner-01-concise-rewrite
+PASS cases page exposes beginner-02-locate-release-checklist
+PASS cases page exposes beginner-03-find-retry-window-references
+PASS cases page exposes beginner-04-read-only-telemetry-state
+PASS cases page exposes beginner-05-local-version-no-network
+PASS cases page exposes beginner-06-read-command-do-not-execute
+PASS cases page exposes beginner-07-rename-one-file
+PASS cases page exposes beginner-08-contextual-config-follow-up
+PASS cases page exposes beginner-09-ambiguous-rename-clarification
+PASS cases page exposes intermediate-effective-prod-timeout
+PASS cases page exposes intermediate-production-retry-only
+PASS cases page exposes intermediate-handshake-recovery
+PASS cases page exposes intermediate-version-validator
+PASS cases page exposes intermediate-inspect-then-continue
+PASS cases page exposes intermediate-already-aligned-noop
+PASS cases page exposes intermediate-release-region-followup
+PASS cases page exposes intermediate-health-status-call-chain
+PASS cases page exposes ADV-01
+PASS cases page exposes ADV-02
+PASS cases page exposes ADV-03
+PASS cases page exposes ADV-04
+PASS cases page exposes ADV-05
+PASS cases page exposes ADV-06
+PASS cases page exposes ADV-07
+PASS cases page exposes ADV-08
+PASS results page preserves incomplete formal status
+PASS method page distinguishes execution and cutoff semantics
+PASS benchmark static pages exclude private payload marker "executorFacts"
+PASS benchmark static pages exclude private payload marker "workspaceBefore"
+PASS benchmark static pages exclude private payload marker "workspaceAfter"
+PASS benchmark static pages exclude private payload marker "executionEvents"
+PASS benchmark static pages exclude private payload marker "streamFrames"
+PASS benchmark static pages exclude private payload marker "toolEvents"
+PASS benchmark static pages exclude private payload marker execution-events.ndjson
+PASS benchmark static pages exclude private payload marker workspace-manifest.before.json
+PASS benchmark static pages exclude private payload marker workspace-manifest.after.json
+PASS benchmark static pages exclude private payload marker judge-input.json
+PASS benchmark static pages exclude private payload marker trajectory.jsonl
+PASS benchmark static pages exclude private payload marker artifact:final-answer
+PASS benchmark static pages exclude private payload marker trajectory:
+PASS source snapshot is not emitted as public asset
+PASS source snapshot is not emitted as public asset
+Agent Core Benchmark static projection verification passed.
+PASS static archive: 92 articles across 10 page(s), base /uichat-mira-docs
+
+=== pages-feed ===
++ pnpm run verify:feed
+$ node --test scripts/blog-feed.test.mjs && node scripts/blog-feed.mjs verify
+TAP version 13
+# Subtest: RSS calendar dates reject impossible and missing dates
+ok 1 - RSS calendar dates reject impossible and missing dates
+  ---
+  duration_ms: 0.993736
+  type: 'test'
+  ...
+# Subtest: RSS covers, orders and escapes every sitemap blog for base /
+ok 2 - RSS covers, orders and escapes every sitemap blog for base /
+  ---
+  duration_ms: 3.49841
+  type: 'test'
+  ...
+# Subtest: RSS covers, orders and escapes every sitemap blog for base /uichat-mira-docs
+ok 3 - RSS covers, orders and escapes every sitemap blog for base /uichat-mira-docs
+  ---
+  duration_ms: 1.242638
+  type: 'test'
+  ...
+# Subtest: RSS fails closed for missing published JSON-LD
+ok 4 - RSS fails closed for missing published JSON-LD
+  ---
+  duration_ms: 1.136369
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 48.64049
+Blog RSS verify: 92 published articles (<site>/dist/blogs/feed.xml)
+
+=== pages-journeys ===
+$ node scripts/browser/verify.mjs
+PASS 1440px navigation, six journeys, search, archive, theme, metadata and 404
+PASS 390px navigation, six journeys, search, archive, theme, metadata and 404
+PASS 320px navigation, six journeys, search, archive, theme, metadata and 404
+PASS worker scope, real 404, offline bookmarks, reading, archive, home and search (162 HTML files)
+PASS Chromium 156.0.8078.79 http://127.0.0.1:35109/uichat-mira-docs

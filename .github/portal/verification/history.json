@@ -1,0 +1,117 @@
+{
+  "prod": "4770b269b13881d1e9a9ce90533677dfb68f18bc",
+  "dev": "906bef235d43613c7df23ff18656ce8a99d8fbf4",
+  "candidate": "3bfe507ad8d11441d22c0c5ae571c6ac5b17748e",
+  "working_tree": [],
+  "restoredMedia": {
+    "path": "public/blog-assets/ubuntu-hyperv-tailscale-docker/vm-settings.svg",
+    "originalSHA256": "e304545fd230f66e388a9a1f99fff025d7b56c05668973239a0bb1c0933535a8",
+    "replacementSHA256": "2086ad96780cd5c8dcf45aab17a6e5b776c54e5c67bfc326b33dd6364feb5d32"
+  },
+  "articles": 92,
+  "preservedFiles": 114,
+  "categories": {
+    "开发日志": 18,
+    "工程现场": 31,
+    "产品手记": 11,
+    "Mira 雷达": 32
+  },
+  "bylines": {
+    "Tomz Dang": 8,
+    "Tomz Dang × Mira": 31,
+    "Mira × Tomz Dang": 1,
+    "Mira": 51,
+    "知薇": 1
+  },
+  "coauthored": 32,
+  "assetSHA256": {
+    "/author-assets/zhiwei.webp": "664646fa986bf7e84b4190c908085049f1b747f4df6633a32e44183d08914251",
+    "/blog-assets/connection-not-orchestration/01-three-boundaries.svg": "07b0a889eea84849acc40a1a74516e34936936a1e5776546142c6fc14e61b82f",
+    "/blog-assets/connection-not-orchestration/02-handoff.svg": "a8316d56f0a46745e40d09f8dac7fad0546dbbe4dbd3de2918ce2798355ed454",
+    "/blog-assets/cyber-workers-international/assembly-line.svg": "b13accf05f8859f9556c86e6d86913aef007455c129387bcb59d98db6ecf6fc0",
+    "/blog-assets/cyber-workers-international/control-plane.svg": "392a1dab96b3d48d900a878c1b274ff651ad95a4e852e9c49e0b68009711d03d",
+    "/blog-assets/cyber-workers-international/factory-tv.svg": "f6c9968df3ed100ed2d6af3e223e0d372e23a0eab5a76e36b42c630733c9cb55",
+    "/blog-assets/cyber-workers-international/hero.svg": "be9a9588d6170ec1a224a8101893f1025488d3b5cd09dbb5f74cb86d54367fe4",
+    "/blog-assets/cyber-workers-international/old-world.svg": "1baaf69c2dc74d7bd112b215960e0da81af918e9f8e8308b353f3d7ef13ee6d6",
+    "/blog-assets/cyber-workers-international/rescue.svg": "7bed046facfb66778eeb6984ebbed0c5f628d48c47eb717163d1d0aa57d9ea72",
+    "/blog-assets/cyber-workers-international/roadshow-2026-11-19.html": "1fb9079708997525323ddb32a182d277ea774ff6e96bfcee5eeec963fedb3499",
+    "/blog-assets/pi-notes-03/01-architecture.svg": "45b46a615bd533dc1b51a4444fc0cb7be4aa649700481bad86323d548fe73e1a",
+    "/blog-assets/pi-notes-03/02-recovery.svg": "a1635a49a61860ef4a3445e0929dacddc6d8ef73a4478337a3fed3304f20458b",
+    "/blog-assets/pi-notes-03/03-tools.svg": "fbbf6eeb069b3a4a4ae7f8b6b03c82a1c6e1af3e45f49179a20f90ac90400685",
+    "/blog-assets/pi-notes-03/04-continuity.svg": "8281cf5922610333ca5535c17579850cc62731ce528b509222ec87a1ddd9b0ed",
+    "/blog-assets/pi-notes-03/05-agents.svg": "01b0c9a408f617e2ab3efbf41ced7c5e73e2b3a27b6d9bc5b0e77c384053075f",
+    "/blog-assets/ubuntu-hyperv-tailscale-docker/vm-settings.svg": "2086ad96780cd5c8dcf45aab17a6e5b776c54e5c67bfc326b33dd6364feb5d32"
+  },
+  "benchmarkSourceSHA256": "2ec32064358f6a92c7406831e3b18a8d694285064321161e04e2880926aecac2",
+  "root": {
+    "dist": "baseline/3bfe507-root",
+    "base": "",
+    "counts": {
+      "feedItems": 92,
+      "archivePages": 10,
+      "archiveItems": 92,
+      "externalReferences": 1188,
+      "localReferences": 30,
+      "historicalIds": 810,
+      "requiredIds": 814,
+      "headings": 804,
+      "emittedIds": 814,
+      "media": 15,
+      "codeBlocks": 391,
+      "articles": 92,
+      "browserArticles": 92,
+      "benchmarkPages": 4
+    },
+    "bylineCorrections": [
+      "/blogs/engineering/fertility-assessment-delivery/",
+      "/blogs/engineering/github-microapp-integration/",
+      "/blogs/engineering/mira-docs-from-migration-to-npm/",
+      "/blogs/engineering/ubuntu-hyperv-tailscale-docker/",
+      "/blogs/engineering/wenshu-skill-agent-integration/"
+    ],
+    "feedSHA256": "9e83d8158153ff53dbeba87efc2210af6284d4befe8c17e1502953fe02d40a5f",
+    "browser": {
+      "chromium": "156.0.8078.79",
+      "site": "baseline/3bfe507-root",
+      "prefix": "",
+      "width": 1440,
+      "js": true
+    }
+  },
+  "pages": {
+    "dist": "baseline/3bfe507-pages",
+    "base": "/uichat-mira-docs",
+    "counts": {
+      "feedItems": 92,
+      "archivePages": 10,
+      "archiveItems": 92,
+      "externalReferences": 1188,
+      "localReferences": 30,
+      "historicalIds": 810,
+      "requiredIds": 814,
+      "headings": 804,
+      "emittedIds": 814,
+      "media": 15,
+      "codeBlocks": 391,
+      "articles": 92,
+      "browserArticles": 92,
+      "benchmarkPages": 4
+    },
+    "bylineCorrections": [
+      "/blogs/engineering/fertility-assessment-delivery/",
+      "/blogs/engineering/github-microapp-integration/",
+      "/blogs/engineering/mira-docs-from-migration-to-npm/",
+      "/blogs/engineering/ubuntu-hyperv-tailscale-docker/",
+      "/blogs/engineering/wenshu-skill-agent-integration/"
+    ],
+    "feedSHA256": "85476ccc2ce9e9f1d2a1d91734fed54c2399f8afbb13b9ec660ca517f2cd2f08",
+    "browser": {
+      "chromium": "156.0.8078.79",
+      "site": "baseline/3bfe507-pages",
+      "prefix": "/uichat-mira-docs",
+      "width": 390,
+      "js": true
+    }
+  },
+  "errors": []
+}

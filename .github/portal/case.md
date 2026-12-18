@@ -1,0 +1,34 @@
+# 从侧栏里的一个 M，追到一份安装包
+
+2026-12-17 复核。以下是一条真实的历史产品链，案例中的账号属于 Mira Mobile。公共门户无需登录。
+
+## 案例时间线
+
+1. **提出 · 抽屉里的名字**　手机侧栏底部只有一个 M。登录后该显示谁？切换账号、设备授权被撤销后，旧名字必须立即消失。[Mobile #366](https://github.com/uichat-mira/mira-mobile/issues/366)
+2. **施工 · 沿用已有的账号页**　「牛马」接下任务，给侧栏接入已有的账号状态。点一下名字，就能回到账号页。[施工记录](https://github.com/uichat-mira/mira-mobile/actions/runs/45202772259)
+3. **验证 · 从头跑一次**　一个干净的运行环境还原了这份改动，检查通过，交付流程才开出草稿。[独立验证](https://github.com/uichat-mira/mira-mobile/actions/runs/45202772259/job/137795145815) · [PR #367](https://github.com/uichat-mira/mira-mobile/pull/367)
+4. **审查 · 谁在刷新界面？**　维护者发现，测试换了一个名字，又手动刷新了一次界面。可用户切换账号时，已经打开的侧栏会自己更新吗？[审查意见](https://github.com/uichat-mira/mira-mobile/pull/367#issuecomment-7117335761)
+5. **返工 · 让侧栏一直开着**　维护者在原分支重写测试。让同一个侧栏订阅真实的账号状态，依次切换用户、撤销设备授权、退出，检查旧名字是否消失。[补测](https://github.com/uichat-mira/mira-mobile/pull/367#issuecomment-7118106668) · [再次验证](https://github.com/uichat-mira/mira-mobile/actions/runs/45297241626)
+6. **决定 · 还有哪些事得在手机上看？**　AI 审查员提醒，窄屏长名字的截断、触摸区域和读屏表现还缺实机证据。维护者将代码合入开发分支，留下真机检查。[AI 审查意见](https://github.com/uichat-mira/mira-mobile/pull/367#issuecomment-7118113614) · [维护者决定](https://github.com/uichat-mira/mira-mobile/issues/366#issuecomment-7118154098)
+7. **交付 · 追到安装包**　这次改动可以在 Android v0.5.2 的源码里找到。正式版提供了签名安装包和校验文件，侧栏的真机体验仍单独验收。[版本源码](https://github.com/uichat-mira/mira-mobile/blob/v0.5.2/src/session/CustomDrawer.tsx#L90-L91) · [发布流水线](https://github.com/uichat-mira/mira-mobile/actions/runs/46577099400) · [v0.5.2 下载](https://github.com/uichat-mira/mira-mobile/releases/tag/v0.5.2)
+
+## 原始证据和边界
+
+- 2026-11-23 UTC [首次候选记录](https://github.com/uichat-mira/mira-mobile/issues/366#issuecomment-7105480403) 指向 [Worker run 45202772259](https://github.com/uichat-mira/mira-mobile/actions/runs/45202772259)，OpenCode CLI 1.18.34 / opencode-go / deepseek-v4.1-flash，以 `42212e5941d29e354a5c4aea00ac4345c8104ecc` 为基准。成功捕获、干净验证、[交付 PR](https://github.com/uichat-mira/mira-mobile/actions/runs/45202772259/job/137796462023)，首提交 [d704da9](https://github.com/uichat-mira/mira-mobile/commit/d704da92bd0405802cfc8f08a01826a51f2f4d1e)。本例两轮自动返工均跳过，号脉 [trusted_reporter](https://github.com/uichat-mira/mira-mobile/actions/runs/45202772259/job/137796832335) 上报失败。可在观测说明中举这个例子，候选交付与遥测是两个不同结果。
+- 11 月 23 日 23:45 维护者发现测试缺口。11 月 24 日 00:26 [82ebdf4](https://github.com/uichat-mira/mira-mobile/commit/82ebdf497cc9d2673296437f8c11ce3cfac1c6b3) 改了测试。这个返工由维护者接手，并非 AI 审查员或自动修复触发。真实的是 Zustand Store 订阅及已挂载组件，外部账号网络仍隔离，导航有替身。维护者记录的 182 组／1519 项 Jest 属于补测版本，不能当真机验收。
+- 00:28 UTC [Mira AI Review](https://github.com/uichat-mira/mira-mobile/pull/367#issuecomment-7118113614) `HUMAN_CHECK_NEEDED` 绑定 82ebdf4，无高置信 P0–P2，且注明审查运行时拿不到原生关联任务。不能写成审查员已核准。00:29 [维护者复验](https://github.com/uichat-mira/mira-mobile/pull/367#issuecomment-7118115549)，00:29:54 由 dangjingtao 合入 [1a8e64c](https://github.com/uichat-mira/mira-mobile/commit/1a8e64cd2ef81688038228af64aa5aa576010024)。此时 Feature CI 已通过，[完整 PR CI](https://github.com/uichat-mira/mira-mobile/actions/runs/45297252533) 于 00:42 才完成，勿倒置顺序。#366 截至核查为 open。
+- [与 v0.5.2 对比](https://github.com/uichat-mira/mira-mobile/compare/1a8e64cd2ef81688038228af64aa5aa576010024...v0.5.2) 结果 ahead、behind_by=0，核对[标签代码](https://github.com/uichat-mira/mira-mobile/blob/v0.5.2/src/session/CustomDrawer.tsx#L482)和[回归用例](https://github.com/uichat-mira/mira-mobile/blob/v0.5.2/src/session/CustomDrawer.test.tsx#L306)。后续 [#443](https://github.com/uichat-mira/mira-mobile/pull/443) dev → test、[#445](https://github.com/uichat-mira/mira-mobile/pull/445) test → prod，12 月 1 日 [46577099400](https://github.com/uichat-mira/mira-mobile/actions/runs/46577099400) 对应 `af0420e12b9681e87d845f34a2f0eda03ef67889`，签名 APK、production release、Mira Gate 通过。Android Maestro 关键冒烟跳过，无正式 IPA。v0.5.1 已有该合并提交的祖先关系，勿称 v0.5.2 为首次引入。
+
+## 组织的工程角色与入口
+
+- [牛马 · Mira External Worker](https://github.com/uichat-mira/.github/blob/main/docs/engineering/external-worker-lifecycle.md)　按已授权 Issue 在隔离分支施工，保留候选，让独立环境还原并检验，交付草稿 PR。[共享工作流](https://github.com/uichat-mira/.github/blob/main/.github/workflows/mira-external-worker.yml) 对允许返工的验证结果最多安排[两轮修复](https://github.com/uichat-mira/.github/blob/main/docs/engineering/external-worker-repair.md)，超出边界交维护者。发布和收卡另需授权。
+- [审查员 · AI Review](https://github.com/uichat-mira/.github/blob/main/ai-review/POLICY.md)　围绕本次改动，给出缺陷线索、验证办法和还缺的证据。只读、建议性，由维护者核查和决策。不同仓库接入方式不同，Desktop dev 现用 OpenCode Review，官网仍有 Mira Organization AI Review。
+- [中央厂务室 · Control Room](https://control.mira.tomz.io/)　从仓库和运行环境汇集构建、版本、部署与服务信号。可从[关注事项](https://control.mira.tomz.io/attention)回看具体 PR 和执行证据。[源码](https://github.com/uichat-mira/control-room)保留公开只读数据边界，官网只提供链接。
+- [号脉 · How Am I](https://github.com/uichat-mira/how-am-i)　从独立上报任务接收有限的执行阶段和脱敏失败信号，按运行编号辅助排查。对外有[健康检查](https://how-am-i.dangjingtao.workers.dev/health)，不提供公众日志查询。真实[失败路径](https://github.com/uichat-mira/how-am-i/issues/2#issuecomment-6965421806)验证过上报与检索，不能由此声称每次工作均可观测。与本例中成功交付、上报失败相互印证。
+- [烤派 · Cloud Pi](https://github.com/uichat-mira/cloud-pi)　面向研究与协作的云端智能体实验，有运行中的部署记录。[Web 入口](https://pi.6260381.xyz/)需 Mira ID 登录。已有[联网研究实测](https://github.com/uichat-mira/cloud-pi/blob/dev/docs/evidence/agt-028/README.md)、[飞书私聊与授权群 @ 往返](https://github.com/uichat-mira/cloud-pi/blob/dev/docs/engineering/agt-029-live-evidence.md)和 [Web 读图记录](https://github.com/uichat-mira/cloud-pi/issues/133#issuecomment-7697267366)。Oh My Mira! 是未来云端常驻、可跨渠道并嵌入 IM 与第三方应用的个人智能体，分开介绍。
+- 12 月 16 日 [Cloud Pi 实例部署证据](https://github.com/uichat-mira/cloud-pi/issues/137#issuecomment-7755978476) 指向开发提交 `15da95be47eaa76d9fdece0fbb0a49c1710c42fd`。勿按 11 月 5 日的 prod HEAD 推断线上未部署。[同期说明](https://github.com/uichat-mira/cloud-pi/issues/138#issuecomment-7755979462)记录当时观澜未启用。不能承诺任意渠道均已可用，微信扫码真机仍缺证据。12 月 17 日 UTC 对中央厂务室首页与 /attention、号脉健康入口、烤派根页的独立只读 GET 均为 HTTP 200，烤派网页标题为“烤派 Mira Cloud Pi”。无登录与账号操作。
+- 采用的组织规则包括 [AGENTS.md](https://github.com/uichat-mira/.github/blob/main/AGENTS.md)、[事实归属](https://github.com/uichat-mira/.github/blob/main/docs/governance/source-of-truth.md)、[分层验证](https://github.com/uichat-mira/.github/blob/main/docs/engineering/testing-standard.md)、[分支晋级](https://github.com/uichat-mira/.github/blob/main/docs/engineering/environment-model.md)。站内延伸可选 /blogs/engineering/mira-external-worker-engineering-system/、/blogs/engineering/github-worker-death-autopsy/。
+
+## 其他任务中的自动返工
+
+主案例的返工是维护者接手补测。独立的 [Mobile #369 的候选记录](https://github.com/uichat-mira/mira-mobile/issues/369#issuecomment-7118420750) 明确为 repair round 1。[Run 45297184487](https://github.com/uichat-mira/mira-mobile/actions/runs/45297184487) 的[第一轮修复](https://github.com/uichat-mira/mira-mobile/actions/runs/45297184487/job/138126577757)、[复验](https://github.com/uichat-mira/mira-mobile/actions/runs/45297184487/job/138128478968)、交付成功，第二轮跳过。自动返工后仍有[维护者修正](https://github.com/uichat-mira/mira-mobile/pull/370#issuecomment-7118964398)和[审查员意见](https://github.com/uichat-mira/mira-mobile/pull/370#issuecomment-7118981515)。这是另一条任务，勿把这次运行挪到 #366 的时间轴上。

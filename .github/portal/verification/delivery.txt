@@ -1,0 +1,52 @@
+Candidate 3bfe507ad8d11441d22c0c5ae571c6ac5b17748e
+
+=== release-markers ===
+root PASS home and guide markers from production workflow. No production stamp.
+pages PASS home and guide markers from production workflow. No production stamp.
+PASS No change to publishing workflows or branch policy
+
+=== preview ===
+200 / 18734 7245f8e8e181f005 愿技术的进步，成为人的自由。 · UIChat Mira
+200 /mira/ 19095 7dbf01e249bf20f2 Mira · 一个 Mira，多种形态 · UIChat Mira
+200 /guide/about/mobile/ 15786 5634f309dcf0ecd0 Mira Mobile · UIChat Mira
+200 /ecosystem/ 16438 e39a0c8ad6ffc6e2 开放生态 · UIChat Mira
+200 /engineering/ 24267 e9a28f00fa604a34 工程体系 · UIChat Mira
+200 /create/ 15869 a0bd18e634d5ecd6 创造 · UIChat Mira
+200 /about/ 16690 bc7a5183a9fad9df 关于我们 · UIChat Mira
+200 /blogs/ 34813 6f610f5bc0aa2d96 博客 · UIChat Mira
+200 /blogs/archive/page/2/ 10722 62a0d7a17969b5c8 全部文章 · 第 2 页 · UIChat Mira
+200 /guide/configuration/model-settings/ 38079 f57c33eecf1c700b 模型设置 · UIChat Mira
+200 /design-md/视觉/product-design-system/ 47940 ff484987408793f2 产品设计系统 · UIChat Mira
+200 /blogs/feed.xml 54537 9e83d8158153ff53 application/xml
+200 /images/portal/studio-720.webp 110288 9347c06487d20bcb image/webp
+200 /sw.js 23024 11ef04589bab6ec1 application/javascript; charset=UTF-8
+200 /sitemap.xml 13003 7c55fc7f3c44a2cb application/xml
+200 /robots.txt 65 0d1e20463543cc04 text/plain; charset=UTF-8
+404 /missing-preview/ 6920 da76491d2e8c3367 页面不存在 · UIChat Mira
+All responses match the candidate byte for byte.
+
+=== external ===
+Same-site absolute links resolve in both builds 4
+12 download targets verified against 2026-12-17T19:24:36.814554+00:00
+3bfe507-root 159 1204 2772 Counter({'a.href': 2306, 'img.src': 307, 'link.href.me': 159})
+3bfe507-pages 159 1204 2772 Counter({'a.href': 2306, 'img.src': 307, 'link.href.me': 159})
+JSON-LD Counter({('sameAs', 'https://github.com/uichat-mira'): 205, ('url', 'https://tomz.io/'): 1})
+historical 1188 added 28
+aggregate 1204 1191 98 Counter({'ok': 1176, 'http-404': 23, 'redirect': 2, 'http-503': 1, 'anchor': 1, 'http-403': 1})
+method Counter({'github-index': 499, 'http': 412, 'git': 144, 'raw': 120, 'github-commit': 1})
+known 1022 182 3
+identity 159 1 {'ok': 1} {'http': 1}
+image 307 2 {'ok': 2} {'http': 2}
+chrome 795 5 {'ok': 5} {'http': 4, 'raw': 1}
+portal 67 59 {'ok': 59} {'http': 48, 'raw': 9, 'git': 2}
+guide 133 90 {'ok': 90} {'http': 57, 'git': 24, 'raw': 9}
+api 95 83 {'ok': 83} {'http': 2, 'git': 81}
+blog 1188 991 {'ok': 963, 'http-404': 23, 'http-503': 1, 'redirect': 2, 'anchor': 1, 'http-403': 1} {'http': 366, 'raw': 85, 'github-index': 499, 'git': 41}
+supplement 28 27 {'ok': 27} {'http': 4, 'raw': 22, 'github-commit': 1}
+new 691 182 {'ok': 182} {'http': 53, 'raw': 26, 'github-commit': 1, 'git': 102}
+priority 1630 242 {'ok': 242} {'http': 98, 'raw': 40, 'github-commit': 1, 'git': 103}
+all 2772 1204 {'ok': 1176, 'http-404': 23, 'http-503': 1, 'redirect': 2, 'anchor': 1, 'http-403': 1} {'http': 440, 'raw': 120, 'github-commit': 1, 'github-index': 499, 'git': 144}
+archive rows 21 archive issues 18 direct relocations 41
+size 446367 hash fbe65f646c5006204d7a23d3a37bc1f5e1090f595ce6dfb5b9dd6ee32d844735
+report 43 lines 1204 links 182 new 28 legacy issues
+Report /workspace/audit/external-links.md. Inventory external-links.json, .json.gz and .tsv. HTTP evidence is replayed offline.

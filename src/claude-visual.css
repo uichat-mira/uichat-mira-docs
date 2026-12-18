@@ -1,6 +1,9 @@
 
   .claude-visual{
     /* ================= 颜色代币 Color tokens（取自第三方 DESIGN.md 分析）================= */
+    /* Keep the palette swatches faithful to the reference. Deepen the
+       backgrounds of the live samples with small white text. */
+    --sample-action:      #a84f35;
     --primary:            #cc785c;
     --primary-active:     #a9583e;
     --primary-disabled:   #e6dfd8;
@@ -63,59 +66,21 @@
   .claude-visual :focus-visible{ outline:2px solid var(--primary); outline-offset:2px; }
   .claude-visual code{ font-family:var(--font-mono); font-size:.85em; background:var(--surface-card); padding:2px 6px; border-radius:4px; }
 
-  /* ---------- 页面骨架：左侧文档导航 + 主内容 ---------- */
-  .claude-visual .shell{ display:grid; grid-template-columns:260px 1fr; min-height:100vh; }
-@media (max-width:900px){ .claude-visual .shell{ grid-template-columns:1fr; } .claude-visual .docnav{ display:none; } }
-
 /* The source HTML is split across Markdown files; do not repeat the source page dividers at joins. */
-.claude-visual .band{ border-bottom:0; }
 .claude-visual + .claude-visual .band{ padding-top:var(--sp-lg); }
 .markdown .claude-visual h2{ border-top:0; padding-top:0; }
 
-  .claude-visual .docnav{
-    position:sticky; top:0; height:100vh; overflow-y:auto;
-    border-right:1px solid var(--hairline);
-    padding:var(--sp-lg) var(--sp-md);
-    background:var(--surface-soft);
-  }
-  .claude-visual .docnav .brand{
-    display:flex; align-items:center; gap:8px;
-    font-family:var(--font-sans); font-weight:700; font-size:15px;
-    margin-bottom:var(--sp-lg);
-  }
-  .claude-visual .docnav .mark{
-    width:20px; height:20px; border-radius:50%;
-    background:var(--primary); position:relative; flex:none;
-  }
-  .claude-visual .docnav .mark::after{
-    content:""; position:absolute; inset:6px;
-    background:var(--surface-soft); border-radius:2px; transform:rotate(45deg);
-  }
-  .claude-visual .docnav h5{
-    font-size:11px; text-transform:uppercase; letter-spacing:.08em;
-    color:var(--muted); margin:var(--sp-md) 0 8px;
-  }
-  .claude-visual .docnav ul{ list-style:none; margin:0 0 var(--sp-sm); padding:0; }
-  .claude-visual .docnav a{
-    display:block; padding:5px 8px; border-radius:6px;
-    font-size:13.5px; text-decoration:none; color:var(--body-c);
-  }
-  .claude-visual .docnav a:hover{ background:var(--surface-card); color:var(--ink); }
-
-  .claude-visual main{ padding:0; }
   .claude-visual .band{ padding:var(--sp-section) var(--sp-xl); border-bottom:1px solid var(--hairline); }
-  .claude-visual .band.tight{ padding-top:var(--sp-lg); padding-bottom:var(--sp-lg); }
   @media (max-width:700px){ .claude-visual .band{ padding:var(--sp-xl) var(--sp-md); } }
   .claude-visual .band-inner{ max-width:1040px; margin:0 auto; }
 
   .claude-visual .eyebrow{
     display:inline-flex; align-items:center; gap:8px;
     font-family:var(--font-mono); font-size:11px; letter-spacing:.08em; text-transform:uppercase;
-    color:var(--primary-active); background:rgba(204,120,92,.1);
+    color:#91452e; background:rgba(204,120,92,.1);
     padding:4px 12px; border-radius:var(--rounded-pill); margin-bottom:var(--sp-sm);
   }
-  .claude-visual h1,.claude-visual h2,.claude-visual h3,.claude-visual h4{ font-family:var(--font-display); font-weight:500; margin:0 0 var(--sp-sm); letter-spacing:-.01em; }
-  .claude-visual h1{ font-size:clamp(40px,6vw,72px); line-height:1.02; letter-spacing:-.02em; }
+  .claude-visual h2,.claude-visual h3,.claude-visual h4{ font-family:var(--font-display); font-weight:500; margin:0 0 var(--sp-sm); letter-spacing:-.01em; }
   .claude-visual .hero-title{ font-size:48px; line-height:1.04; }
   @media (max-width:700px){ .claude-visual .hero-title{ font-size:clamp(36px,11vw,48px); } }
   .claude-visual h2{ font-size:clamp(30px,4vw,44px); line-height:1.1; }
@@ -151,9 +116,10 @@
     text-decoration:none; cursor:pointer; border:1px solid transparent;
     transition:background-color .15s ease, transform .1s ease;
   }
-  .claude-visual .btn:active{ transform:translateY(1px); }
-  .claude-visual .btn-primary{ background:var(--primary); color:var(--on-primary); }
-  .claude-visual .btn-primary:hover{ background:var(--primary-active); }
+  .claude-visual a:not([href]){ cursor:default; }
+  .claude-visual .btn[href]:active{ transform:translateY(1px); }
+  .claude-visual .btn-primary{ background:var(--sample-action); color:var(--on-primary); }
+  .claude-visual .btn-primary:hover{ background:#91452e; }
   .claude-visual .btn-primary.is-disabled{ background:var(--primary-disabled); color:var(--muted-soft); cursor:not-allowed; }
   .claude-visual .btn-secondary{ background:var(--canvas); color:var(--ink); border-color:var(--hairline); }
   .claude-visual .btn-secondary:hover{ border-color:var(--primary); }
@@ -177,11 +143,11 @@
   .claude-visual .badge-coral{
     display:inline-flex; align-items:center;
     font-family:var(--font-mono); font-size:12px; font-weight:500; letter-spacing:1.5px; text-transform:uppercase;
-    background:var(--primary); color:var(--on-primary);
+    background:var(--sample-action); color:var(--on-primary);
     padding:4px 12px; border-radius:var(--rounded-pill);
   }
   .claude-visual .tab-row{ display:flex; gap:6px; flex-wrap:wrap; }
-  .claude-visual .tab{ padding:8px 14px; border-radius:var(--rounded-md); font-size:13px; font-weight:500; color:var(--muted); cursor:pointer; }
+  .claude-visual .tab{ padding:8px 14px; border-radius:var(--rounded-md); font-size:13px; font-weight:500; color:var(--body-c); }
   .claude-visual .tab.active{ background:var(--surface-card); color:var(--ink); }
 
   /* ---------- 输入框 ---------- */
@@ -208,8 +174,7 @@
   .claude-visual .swatch-meta{ padding:10px 12px; }
   .claude-visual .swatch-meta .name{ font-size:13.5px; font-weight:600; }
   .claude-visual .swatch-meta .hex{ font-family:var(--font-mono); font-size:12px; color:var(--muted); }
-  .claude-visual .swatch-meta .role{ font-size:11.5px; color:var(--muted-soft); margin-top:2px; }
-  .claude-visual .palette-group h4{ margin-top:var(--sp-lg); }
+  .claude-visual .swatch-meta .role{ font-size:11.5px; color:var(--muted); margin-top:2px; }
 
   /* ---------- 字体展示 ---------- */
   .claude-visual .type-row{
@@ -218,7 +183,7 @@
   }
   .claude-visual .type-row:last-child{ border-bottom:none; }
   .claude-visual .type-sample{ font-family:var(--font-display); font-weight:400; }
-  .claude-visual .type-label{ font-family:var(--font-mono); font-size:12px; color:var(--muted); white-space:nowrap; }
+  .claude-visual .type-label{ font-family:var(--font-mono); font-size:12px; color:var(--muted); overflow-wrap:anywhere; }
   .claude-visual .type-sample-sans{ font-family:var(--font-sans); }
 
   /* ---------- 顶部导航示例 top-nav ---------- */
@@ -258,6 +223,7 @@
   .claude-visual .feature-list{ list-style:none; margin:0 0 var(--sp-lg); padding:0; font-size:14px; }
   .claude-visual .feature-list li{ display:flex; gap:8px; padding:6px 0; }
   .claude-visual .feature-list li::before{ content:"✓"; color:var(--primary); font-weight:700; }
+  .claude-visual .pricing-card.featured .feature-list li{ color:var(--on-dark); }
   .claude-visual .pricing-card.featured .feature-list li::before{ color:var(--accent-amber); }
   .claude-visual .pricing-card .btn{ margin-top:auto; }
 
@@ -275,9 +241,9 @@
 
   /* ---------- CTA 板块 ---------- */
   .claude-visual .cta-band{ border-radius:var(--rounded-lg); padding:64px var(--sp-lg); text-align:center; }
-  .claude-visual .cta-band-coral{ background:var(--primary); color:#fff; }
+  .claude-visual .cta-band-coral{ background:var(--sample-action); color:#fff; }
   .claude-visual .cta-band-coral h2{ color:#fff; font-size:32px; }
-  .claude-visual .cta-band-coral p{ color:rgba(255,255,255,.85); margin-left:auto; margin-right:auto; }
+  .claude-visual .cta-band-coral p{ color:#fff; margin-left:auto; margin-right:auto; }
   .claude-visual .cta-band-dark{ background:var(--surface-dark); color:var(--on-dark); }
   .claude-visual .cta-band-dark h2{ color:var(--on-dark); font-size:32px; }
   .claude-visual .cta-band-dark p{ color:var(--on-dark-soft); margin-left:auto; margin-right:auto; }
@@ -325,6 +291,6 @@
   }
 
   .claude-visual .disclaimer{
-    font-size:12.5px; color:var(--muted-soft); border-top:1px solid var(--hairline);
+    font-size:12.5px; color:var(--muted); border-top:1px solid var(--hairline);
     padding-top:var(--sp-md); margin-top:var(--sp-lg);
   }

@@ -1,6 +1,6 @@
 ---
 title: 对话工作区
-description: 正确使用 Thread、普通对话、知识库问答、Agent、附件、编辑重跑与媒体扩展，并了解当前数据边界。
+description: 在 Mira Desktop 选择普通对话或 Agent，处理附件和审批。了解编辑、停止、删除会保留哪些内容。
 group: 产品能力
 order: 7
 ---
@@ -9,298 +9,147 @@ order: 7
 
 ## 文档范围
 
-Mira 的对话工作区不只是一段消息列表。一个 Thread 会保存当前对话的角色、知识库、Agent 模式、工作空间、上下文摘要和媒体设置，并根据这些配置选择不同的后端执行路径。
+想改写一句话，选「兼容 Chat」。想让 Mira 读项目文件、调用工具，选 Agent。**新对话默认打开 Agent**。如果只想试一下模型能否回复，请先切到「兼容 Chat」，输入「请只回复 OK」。
 
-当前完整对象链：
-
-```text
-Workspace
-→ Thread
-→ Message / Attachment
-→ Role / Summary Context
-→ Normal Chat | RAG Chat | Agent Chat
-→ Assistant Message
-→ Optional TTS / Image
-```
+本文同时说明 [Desktop 正式版 v0.107.1 和开发版](/guide/status/current)。知识库、附件和任务恢复在两个版本中的行为不同。
 
 ## 新建对话
 
-点击新建对话后，Mira 先进入 Welcome Draft。
+点击新建后，欢迎页先保留草稿。通常首次发送才会建立对话记录（Thread）。提前绑定工作空间也会建立记录。返回旧对话时，先看输入区保留的模式和角色。
 
-此时：
+选择文件工作空间前，建议先建一个只放测试文件的目录。例如，放入一份 `README.md`，把目录绑定到对话，让 Agent「只读 README.md，列出安装步骤和依据，不修改文件」。检查工具记录里的路径和实际内容。
 
-```text
-可以输入内容和选择附件
-但数据库里还没有空 Thread
-```
-
-只有第一次真实发送时，Mira 才创建 Thread。这避免只打开欢迎页就产生空历史记录。
+- 选了目录，本次运行从该目录工作。运行开始后切换目录，已开始的任务仍用原目录。
+- 未选目录，Agent 使用本对话的私有目录。`Mira BASE` 是一个可选的共享工作空间。
+- 开发版聊天区右侧的标签页用来查看内容。打开标签页不会自动授予 Agent 读取文件或操作网页的权限。
 
 ## Thread 保存什么
 
-一个 Thread 当前可以保存：
-
-| 配置 | 当前作用 |
+| 项目 | 对后续消息的影响 |
 | --- | --- |
-| 标题 | 历史列表显示；首轮成功后可自动生成 |
-| Workspace | Agent 和 Tool 的默认文件执行环境 |
-| Knowledge Base | 普通模式下进入 RAG；Agent 模式下提供检索能力 |
-| Role | 注入角色设定和部分生成参数 |
-| Agent | 切换到 AgentRun 执行 |
-| Context Summary | 作为本轮不可见的上下文摘要 |
-| TTS | 回答成功后生成音频 |
-| Image | 符合条件时回答成功后生成图片 |
+| 标题、归档状态 | 决定怎样从列表找到这段对话 |
+| 工作空间、角色、模式 | 决定文件起点、角色设定和执行路径 |
+| 上下文摘要 | 每轮随请求提供，可自行修改 |
+| 语音和图片 | 满足条件后触发额外的媒体生成 |
+| 开发版努力程度、审批阈值 | 可以覆盖账号默认值，见[工具与审批](/guide/configuration/tools) |
 
-Thread 中还存在 `modelName` 字段，但当前默认 Chat 仍按全局主模型 `llm` 角色解析 Provider 和模型。不要把 Thread 中显示的模型名理解为可靠的独立模型绑定。
+对话显示的模型名可能是旧值。正式版使用全局语言模型配置，开发版输入区的模型选择会修改共享的主模型绑定，影响随后使用它的其他对话。详见[模型设置](/guide/configuration/model-settings)。
 
 ## 三种对话路径
 
 ### 普通对话
 
-条件：未启用 Agent，也没有进入知识库问答。
-
-```text
-User Message
-→ Role / Summary Context
-→ 全局主模型
-→ Assistant Message
-```
-
-普通对话当前不会自动调用 Harness Tool，也不经过 Main Planner。
-
-适合：
-
-- 普通知识问答；
-- 写作和改写；
-- 不需要工具或知识库的对话。
+点击输入区的 Agent，切到「兼容 Chat」。没有知识库分流时，模型直接回答，适合写作、改写和讨论。若要验证是否能调用工具，请另开 Agent 对话。
 
 ### 知识库问答
 
-条件：
+**仅适用于正式版 v0.107.1 的原知识库。** 在「兼容 Chat」中选定已有资料的知识库，输入明确的文字问题，核对答案所列来源。只上传图片或文件可能转入普通对话。空知识库不会提供文档依据。
 
-- Thread 已绑定 Knowledge Base；
-- Agent 未启用；
-- 当前输入中可以提取文本问题。
-
-```text
-User Question
-→ 当前 Knowledge Base
-→ Retrieval / Rerank / Generate
-→ Answer + Sources
-```
-
-知识库为空时，Mira 返回固定拒答，不会假装已经检索到资料。
-
-只有图片或文件、没有文本问题时，当前请求可能无法进入 RAG，而退回普通对话。需要知识库检索时，请同时写出明确的问题。
+开发版中，仍绑定原知识库的旧对话只供阅读。请另开新对话，按[知识库与知屿](/guide/product/knowledge)了解资料管理方式。不要假定旧索引已经迁移，或新资料会自动加入每次请求。
 
 ### Agent 对话
 
-启用 Agent 后：
-
-```text
-User Goal
-→ AgentRun
-→ Planner / Retrieval / Tool / SubAgent
-→ Evidence / Approval / Finalization
-→ Assistant Delivery
-```
-
-Agent Thread 必须绑定 Workspace。没有手工选择时，Mira 会使用默认 `Mira BASE` 工作空间。
-
-Knowledge Base 在 Agent 模式下不再走独立 RAG 页面路径，而作为 Agent 可使用的检索输入。
-
-Agent 的审批和恢复语义见：[Agent 当前运行真相](/api/architecture/agent)。
+发送具体目标，说明允许读写的范围。正式版默认使用 Pi Loop，绑定的原知识库可用于检索。开发版使用 Pi Durable，可在运行记录中核对步骤、工具结果和[待审批操作](/api/architecture/harness)。看到审批请求时，先确认路径、参数和外部影响再决定。详见 [Agent 运行机制](/api/architecture/agent)。
 
 ## Role 与上下文摘要
 
 ### Role
 
-绑定 Role 后，Mira 会把角色描述、人设、世界观、场景、示例、表达风格和约束作为不可见 system context 注入。
-
-Role 不等于单独绑定一套 Provider 或模型。
-
-当前还有一处路径差异：Role 的 Prompt 会进入普通、RAG 和 Agent 三条路径；但 Role 的 Temperature、Top P、Max Tokens 等数值参数当前只明确传入普通和 Agent 的持久化路径，独立 RAG 路径没有接收这组覆盖参数。
+选中[角色](/guide/product/roles-microapps)后，后续请求会带上角色设定。需要固定风格时，可以在角色里写一条能观察的要求，例如「先写一句结论，再列两条理由」。选择角色后检查图片开关，以免无意中触发额外生成。
 
 ### Context Summary
 
-Thread 菜单可以：
+从对话菜单打开上下文摘要，可以请求生成摘要、手工修订、保存或清空。建议记下有效结论、尚待确认的事项和明确限制。保存后，摘要随请求发送，聊天列表里不会多出一条消息。
 
-- 自动生成当前摘要；
-- 手工编辑；
-- 保存；
-- 清空。
-
-摘要每轮作为不可见上下文注入，不会显示成聊天消息。
-
-当前不会按 Token 阈值自动持续更新。旧摘要可能落后于后续对话，重要线程需要人工重新生成或修订。
+后面改变了需求，记得更新摘要。开发版 Pi Durable 在长任务中可以自动压缩执行上下文，这项操作不会改写你保存的摘要。
 
 ## Message 与时间线
 
-Message 当前包含：
-
-```text
-text
-image
-file
-data
-metadata
-```
-
-`data` 用于 Execution Node 等结构化运行信息。
+消息可包含文字、图片、文件和结构化活动记录。**编辑和重新生成会改写当前对话的后半段。** 要比较两个版本，请先另存原文。
 
 ### 编辑消息
 
-编辑一条旧 User Message 后，Mira 会删除它后面的旧消息，再生成新的回答。
+编辑并重新发送较早的问题，会从这里重新生成回答，替换原答案和后续消息。
 
 ### 重新生成
 
-重新生成某条 Assistant Message 时，Mira 会保留对应 User Message，删除旧 Assistant 及其后续内容，再运行一次。
-
-当前真实语义是：
-
-```text
-改写当前时间线
-```
-
-不是保存多个可切换的对话分支。旧版本删除后不能从当前 UI 恢复。
+重新生成某条回答时，会沿用对应的问题，替换该回答及其后续内容。之前工具已经写出的文件、提交到外部服务的请求仍可能有效。重跑前先查结果，避免重复操作。
 
 ## 附件
 
-当前限制：
+上传接口每次接收一个文件，单个上限 **8 MiB**。常见格式包括 PNG、JPEG、WebP、GIF、纯文本、Markdown、CSV、部分代码文件，以及 PDF、DOCX、PPTX、XLSX。非图片文件先由本地文档读取器验证。
 
-```text
-一次一个文件
-最大 8 MB
-```
+| 需要做什么 | 建议操作 |
+| --- | --- |
+| 询问一份文档 | 在「兼容 Chat」的同一条消息中放入文件和问题。历史附件不会每轮重新全文读取 |
+| 让 Agent 操作文件 | 正式版会将受支持的文件放入执行目录。开发版 Pi Durable 暂不接受文档附件，建议将文件放到已绑定的目录，用相对路径指明文件 |
+| 分析截图 | 选支持图片输入的模型，上传已遮盖敏感信息的图片，询问一处能核对的细节 |
 
-支持：
-
-- PNG、JPG、WebP、GIF；
-- TXT、Markdown、CSV、JSON、YAML；
-- 常见代码、配置和日志；
-- PDF、DOCX、PPTX、XLSX。
-
-非图片文件会在上传时先验证能否被本地文档 Reader 解析。
-
-发送时，Mira 只会重新读取本轮最新 User Message 中的文件全文。历史消息中的旧文件不会在每一轮自动重新注入全部内容。
-
-图片能否被模型理解，仍取决于当前具体模型是否支持图片输入。上传成功不能证明模型具备视觉能力。
+开发版切到 Agent 后，旧消息里的文档附件也可能使本次请求无法开始。此时请在**新对话**中绑定同一目录，再说明任务和文件位置。
 
 ## 发送、失败与停止
 
 ### 发送开始
 
-界面会先显示乐观的 User Message 和流式 Assistant 占位；backend 随后先保存 User Message，再调用模型、RAG 或 Agent。
+界面先显示问题和回答占位。开发版 Agent 会先检查主模型、附件和会话状态，检查未通过时可能还没有保存本轮问题。
 
 ### 成功
 
-只有收到正常完成且非空的回答时，Assistant Message 才写入历史。
+普通对话正常结束并返回非空正文时，回答才写入历史。对于 Agent，请同时看任务最终状态和实际文件或工具回执。
 
 ### 失败
 
-普通对话或 RAG 流式失败时，错误 Assistant 可能只存在当前界面内存中。刷新后可能只剩已经保存的 User Message。
-
-Agent 的详细错误还可能保存在 AgentRun 和 Execution Trace 中。
+普通对话中出现的错误提示在刷新后可能消失，历史里可能只留下问题。开发版 Agent 断流后会尝试重新连接原任务。长时间没有更新时，重新打开对话检查运行状态，再决定要不要重试。
 
 ### 停止
 
-点击停止会：
-
-- 中断桌面端当前 HTTP 流；
-- 移除本地流式 Assistant；
-- 重新读取已保存的 Thread。
-
-它不保证远端模型、RAG、Agent 或 Tool 已经真正停止。当前没有统一的 backend cancellation contract。
-
-User Message 通常已经先保存，因此停止后仍会留在历史中。
+停止会中断本地接收。开发版已经关联运行编号的 Agent 还会请求取消对应任务。关闭页面、断网或停止接收都不能保证外部操作已撤销。先确认任务状态，再检查目标文件或外部服务。
 
 ## TTS 与图片生成
 
-TTS 和 Image 开关不是主模型的多模态能力开关，而是回答成功后的额外媒体任务。
+这两项会向[各自配置的服务](/api/architecture/microapps)提供回答文本，可能产生额外费用。处理私密内容前，请检查开关和服务来源。
 
 ### TTS
 
-```text
-Assistant Text
-→ TTS Runtime
-→ Audio Media
-```
+开启语音后，回答成功时可请求合成音频。需要配置可用的语音服务和音色。
 
 ### Image
 
-自动图片生成当前要求：
-
-```text
-Image Enabled
-+ 已绑定 Role
-+ 未绑定 Knowledge Base
-```
-
-Assistant 文本会作为图片 Prompt。图片失败不会撤销已经成功的文字回答。
+启用图片生成、选定角色且未绑定原知识库时，系统可用回答文本生成图片。图片生成失败时仍可阅读原回答。
 
 ## Thread 管理
 
 ### Archive
 
-归档会把 Thread 从活动列表移入 Archived 状态，不删除消息。
+归档会把对话移出活动列表，保留历史消息。只想整理列表时优先用归档。
 
 ### Delete Thread
 
-永久删除 Thread 会删除消息和系统生成的 ChatMedia。部分附件文件当前仍可能残留，见下方边界。
+永久删除会话会清理消息、生成的媒体和该会话的私有 Agent 目录。**先把私有目录中的成果另存到要保留的位置。**
 
 ### Delete Workspace
 
-默认 `Mira BASE` 不能删除。
-
-删除其他 Workspace 时，当前实现会硬删除所有绑定该 Workspace 的活动 Thread。它不是单纯解除项目目录绑定，操作前必须确认历史对话是否需要保留。
+默认 `Mira BASE` 受保护。删除其他工作空间会一并删除仍绑定它的活动对话，已归档对话会解除绑定。要保留对话，先备份内容并更换绑定或归档。
 
 ## 重要数据风险
 
-> **当前不要在仍有重要绑定对话时删除非默认 Knowledge Base。**
-
-当前数据库外键使用：
-
-```text
-Thread.knowledgeBaseId
-ON DELETE CASCADE
-```
-
-因此删除 Knowledge Base 会：
-
-```text
-删除 Knowledge Base
-→ 删除所有绑定 Thread
-→ 删除这些 Thread 的 Messages
-```
-
-这是已确认的高严重度实现缺陷，不是目标产品合同。在 Runtime 修复为解除绑定并保留历史之前，应先手工把重要 Thread 切换到无知识库或其他知识库，并备份关键内容。
+**正式版 v0.107.1 删除非默认原知识库会级联删除绑定对话和消息，已归档的对话也有风险。** 先另存重要内容，解除或更改相关对话的知识库绑定，确认没有要保留的绑定后再删除。
 
 ## 当前附件清理边界
 
-附件 storage 当前还不是完整的自动垃圾回收系统：
+上传后未发送、从输入区移除的文件，以及部分图片附件都可能留在本地。删除对话无法保证所有上传副本都被清除。请保留原件，上传前先处理敏感信息。
 
-- 上传成功但没有发送，或在 Composer 中移除，文件可能残留；
-- 普通图片附件删除时可能没有走文件清理；
-- 当前没有统一引用计数和周期 GC。
-
-不要把聊天附件目录当作长期文件库。
+开发版 Pi Durable 另存[任务执行记录](/api/architecture/chat-runtime/#thread-2)。不能仅凭对话从列表消失，就认定执行记录和外部服务中已经收到的资料也已清除。
 
 ## 验证清单
 
-- [ ] 当前 Thread 绑定了正确 Role、Knowledge Base 和 Workspace；
-- [ ] 普通、RAG 或 Agent 模式与当前目标一致；
-- [ ] RAG 回答显示了真实 Sources；
-- [ ] Agent 的 waiting 状态来自 AgentRun；
-- [ ] 编辑或重新生成前接受后续历史会被删除；
-- [ ] Stop 后检查 Thread 中实际留下了什么；
-- [ ] 删除 Workspace 或 Knowledge Base 前已备份重要对话；
-- [ ] 图片和文件能力已通过具体模型真实验证。
+- 切回对话，确认模式、角色和工作空间与目标一致。
+- 检索问题核对来源，工具任务核对执行记录和实际产物。
+- 断流或停止后先查原任务状态，避免重复提交。
+- 编辑、重跑或删除前，备份会被覆盖的对话和文件。
 
 ## 相关文档
 
 - [Chat 与 UChat Runtime](/api/architecture/chat-runtime)
-- [模型设置](/guide/configuration/model-settings)
-- [知识库与 RAG](/guide/product/knowledge)
-- [Agent 当前运行真相](/api/architecture/agent)
-- [Harness 与工具边界](/api/architecture/harness)
-- [MicroApps 与独立 Runtime](/api/architecture/microapps)
+- [工具与审批](/guide/configuration/tools)
+- [微应用与媒体服务](/guide/product/microapps)

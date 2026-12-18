@@ -1,6 +1,6 @@
 ---
 title: 证据优先原则
-description: Evidence、Artifact、完成判断和失败记录的统一要求。
+description: 通过一份发布说明的核对过程，区分支持回答的来源、实际操作的回执和可以验收的交付物。
 group: 产品哲学
 order: 6
 ---
@@ -9,146 +9,44 @@ order: 6
 
 ## 原则定义
 
-Mira 不把模型表述、计划状态或界面提示当作任务完成证据。
+请 Mira 核对一份发布说明时，最有用的回答会指出哪句话有误、依据在哪里、改动落在哪个文件里，以及哪些地方还没验证。这样下一位读者就可以重做这次检查。
 
-可用于支持结论的事实必须来自可追踪来源，并进入 AgentRun、Tool Invocation、检索记录、Evaluation Result 或 Artifact 等稳定结构。
+## 核对来源
 
-```text
-模型说“完成”
-!= 任务已经完成
-```
-
-## Evidence 来源
-
-| 来源 | 可证明的内容 | 不能单独证明的内容 |
+| 想确认什么 | 优先检查什么 | 还不能由此推断什么 |
 | --- | --- | --- |
-| 用户输入 | 用户目标、约束和已提供事实 | 外部状态已经改变 |
-| Retrieval Result | 找到了哪些文档片段及来源 | 片段中的要求已经被执行 |
-| Tool Result | 具体调用返回了什么 | 用户全局目标已经覆盖 |
-| SubAgent Result | 局部工作包的结果与未完成项 | Parent 任务整体完成 |
-| Artifact | 文件、图片、音频、报告等产物存在 | 产物内容一定正确 |
-| Evaluation Result | 在给定数据集和指标下的表现 | 所有真实场景均通过 |
-| Runtime Status | 某个服务或进程当前状态 | 未来持续可用 |
-| Documentation | 已核验合同与边界 | 未验证代码已经实现 |
-
-## Evidence 流程
-
-Agent 主线中的事实流为：
-
-```text
-Retrieve / Tool / Child Runtime
-→ Raw Observation
-→ Evidence Accumulation
-→ Main Planner Completion Check
-→ Frozen Finalization Packet
-→ Generate / Finalize
-```
-
-执行节点只返回事实和失败状态，不负责替用户宣布最终完成。
+| 某段资料说了什么 | 命中的文档、版本、片段和前后文 | 旧版本的引用仍适用于新版本 |
+| 某项功能能否使用 | 正式安装包、实际入口、所需账号和一次成功操作 | 开发分支的实现也已发布 |
+| 工具是否做了某件事 | 参数、回执和目标对象的变化 | 其他步骤也全部完成 |
+| 一个任务能否交付 | 逐项验收、测试范围、实际文件或发布记录 | 未验证的平台、环境和数据也能得到相同结果 |
 
 ## 两种判断
 
-### Evidence answerable
+### 能否回答问题
 
-当前证据是否足以支持某个回答或说明。
+假设你问「README 里的启动命令和项目定义一致吗？」读取同一提交的 README 与 `package.json` 就可以逐条比较。指出两处写法的差异时，附上文件位置即可复查。
 
-例如：
+### 是否完成任务
 
-- 已读取目标文件；
-- 已获得 API 返回；
-- 已找到相关文档；
-- 已记录失败原因。
+如果要求是「修正命令并验证能启动」，还要修改获准变更的文件、检查差异、运行命令并看到预期服务启动。缺少凭据或运行环境时，可以交付已完成的修改，同时列明未验证的部分。
 
-### Task completed
+开发版里，智能体返回完整回答时，运行可能显示为已完成。具体工作仍要按你的目标核对。[运行状态的含义](/api/architecture/agent/#终止语义)和用户的验收条件各自回答不同的问题。
 
-用户请求的所有必要目标是否已经完成。
+## 失败也要记录
 
-例如：
+写下受影响的步骤、错误信息和已经造成的变化。若远程请求超时，先通过接收方的记录确认请求有没有生效。若[知屿](/guide/product/knowledge/#开发版的知屿)提示来源已变化，重新检索，引用当前版本的原文。分享日志前移除密钥、标识符和私人内容。
 
-- 不只是找到文件，还完成了修改、验证和交付；
-- 不只是创建 PR，还确认检查通过并按要求合并；
-- 不只是生成 Artifact，还检查内容和格式符合要求。
+## 交付物怎么核对
 
-只有 Main Planner 或明确的确定性 Controller 可以根据全局目标判断完成。
-
-## 失败也是 Evidence
-
-以下结果不能被吞掉或改写成笼统成功：
-
-- 权限不足；
-- 等待审批；
-- 运行时未安装；
-- Provider 不可用；
-- 参数校验失败；
-- 超时或网络错误；
-- 结果为空；
-- Artifact 未生成；
-- Verification 不通过；
-- Child 返回 recoverable 或 terminal failure。
-
-失败记录至少应包含：
-
-```text
-operation / toolId
-input summary
-failure stage
-error code or message
-retryability
-user impact
-next allowed action
-```
-
-## Artifact 要求
-
-Artifact 是 Evidence 的一种，但还需要独立验证：
-
-1. 文件或资源真实存在；
-2. 路径或引用可访问；
-3. 类型和扩展名正确；
-4. 内容满足任务要求；
-5. 生成过程没有被失败状态覆盖；
-6. 用户获得明确的交付入口。
-
-只返回一个文件名或预期路径，不等于已经产生 Artifact。
+需要文稿时打开目标文件，需要程序时按说明运行，需要安装包时核对平台、版本、来源与发布者提供的校验值。引用已有评测结果要带上方法、样本和当时的版本。[历史 Benchmark](/guide/benchmark/)保留的是原评测条件下的结果。
 
 ## 文档中的证据规则
 
-公开文档必须区分：
-
-| 状态 | 说明 |
-| --- | --- |
-| Current | 已由当前代码、测试或重复验证支持 |
-| Partial | 已有部分实现，缺少完整入口、合同或验证 |
-| Experimental | 有真实代码或入口，但仍可能变化 |
-| Planned | 目标或设计，不代表已经实现 |
-| Historical | 仅用于解释过去，不回答当前行为 |
-
-文档中不得使用未来时态或设计目标冒充当前实现，也不得因为当前代码发生回归就静默修改 settled contract。
-
-## 完成声明要求
-
-最终回答或文档声明“完成”前，应确认：
-
-- 用户目标是否逐项覆盖；
-- 所有需要的 Tool / Runtime 是否真实执行；
-- 写操作是否回读验证；
-- Artifact 是否可访问；
-- 已知失败和未完成项是否明确说明；
-- Evidence 是否能支持最终表述。
-
-## 非目标
-
-证据优先不意味着：
-
-- 所有内部推理都向用户公开；
-- 每个简单回答都需要复杂 Trace；
-- Tool Result 永远可信且无需验证；
-- 生成了日志就自动满足审计；
-- 文档可以替代真实运行验收。
+正式版操作对照发布标签、可下载的文件和实际使用路径。开发中的功能标明分支与核验日期。规划要单独说明。博客保留当时的观察和署名，判断今天的行为请再查[实现快照](/guide/status/current/)。
 
 ## 相关文档
 
-- [Agent 当前运行真相](/api/architecture/agent)
-- [Harness 与工具边界](/api/architecture/harness)
-- [知识库与评测](/guide/product/knowledge)
-- [当前实现快照](/guide/status/current)
+- [从问题提出到交付的案例](/engineering/#case)
+- [Agent 策略](/api/architecture/agent-strategy/)
+- [评测工作台](/guide/product/evaluation/)
+- [知识检索与引用](/api/architecture/knowledge-rag/)

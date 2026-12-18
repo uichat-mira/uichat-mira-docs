@@ -1,0 +1,52 @@
+{
+  "content": "本展览每周一闭馆。",
+  "question": "展览周几闭馆？",
+  "title": "展览须知.md",
+  "states": [
+    {
+      "mode": "hybrid",
+      "embeddingRequired": true,
+      "gen": 0,
+      "source": "本展览每周一闭馆。",
+      "range": {
+        "startOffset": 0,
+        "endOffset": 9
+      },
+      "version": 1
+    },
+    {
+      "mode": "vector",
+      "embeddingRequired": true,
+      "gen": 0,
+      "source": "本展览每周一闭馆。",
+      "range": {
+        "startOffset": 0,
+        "endOffset": 9
+      },
+      "version": 1
+    },
+    {
+      "mode": "lexical",
+      "embeddingRequired": false,
+      "gen": 0,
+      "source": "本展览每周一闭馆。",
+      "range": {
+        "startOffset": 0,
+        "endOffset": 9
+      },
+      "version": 1
+    }
+  ],
+  "lexicalReopenNoProvider": true,
+  "tools": [
+    "atlas_list",
+    "atlas_search",
+    "atlas_read"
+  ],
+  "mcpText": "本展览每周一闭馆。",
+  "stale": "SOURCE_CHANGED",
+  "fresh": {
+    "version": 2,
+    "text": "本展览每周二闭馆。"
+  }
+}

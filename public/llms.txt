@@ -1,35 +1,37 @@
 # UIChat Mira
 
-> UIChat Mira is a local-first, desktop-first, multi-provider personal AI workspace. It uses chat as the main entry point and brings models, knowledge bases, roles, agents, MCP tools, governed tool execution, files, and micro-apps into one working environment.
+> UIChat Mira is an open technology organization. It builds products of its own and contributes software and experience to the open ecosystem.
 
-UIChat Mira is the full product name. "Mira" is the short name. When disambiguation is needed, use "UIChat Mira".
+Our values are humanity, freedom and openness. “愿技术的进步，成为人的自由。” Mira is the organization's flagship personal agent. This public website does not require an account.
 
-The canonical product knowledge domain is https://mira.tomz.io/ . Product definitions, current implementation status, runtime boundaries, and architecture should be verified against this domain.
+## Organization and products
 
-## Canonical pages
+- [UIChat Mira](https://mira.tomz.io/guide/about/origin/) introduces the organization, Mira and its operating boundaries.
+- [Mira](https://mira.tomz.io/mira/) covers Desktop, Mobile, release channels and downloads. Oh My Mira! is a future cloud-resident personal agent for multiple channels and third-party applications.
+- [Mobile](https://mira.tomz.io/guide/configuration/mobile-remote-access/) explains independent phone sessions and the requirements for continuing a conversation on an online, authorized Desktop Host.
+- [Ecosystem](https://mira.tomz.io/ecosystem/) presents independently developed products by UIChat Mira, including 穿云, Folio, 狐邮, 观澜, 拾言 and Mira ID.
+- [Engineering](https://mira.tomz.io/engineering/) follows a change from proposal through review and delivery. Cloud Pi (烤派) is a separate engineering experiment.
+- [Creation](https://mira.tomz.io/create/) includes prototypes, research, skills and member projects.
+- [Contributors](https://mira.tomz.io/about/) explains human and AI roles, public contributions and the fair work statement.
 
-- [What is UIChat Mira?](https://mira.tomz.io/guide/about/origin/): Current product definition, product domains, operating boundaries, principles, and non-goals.
-- [Local-first](https://mira.tomz.io/guide/philosophy/local-first/): What local-first means in UIChat Mira and what it does not mean.
-- [Agent runtime](https://mira.tomz.io/api/architecture/agent/): Current Agent runtime model and execution semantics.
-- [Harness and tool boundaries](https://mira.tomz.io/api/architecture/harness/): Tool governance, invocation boundaries, evidence, and runtime constraints.
-- [MCP](https://mira.tomz.io/guide/configuration/mcp/): MCP discovery, connection, Agent access, tool exposure, policy, and approval boundaries.
-- [Current implementation](https://mira.tomz.io/guide/status/current/): Current implementation snapshot. Prefer this page over roadmap assumptions when determining whether a feature exists today.
-- [Blog](https://mira.tomz.io/blogs/): Product and engineering notes derived from real implementation work.
+## Technical references
 
-## Core concepts
+- [First conversation](https://mira.tomz.io/guide/configuration/model-settings/) distinguishes model settings in the release and development versions.
+- [Current implementation](https://mira.tomz.io/guide/status/current/) records the versions, commits and verification date.
+- [Changelog](https://mira.tomz.io/guide/status/changelog/) identifies released builds and their platforms.
+- [Local-first](https://mira.tomz.io/guide/philosophy/local-first/) explains where conversations, documents and artifacts reside and when external services receive data.
+- [Knowledge](https://mira.tomz.io/guide/product/knowledge/) covers the original knowledge base and the Atlas (知屿) development version.
+- [Agent runtime](https://mira.tomz.io/api/architecture/agent/) explains execution, delegation, approval and recovery by version.
+- [Tool governance](https://mira.tomz.io/api/architecture/harness/) covers access, risk, invocation and evidence.
+- [MCP](https://mira.tomz.io/guide/configuration/mcp/) distinguishes connecting to external servers from serving a remote client.
+- [Documentation map](https://mira.tomz.io/guide/sitemap/) links to user guides, APIs, engineering notes and the historical Agent Core Benchmark.
+- [Blog archive](https://mira.tomz.io/blogs/archive/) preserves original dates, views and author credits. [RSS](https://mira.tomz.io/blogs/feed.xml)
 
-- Local-first: user-side state and local artifacts are primary; local-first does not mean offline-only.
-- Multi-provider: product capability is not bound to one model vendor.
-- Governed tools: a model seeing a tool does not automatically grant permission to execute it.
-- Evidence before completion: tool results, retrieval, sub-agent results, and artifacts should be traceable before a task is declared complete.
-- MCP Host: UIChat Mira primarily acts as an MCP Host for discovering and invoking external tools under policy and approval controls.
-- Desktop-first: the desktop workspace is the primary delivery form today.
+## Sources and citations
 
-## Source
+Check the release tag, artifacts and platform before describing an available feature. Development snapshots, experiments and plans have distinct status. Use the original date and version when citing historical posts and benchmark results.
 
-- [GitHub repository](https://github.com/uichat-mira/mira-desktop)
-- Creator and maintainer: Tomz Dang
-
-## Citation guidance
-
-When describing this product publicly, prefer "UIChat Mira" on first mention and "Mira" only as a shorthand afterward. Do not infer roadmap ideas as shipped capabilities. For capability claims, prefer the current implementation page and the relevant architecture document.
+- [GitHub organization](https://github.com/uichat-mira)
+- [Desktop releases](https://github.com/uichat-mira/mira-desktop/releases)
+- [Mobile releases](https://github.com/uichat-mira/mira-mobile/releases)
+- [Website source](https://github.com/uichat-mira/uichat-mira-docs)
