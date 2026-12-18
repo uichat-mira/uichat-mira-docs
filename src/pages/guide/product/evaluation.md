@@ -1,6 +1,6 @@
 ---
 title: 评测工作台
-description: 从 Knowledge Base 生成或上传评测包，校验 Dataset，运行检索或 RAG 评测，并正确解释结果。
+description: 使用 Desktop v0.107.1 的评测包检查知识库检索和生成质量，区分旧评测、开发版知屿与 Agent Core Benchmark。
 group: 产品能力
 order: 9
 ---
@@ -9,382 +9,138 @@ order: 9
 
 ## 文档范围
 
-本页说明如何完成一次当前 Mira Evaluation 闭环：
+**本页适用于 [Desktop v0.107.1 正式版](https://github.com/uichat-mira/mira-desktop/releases/tag/v0.107.1)的原知识库。** [12 月 17 日的开发快照](/guide/status/current)已移除旧评测页面和对应后端路由。开发版请在[知屿](/guide/product/knowledge#开发版的知屿)验证检索，不要把旧评测包当作知屿数据导入。
 
-```text
-准备 Knowledge Base 与模型
-→ 生成或上传 Evaluation ZIP
-→ 检查 Dataset 校验
-→ 启动 Run
-→ 查看 Sample / Sources / Logs
-→ 导出 Markdown 报告
-```
-
-Evaluation 用于定位检索、生成和稳定性问题。它不自动证明专业结论正确，也不是上线 Gate。
+要查智能体完成工程任务的历史结果，请看 [Mira Agent Core Benchmark](/guide/benchmark)。这里关注的是另一件事，例如换过资料分段参数后，原来答得对的问题是否还能找对出处。
 
 ## 前置条件
 
-开始前至少需要：
+先在[原知识库](/guide/product/knowledge)导入资料，确认目标文档索引为 `ready` 且已启用。用测试问题检查主模型和向量模型。要自动出题时，另配[评测模型](/guide/configuration/model-settings#评测模型)，需要重排时再检查排序模型。
 
-- 一个存在且包含 `ready + enabled` 文档的 Knowledge Base；
-- 可用的 Embedding 模型；
-- 可用的主模型 `llm`；
-- 需要自动生成评测包时，额外配置 `evaluation` 模型；
-- 需要 Rerank 时，配置可用 Rerank 模型。
-
-当前 `evaluation` 模型只用于生成评测样本：
-
-```text
-Knowledge Base Chunk
-→ question
-→ expectedAnswer
-→ tags
-```
-
-它不承担 Run 的 LLM Judge。Faithfulness、Relevance 和 Completeness 当前由本地词项重合启发式计算。
-
-模型配置见：[模型设置](/guide/configuration/model-settings)。
+评测模型会读取抽样的资料片段。若连接外部模型，先确认可以向其发送这些内容。评测模型负责生成样本，评分由本地算法完成。
 
 ## 产品入口
 
-进入：
-
-```text
-设置
-→ 评测中心
-```
-
-评测中心用于：
-
-- 查看历史 Run；
-- 搜索 Run、Dataset 或 Knowledge Base；
-- 查看详情；
-- 导出 Markdown；
-- 删除已结束 Run。
-
-点击“新建评测”进入工作台。
+依次打开「扩展 → 连接器 → 内部 → 知识库」，点击「评测中心 → 新建评测」。已有数据集可直接[上传评测包](#路径二上传评测包)。
 
 ## 完成标准
 
-一次评测不能只看“Run 已完成”。完整验收至少包括：
-
-```text
-Dataset 无 validation error
-→ Run 实际进入 running
-→ Sample Results 持续产生
-→ Sources 对应当前 Knowledge Base
-→ 失败样本已检查
-→ 指标按当前算法解释
-→ 报告可以导出
-```
-
-以下状态不能互相替代：
-
-```text
-ZIP 已生成
-!= Dataset 已通过校验
-
-Run completed
-!= 指标是标准学术实现
-
-分数较高
-!= 真实业务已经通过验收
-```
+一次可供比较的记录应包括资料版本、切分方式、模型、评测包和运行结果。打开具体样本，比对它的问题、返回来源和参考答案。即使运行成功，来源也可能漏掉关键段落。
 
 ## 路径一：生成评测包
 
-在新建评测页打开评测包生成器。
+在「新建评测」中点击「生成评测包」。
 
 ### 1. 选择 Knowledge Base
 
-目标 Knowledge Base 必须存在，并至少包含一个 `ready + enabled` 文档。
-
-生成器会根据当前 ready 文档和 Chunk 数显示可用范围。
+选择刚验证过的知识库。只有已启用且索引就绪的文档参与抽样。预计样本数比可用片段多时，先降低样本数。
 
 ### 2. 选择 Preset
 
-当前提供：
-
-| Preset | 用途 |
-| --- | --- |
-| Fast | 小样本快速冒烟 |
-| Balanced | 日常回归 |
-| Strict | 更大样本与 Repeat |
-
-Preset 只是参数起点，不是质量等级证明。
+第一次选「快速」，确认能生成、上传和运行。「均衡」和「严格」可用于扩大样本或重复测试，比较两次结果时应使用同一个包。
 
 ### 3. 检查参数
 
-主要参数：
-
-| 参数 | 作用 |
+| 自动生成参数 | 含义与范围 |
 | --- | --- |
-| Sample Count | 生成多少问题 |
-| Document Count | 从多少文档中抽样 |
-| Chunks per Document | 每份文档候选 Chunk 数 |
-| Mode | 只检索或检索 + 生成 |
-| topK | 初始召回数量 |
-| topN | 最终保留数量 |
-| Repeat | 每条样本重复次数 |
-| Concurrency | 同时处理的 Sample worker 数 |
-| Timeout | 每次 Attempt 的等待上限 |
-
-服务端当前会限制自动生成参数：
-
-- Sample Count：1–100；
-- Chunks per Document：1–20；
-- Concurrency：1–10；
-- Timeout：5–300 秒；
-- topK：1–50；
-- topN：1–20；
-- Repeat：1–10。
-
-当前 Strict preset 在界面中可能显示 600 秒，但服务端会把生成包中的 Timeout 限制为 300 秒。
+| 样本数、文档数 | 生成 1–100 条样本，按设定的文档数分批抽取。候选不足时会继续抽取同库的其他资料 |
+| 每篇片段数 | 每份文档抽取 1–20 个片段 |
+| topK、topN | 召回候选数 1–50，重排阶段保留数 1–20 |
+| Repeat、Concurrency | 每题重复 1–10 次，同时处理 1–10 条样本 |
+| Timeout | 每次尝试等待 5–300 秒。「严格」预设可显示 600 秒，生成器写入包时上限为 300 秒 |
 
 ### 4. 生成人工可审阅的 ZIP
 
-生成器会随机抽取文档和 Chunk，并调用 `evaluation` 模型生成 JSON 样本。
-
-生成成功证明模型返回了可解析且不重复的问题，但不能证明参考答案一定正确。运行前应人工检查 Sample 预览。
+点击「生成并下载」。生成器随机抽取片段，用评测模型生成问题和参考答案，附上来源文档名。如果只有部分资料允许发送给模型，请先把它们放在独立的知识库里。若去重后题量不足，请减少样本数或补充资料。下载后检查 `evalset.json`，尤其要核对数字、单位、否定词和同名文档。
 
 ### 5. 注意语料快照边界
 
-自动生成 ZIP 的 `documents/*` 只是同名占位文件，不包含真实知识库正文。
-
-```text
-Evaluation ZIP
-!= Frozen Knowledge Base Snapshot
-```
-
-同一个 ZIP 运行时仍查询当前本机 `knowledgeBaseId`。文档、Chunk、模型或 RAG Runtime 变化后，结果会变化。
+自动生成的 ZIP 中，`documents/` 下的同名文件只含占位文字。运行时按 `knowledgeBaseId` 查询本机资料。要复现实验，请另存原文件、分段参数和使用的模型配置，妥善保管可能含敏感内容的问题及答案。
 
 ## 路径二：上传评测包
 
-工作台当前只接受：
+每次上传一个不超过 100 MiB 的 `.zip` 文件。把 `manifest.json`、`evalset.json` 和含文件的 `documents/` 直接放在压缩包根层。生成的包也需要上传。
 
-```text
-一个 .zip 文件
-最大 100 MB
-```
-
-推荐结构：
-
-```text
-manifest.json
-evalset.json
-documents/*
-```
-
-Dataset 中至少需要：
-
-- 有效 `knowledgeBaseId`；
-- 至少一个 documents 条目；
-- 至少一条非空 question；
-- 无 validation error。
-
-详细格式见：[Evaluation Runtime 与指标语义](/api/architecture/evaluation-runtime)。
+例如，资料名是 `展览须知.md`，问题是「展览周几闭馆？」，请将正确文档名写入 `goldSources`，并把参考答案与原文核对。完整示例见[评测包格式](/api/architecture/evaluation-runtime#evaluation-package)。
 
 ## 校验结果
 
-当前校验包括：
-
-| 校验 | Error | Warning |
-| --- | --- | --- |
-| 包结构 | 缺少 manifest、documents 或有效 Sample | 无 |
-| Reference Answer | 无有效 Sample | 部分或全部缺失参考答案 |
-| Gold Sources | 无有效 Sample | 部分或全部缺失 Gold Source |
-| Knowledge Base | ID 缺失或当前实例不存在 | 无 |
-
-规则：
-
-```text
-存在 error
-→ 不能启动 Run
-
-只有 warning
-→ 可以运行，但部分指标解释能力下降
-```
-
-Gold Source 当前必须填写 RAG 返回的准确 `documentName`。系统只做 trim 和 lowercase 后的精确名称匹配，不做语义或模糊匹配。
+- 缺少清单、文档条目或有效问题，或者本机没有对应知识库时，请修正后重新上传。存在 `error` 时无法启动。
+- 缺少参考答案或标准来源可能只显示 `warning`。可以运行，但结果会缺少比较依据。
+- 标准来源按返回的 `documentName` 匹配，仅忽略大小写和首尾空白。请保留扩展名，避免用文件路径、文档 ID 或片段 ID 替代。
 
 ## Dataset 预览
 
-上传后可以查看：
-
-- Dataset 名和文件信息；
-- Knowledge Base；
-- mode / topK / topN / Repeat；
-- Document 和 Sample 数；
-- documents 清单；
-- 前四条 Sample；
-- 校验结果。
-
-预览不展示完整 Dataset，也不会读取 ZIP documents 正文作为运行语料。
+页面显示数据集、目标知识库、运行参数、文档列表和前四条样本。请在预览外检查完整题集，特别是来源名称和参考答案。
 
 ## 启动 Run
 
-点击运行后：
-
-```text
-Run queued
-→ Backend 进程内调度
-→ Run running
-→ Sample workers 执行
-→ completed 或 failed
-```
-
-工作台大约每 1.5 秒读取一次 Run 状态。
-
-`queued` 不是 durable job queue；Backend 重启后当前不会自动续跑。
+点击「开始评测」。等待状态从 `queued` 进入 `running`，再查看最终的 `completed` 或 `failed`。运行期间保持桌面端及本地模型服务可用。后台按当前进程调度，退出后不会自动续跑。
 
 ## 两种模式
 
 ### Retrieve
 
-目标是只检查 Sources 和检索指标。
-
-但当前底层仍执行完整 RAG Graph，包括 Generate，再丢弃 Answer。因此当前 Retrieve 模式可能产生额外 LLM 延迟和成本。
-
-在该模式中：
-
-```text
-Faithfulness = 0
-Relevance = 0
-Completeness = 0
-```
-
-这里的 0 表示“当前不评估”，不是生成质量为零。
+用来检查检索来源。此版底层仍执行完整 RAG 流程，会调用生成模型并产生耗时或费用，最后只保留来源。生成指标显示的 0 表示该模式没有评估回答。
 
 ### Retrieve + Generate
 
-执行检索、可选 Rerank 和回答生成，并计算当前生成启发式分数。
+同时检查来源和生成的回答。先判断是否找对段落，再检查模型能否根据这些段落准确回答。若资料里没有答案，应检查模型是否给出了没有依据的结论。
 
 ## 日志与进度
 
-日志中可以检查：
-
-- Dataset 加载与校验；
-- Run 创建和启动；
-- Worker、Sample 和 Repeat；
-- 命中、耗时和错误；
-- 最终汇总。
-
-Run 最多保存 200 条日志。进度条是基于已完成 Sample 数的估算，不是底层每个 RAG Node 的精确进度。
+工作台约每 1.5 秒读取一次状态，每次运行最多保留 200 条日志。请同时看最终状态、失败数和样本明细，单看末条「完成」日志可能漏掉失败的尝试。
 
 ## Sample 与 Repeat
 
-每条 Sample 可以重复执行多次。
-
-当前规则：
-
-- 成功 Attempt 的分数和耗时取平均；
-- 任一成功 Attempt 命中，Sample 的 hit 为 true；
-- 展示 Recall 更高、命中更好、耗时更低的最佳 Attempt；
-- 只要任一 Repeat 失败，Sample 最终状态就是 failed；
-- 任一 Sample failed，Run 最终状态就是 failed。
-
-因此：
-
-```text
-Run failed
-!= 所有 Sample 都失败
-```
-
-必须打开 Sample 详情和 failed count 一起判断。
+每道题的多次尝试按顺序执行。成功尝试的分数和耗时取平均，任一成功尝试命中就记为命中。页面优先展示召回率高、命中好、耗时低的一次。只要某次尝试失败，样本和整次运行都可能显示失败，其他成功结果仍值得查看。
 
 ## 当前指标怎么读
 
-| 指标 | 当前适合的解释 |
+| 指标 | 读数要点 |
 | --- | --- |
-| Hit@K | 至少命中一个 Gold documentName 的 Sample 比例 |
-| Recall@K | Gold documentName 的覆盖率 |
-| MRR | 当前历史近似值，不是真实首个正确来源排名倒数 |
-| Faithfulness | Answer 与 Retrieved Sources 的词项重合 |
-| Relevance | Answer 与 Question / Reference 的词项重合 |
-| Completeness | Reference tokens 在 Answer 中的覆盖 |
-| Source Hit Rate | 当前实质与 Hit@K 同义 |
-| Average Latency | Sample 总耗时，不是纯检索节点耗时 |
-| Failed Count | 最终 status=failed 的 Sample 数 |
+| Hit@K、Source Hit Rate | 两项都统计至少命中一个标准文档名的样本比例 |
+| Recall@K | 标准文档名被覆盖的比例，按名称去重 |
+| MRR | 历史近似值，没有使用首个命中所在的实际排名 |
+| Faithfulness | 回答与检索片段的词项重合程度 |
+| Relevance、Completeness | 回答对问题和参考答案中词项的覆盖 |
+| Average Latency | 样本耗时平均值，包括底层生成调用 |
+| Failed Count | 最终状态为失败的样本数 |
 
-当前没有 RAGAS、LLM Judge、人工评分、统计显著性或 Token / Cost 指标。
-
-完整算法见：[Evaluation Runtime 与指标语义](/api/architecture/evaluation-runtime)。
+例如，原文写「本展览每周一闭馆。」，参考答案是「每周一闭馆。」，模型回答「展览每周一闭馆。」。这三句话的意思一致，算法却把每句连续的汉字视为一个不同的词项。在本版里，来源可以命中，三个生成指标却全为 0。比较前请核对原文和[实际公式与缺失值处理](/api/architecture/evaluation-runtime)。
 
 ## 评测中心
 
-Run 结束后，评测中心支持：
-
-- 查看历史记录；
-- 客户端搜索；
-- 查看 Sample、Attempt、Sources 和日志；
-- 导出 Markdown；
-- 删除单条或批量删除。
-
-当前没有：
-
-- 分页；
-- Run Compare；
-- Baseline；
-- Retry；
-- Cancel / Pause / Resume；
-- Dataset 管理；
-- Release Gate。
-
-排队中或运行中的 Run 不能删除。
+在「评测中心」搜索运行记录，查看样本、每次尝试、来源与日志。可导出 Markdown 报告，或删除已结束的记录。排队和运行中的记录不能删除。
 
 ## Markdown 报告
 
-报告在桌面客户端根据当前 Run JSON 即时生成，可以包含：
-
-- 配置和校验；
-- 指标表；
-- Sample 与 Sources；
-- 日志；
-- 风险建议；
-- Mermaid 图和加权概览。
-
-加权概览只存在于当前前端报告代码，不保存在 Run，也不是服务端质量合同。旧 Run 以后重新导出时会使用届时最新的报告算法和文案。
+报告由桌面端按当时的代码生成，含指标、样本和来源等信息。加权概览只用于辅助阅读。为保留比较依据，建议把当次报告与所用评测包一起保存，分享前检查资料原文和个人信息。
 
 ## 常见问题
 
 ### Run 一直停在 queued 或 running
 
-Backend 如果在运行期间重启，当前记录会保持原状态，但不会重新排队或恢复。当前删除 API 又不允许删除这两种状态。
-
-这是已知生命周期缺口，不表示工作仍在后台继续。
+先确认本地后端是否重启过。重启后能看到原记录，任务不会续跑。保留原记录，确认服务恢复后再用同一评测包发起新运行。
 
 ### Timeout 后资源仍占用
 
-当前 Timeout 通过 `Promise.race` 返回失败，没有取消底层 RAG 或 Provider 请求。底层调用可能继续执行。
+工作台停止等待后，底层模型请求仍可能执行。先查服务日志和剩余额度，再决定是否重跑。
 
 ### 同一个 ZIP 两次分数不同
 
-可能原因：
-
-- Knowledge Base 内容变化；
-- Embedding、Rerank 或 LLM 变化；
-- RAG Runtime 变化；
-- 模型随机性；
-- 自动包最初没有冻结语料；
-- Repeat 和并发差异。
+核对当时的知识库文档、索引、模型、并发数和重复次数。生成本身也可能有随机性。
 
 ### MRR 与其他系统差很多
 
-Mira 当前 `mrr` 不是标准 rank MRR，不能与外部基准直接比较。
+这里的 MRR 由命中与召回率估算，请避免与按首个正确文档排名计算的外部值直接比较。
 
 ## 验证清单
 
-- [ ] Knowledge Base 当前存在且资料版本已记录；
-- [ ] Embedding 和 LLM 真实可用；
-- [ ] 自动 Sample 已人工预览；
-- [ ] Dataset 没有 validation error；
-- [ ] Gold Source 使用准确 documentName；
-- [ ] Run 实际产生 Sample Results；
-- [ ] failed Sample 已逐条检查；
-- [ ] Sources 与问题相关；
-- [ ] 指标按当前启发式解释；
-- [ ] 报告未被当作版本化服务端 Artifact；
-- [ ] 分数没有被直接当作上线或专业正确性证明。
+- [ ] 版本、资料、模型和评测包均已记录。
+- [ ] 已人工检查题目、参考答案和标准来源。
+- [ ] 已核对校验结果、失败尝试和实际命中片段。
+- [ ] 已留存报告，并注明模式、算法与适用边界。
 
 ## 相关文档
 
@@ -392,4 +148,3 @@ Mira 当前 `mrr` 不是标准 rank MRR，不能与外部基准直接比较。
 - [知识库与 RAG](/guide/product/knowledge)
 - [Knowledge Base 与 RAG Runtime](/api/architecture/knowledge-rag)
 - [Evaluation Runtime 与指标语义](/api/architecture/evaluation-runtime)
-- [当前实现快照](/guide/status/current)

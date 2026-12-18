@@ -1,0 +1,770 @@
+{
+  "candidate": "3bfe507ad8d11441d22c0c5ae571c6ac5b17748e",
+  "dateUTC": "2026-12-17",
+  "walks": [
+    {
+      "base": "pages",
+      "width": 1024,
+      "mode": "light",
+      "pages": 159,
+      "missingRequests": 1,
+      "overflow": 0,
+      "duplicateIDs": 0,
+      "missingFragments": 0,
+      "wrongBase": 0,
+      "headDrift": 0,
+      "errors": 0
+    },
+    {
+      "base": "pages",
+      "width": 320,
+      "mode": "nojs",
+      "pages": 159,
+      "missingRequests": 1,
+      "overflow": 0,
+      "duplicateIDs": 0,
+      "missingFragments": 0,
+      "wrongBase": 0,
+      "headDrift": 0,
+      "errors": 0
+    },
+    {
+      "base": "pages",
+      "width": 390,
+      "mode": "dark",
+      "pages": 159,
+      "missingRequests": 1,
+      "overflow": 0,
+      "duplicateIDs": 0,
+      "missingFragments": 0,
+      "wrongBase": 0,
+      "headDrift": 0,
+      "errors": 0
+    },
+    {
+      "base": "root",
+      "width": 1440,
+      "mode": "light",
+      "pages": 159,
+      "missingRequests": 1,
+      "overflow": 0,
+      "duplicateIDs": 0,
+      "missingFragments": 0,
+      "wrongBase": 0,
+      "headDrift": 0,
+      "errors": 0
+    },
+    {
+      "base": "root",
+      "width": 320,
+      "mode": "light",
+      "pages": 159,
+      "missingRequests": 1,
+      "overflow": 0,
+      "duplicateIDs": 0,
+      "missingFragments": 0,
+      "wrongBase": 0,
+      "headDrift": 0,
+      "errors": 0
+    },
+    {
+      "base": "root",
+      "width": 820,
+      "mode": "dark",
+      "pages": 159,
+      "missingRequests": 1,
+      "overflow": 0,
+      "duplicateIDs": 0,
+      "missingFragments": 0,
+      "wrongBase": 0,
+      "headDrift": 0,
+      "errors": 0
+    }
+  ],
+  "axe": [
+    {
+      "base": "pages",
+      "width": 1440,
+      "mode": "dark",
+      "browser": "156.0.8078.79",
+      "version": "4.14.1",
+      "pages": 160,
+      "violations": 0,
+      "errors": 0,
+      "incompleteByPage": {
+        "color-contrast": 108,
+        "label-content-name-mismatch": 138
+      }
+    },
+    {
+      "base": "pages",
+      "width": 1440,
+      "mode": "static-light",
+      "browser": "156.0.8078.79",
+      "version": "4.14.1",
+      "pages": 160,
+      "violations": 0,
+      "errors": 0,
+      "incompleteByPage": {
+        "color-contrast": 97,
+        "label-content-name-mismatch": 138
+      }
+    },
+    {
+      "base": "pages",
+      "width": 390,
+      "mode": "dark",
+      "browser": "156.0.8078.79",
+      "version": "4.14.1",
+      "pages": 160,
+      "violations": 0,
+      "errors": 0,
+      "incompleteByPage": {
+        "color-contrast": 112,
+        "label-content-name-mismatch": 138
+      }
+    },
+    {
+      "base": "root",
+      "width": 1440,
+      "mode": "light",
+      "browser": "156.0.8078.79",
+      "version": "4.14.1",
+      "pages": 160,
+      "violations": 0,
+      "errors": 0,
+      "incompleteByPage": {
+        "color-contrast": 108,
+        "label-content-name-mismatch": 138
+      }
+    },
+    {
+      "base": "root",
+      "width": 320,
+      "mode": "light",
+      "browser": "156.0.8078.79",
+      "version": "4.14.1",
+      "pages": 160,
+      "violations": 0,
+      "errors": 0,
+      "incompleteByPage": {
+        "color-contrast": 113,
+        "label-content-name-mismatch": 138
+      }
+    },
+    {
+      "base": "root",
+      "width": 390,
+      "mode": "static-dark",
+      "browser": "156.0.8078.79",
+      "version": "4.14.1",
+      "pages": 160,
+      "violations": 0,
+      "errors": 0,
+      "incompleteByPage": {
+        "color-contrast": 101,
+        "label-content-name-mismatch": 138
+      }
+    }
+  ],
+  "sampledAxe": [
+    {
+      "base": "pages",
+      "width": 390,
+      "mode": "dark",
+      "pages": 14,
+      "incompleteByPage": {
+        "color-contrast": 9,
+        "label-content-name-mismatch": 8
+      }
+    },
+    {
+      "base": "root",
+      "width": 1440,
+      "mode": "light",
+      "pages": 14,
+      "incompleteByPage": {
+        "color-contrast": 9,
+        "label-content-name-mismatch": 8
+      }
+    }
+  ],
+  "styleSamples": [
+    {
+      "base": "root",
+      "width": 1440,
+      "theme": "light",
+      "contrast": {
+        "current": 15.23,
+        "idle": 6.02,
+        "marker": 14.6,
+        "link": 9.62,
+        "code": 11.9
+      },
+      "markerOutline": "solid",
+      "inlineLink": "underline"
+    },
+    {
+      "base": "pages",
+      "width": 390,
+      "theme": "dark",
+      "contrast": {
+        "current": 11.75,
+        "idle": 8.78,
+        "marker": 8.46,
+        "link": 10.65,
+        "code": 12.13
+      },
+      "markerOutline": "solid",
+      "inlineLink": "underline"
+    },
+    {
+      "base": "pages",
+      "width": 1440,
+      "theme": "dark",
+      "contrast": {
+        "current": 11.75,
+        "idle": 8.78,
+        "marker": 8.46,
+        "link": 10.65,
+        "code": 12.13
+      },
+      "markerOutline": "solid",
+      "inlineLink": "underline"
+    },
+    {
+      "base": "root",
+      "width": 390,
+      "theme": "light",
+      "contrast": {
+        "current": 15.23,
+        "idle": 6.02,
+        "marker": 14.6,
+        "link": 9.62,
+        "code": 11.9
+      },
+      "markerOutline": "solid",
+      "inlineLink": "underline"
+    }
+  ],
+  "engines": [
+    {
+      "engine": "firefox",
+      "version": "162.0",
+      "base": "root",
+      "width": 390,
+      "states": 13,
+      "errors": 0
+    },
+    {
+      "engine": "firefox",
+      "version": "162.0",
+      "base": "root",
+      "width": 1280,
+      "states": 13,
+      "errors": 0
+    },
+    {
+      "engine": "firefox",
+      "version": "162.0",
+      "base": "pages",
+      "width": 390,
+      "states": 13,
+      "errors": 0
+    },
+    {
+      "engine": "firefox",
+      "version": "162.0",
+      "base": "pages",
+      "width": 1280,
+      "states": 13,
+      "errors": 0
+    },
+    {
+      "engine": "webkit",
+      "version": "27.2",
+      "base": "root",
+      "width": 390,
+      "states": 13,
+      "errors": 0
+    },
+    {
+      "engine": "webkit",
+      "version": "27.2",
+      "base": "root",
+      "width": 1280,
+      "states": 13,
+      "errors": 0
+    },
+    {
+      "engine": "webkit",
+      "version": "27.2",
+      "base": "pages",
+      "width": 390,
+      "states": 13,
+      "errors": 0
+    },
+    {
+      "engine": "webkit",
+      "version": "27.2",
+      "base": "pages",
+      "width": 1280,
+      "states": 13,
+      "errors": 0
+    },
+    {
+      "engine": "chromium",
+      "version": "156.0.8078.79",
+      "base": "root",
+      "width": 390,
+      "states": 13,
+      "errors": 0
+    },
+    {
+      "engine": "chromium",
+      "version": "156.0.8078.79",
+      "base": "root",
+      "width": 1280,
+      "states": 13,
+      "errors": 0
+    },
+    {
+      "engine": "chromium",
+      "version": "156.0.8078.79",
+      "base": "pages",
+      "width": 390,
+      "states": 13,
+      "errors": 0
+    },
+    {
+      "engine": "chromium",
+      "version": "156.0.8078.79",
+      "base": "pages",
+      "width": 1280,
+      "states": 13,
+      "errors": 0
+    }
+  ],
+  "rotations": [
+    {
+      "engine": "chromium",
+      "base": "pages",
+      "roundTrips": 9,
+      "desktopEvent": 9,
+      "noDesktopEvent": 0,
+      "closedAtReturn": 9,
+      "escaped": 0
+    },
+    {
+      "engine": "firefox",
+      "base": "pages",
+      "roundTrips": 9,
+      "desktopEvent": 9,
+      "noDesktopEvent": 0,
+      "closedAtReturn": 9,
+      "escaped": 0
+    },
+    {
+      "engine": "webkit",
+      "base": "pages",
+      "roundTrips": 15,
+      "desktopEvent": 13,
+      "noDesktopEvent": 2,
+      "closedAtReturn": 13,
+      "escaped": 2
+    },
+    {
+      "engine": "webkit",
+      "base": "root",
+      "roundTrips": 12,
+      "desktopEvent": 9,
+      "noDesktopEvent": 3,
+      "closedAtReturn": 9,
+      "escaped": 3
+    }
+  ],
+  "workerUpgrade": [
+    {
+      "previous": "dev",
+      "base": "root",
+      "oldJs": "/assets/index-C5y87TuA.js",
+      "newJs": "/assets/index-CTF51odi.js",
+      "reader": "/assets/Reading-BJMbwtId.js",
+      "autoReload": true,
+      "offlineGuide": true,
+      "errors": 0
+    },
+    {
+      "previous": "prod",
+      "base": "root",
+      "oldJs": "/assets/index-BX8-qRti.js",
+      "newJs": "/assets/index-CTF51odi.js",
+      "reader": "/assets/Reading-BJMbwtId.js",
+      "autoReload": true,
+      "offlineGuide": true,
+      "errors": 0
+    },
+    {
+      "previous": "dev",
+      "base": "pages",
+      "oldJs": "/uichat-mira-docs/assets/index-DAZF0dPC.js",
+      "newJs": "/uichat-mira-docs/assets/index-BmD1pCwT.js",
+      "reader": "/uichat-mira-docs/assets/Reading-in1acU8Q.js",
+      "autoReload": true,
+      "offlineGuide": true,
+      "errors": 0
+    },
+    {
+      "previous": "prod",
+      "base": "pages",
+      "oldJs": "/uichat-mira-docs/assets/index-C688OLLX.js",
+      "newJs": "/uichat-mira-docs/assets/index-BmD1pCwT.js",
+      "reader": "/uichat-mira-docs/assets/Reading-in1acU8Q.js",
+      "autoReload": true,
+      "offlineGuide": true,
+      "errors": 0
+    }
+  ],
+  "offlineQueries": [
+    {
+      "base": "root",
+      "steps": 9,
+      "viaWorker": 9
+    },
+    {
+      "base": "pages",
+      "steps": 9,
+      "viaWorker": 9
+    }
+  ],
+  "directVisits": [
+    {
+      "base": "root",
+      "statuses": {
+        "404": 6,
+        "200": 5
+      },
+      "titleDifferences": 0
+    },
+    {
+      "base": "pages",
+      "statuses": {
+        "404": 6,
+        "200": 5
+      },
+      "titleDifferences": 0
+    }
+  ],
+  "interaction": [
+    {
+      "test": "keyboard",
+      "base": "root",
+      "width": 390,
+      "events": 20,
+      "errors": 0
+    },
+    {
+      "test": "keyboard",
+      "base": "root",
+      "width": 1280,
+      "events": 11,
+      "errors": 0
+    },
+    {
+      "test": "keyboard",
+      "base": "pages",
+      "width": 390,
+      "events": 20,
+      "errors": 0
+    },
+    {
+      "test": "keyboard",
+      "base": "pages",
+      "width": 1280,
+      "events": 11,
+      "errors": 0
+    },
+    {
+      "test": "interaction",
+      "base": "root",
+      "width": 390,
+      "events": 16,
+      "errors": 0
+    },
+    {
+      "test": "interaction",
+      "base": "pages",
+      "width": 390,
+      "events": 16,
+      "errors": 0
+    },
+    {
+      "test": "interaction",
+      "base": "pages",
+      "width": 1280,
+      "events": 9,
+      "errors": 0
+    },
+    {
+      "test": "interaction",
+      "base": "root",
+      "width": 1280,
+      "events": 9,
+      "errors": 0
+    }
+  ],
+  "access": [
+    {
+      "width": 390,
+      "mode": "light",
+      "states": 8,
+      "focusAfterClosing": "folio-mobile-menu-button",
+      "violations": 0
+    },
+    {
+      "width": 1280,
+      "mode": "light",
+      "states": 5,
+      "focusAfterClosing": "folio-nav-menu__trigger",
+      "violations": 0
+    },
+    {
+      "width": 390,
+      "mode": "dark",
+      "states": 8,
+      "focusAfterClosing": "folio-mobile-menu-button",
+      "violations": 0
+    },
+    {
+      "width": 1280,
+      "mode": "dark",
+      "states": 5,
+      "focusAfterClosing": "folio-nav-menu__trigger",
+      "violations": 0
+    }
+  ],
+  "parity": [
+    {
+      "base": "root",
+      "visits": 164,
+      "differences": 0,
+      "errors": 0
+    },
+    {
+      "base": "pages",
+      "visits": 164,
+      "differences": 0,
+      "errors": 0
+    }
+  ],
+  "degraded": [
+    {
+      "base": "root",
+      "scenario": "search-fail",
+      "lastTitle": "愿技术的进步，成为人的自由。 · UIChat Mira",
+      "links": 121,
+      "static": false,
+      "errors": 0
+    },
+    {
+      "base": "root",
+      "scenario": "page-fail",
+      "lastTitle": "愿技术的进步，成为人的自由。 · UIChat Mira",
+      "links": 121,
+      "static": false,
+      "errors": 0
+    },
+    {
+      "base": "root",
+      "scenario": "direct-fail",
+      "lastTitle": "模型设置 · UIChat Mira",
+      "links": 155,
+      "static": true,
+      "errors": 0
+    },
+    {
+      "base": "root",
+      "scenario": "slow-change",
+      "lastTitle": "关于我们 · UIChat Mira",
+      "links": 120,
+      "static": false,
+      "errors": 0
+    },
+    {
+      "base": "pages",
+      "scenario": "search-fail",
+      "lastTitle": "愿技术的进步，成为人的自由。 · UIChat Mira",
+      "links": 121,
+      "static": false,
+      "errors": 0
+    },
+    {
+      "base": "pages",
+      "scenario": "page-fail",
+      "lastTitle": "愿技术的进步，成为人的自由。 · UIChat Mira",
+      "links": 121,
+      "static": false,
+      "errors": 0
+    },
+    {
+      "base": "pages",
+      "scenario": "direct-fail",
+      "lastTitle": "模型设置 · UIChat Mira",
+      "links": 155,
+      "static": true,
+      "errors": 0
+    },
+    {
+      "base": "pages",
+      "scenario": "slow-change",
+      "lastTitle": "关于我们 · UIChat Mira",
+      "links": 120,
+      "static": false,
+      "errors": 0
+    }
+  ],
+  "media": [
+    {
+      "base": "root",
+      "files": 51,
+      "embedded": 3,
+      "decoded": 54,
+      "screenshots": 18
+    },
+    {
+      "base": "pages",
+      "files": 51,
+      "embedded": 3,
+      "decoded": 54,
+      "screenshots": 18
+    }
+  ],
+  "mermaid": {
+    "states": 12,
+    "errors": 0
+  },
+  "documents": [
+    {
+      "base": "root",
+      "pages": 46,
+      "width": 1440,
+      "headingsAndAliases": 934,
+      "historicalLinks": 877,
+      "comparisons": 1754,
+      "errors": 0
+    },
+    {
+      "base": "pages",
+      "pages": 46,
+      "width": 390,
+      "headingsAndAliases": 934,
+      "historicalLinks": 877,
+      "comparisons": 1754,
+      "errors": 0
+    }
+  ],
+  "articleVisits": [
+    {
+      "base": "root",
+      "width": 1440,
+      "js": true,
+      "articles": 92,
+      "ids": 814,
+      "errors": 0
+    },
+    {
+      "base": "root",
+      "width": 1440,
+      "js": false,
+      "articles": 4,
+      "ids": 50,
+      "errors": 0
+    },
+    {
+      "base": "pages",
+      "width": 390,
+      "js": true,
+      "articles": 92,
+      "ids": 814,
+      "errors": 0
+    },
+    {
+      "base": "pages",
+      "width": 390,
+      "js": false,
+      "articles": 4,
+      "ids": 50,
+      "errors": 0
+    }
+  ],
+  "redirects": [
+    {
+      "base": "/",
+      "js": true,
+      "local": 24,
+      "external": 31,
+      "errors": 0
+    },
+    {
+      "base": "/",
+      "js": false,
+      "local": 24,
+      "external": 31,
+      "errors": 0
+    },
+    {
+      "base": "/uichat-mira-docs",
+      "js": true,
+      "local": 24,
+      "external": 31,
+      "errors": 0
+    },
+    {
+      "base": "/uichat-mira-docs",
+      "js": false,
+      "local": 24,
+      "external": 31,
+      "errors": 0
+    }
+  ],
+  "bookmarks": [
+    {
+      "width": 390,
+      "visits": 10,
+      "hidden": 0,
+      "margin": [
+        "129px"
+      ]
+    },
+    {
+      "width": 1440,
+      "visits": 10,
+      "hidden": 0,
+      "margin": [
+        "84px"
+      ]
+    }
+  ],
+  "journeys": [
+    {
+      "base": "root",
+      "widths": [
+        1440,
+        390,
+        320
+      ],
+      "pathsPerWidth": 6,
+      "workerOffline": true
+    },
+    {
+      "base": "pages",
+      "widths": [
+        1440,
+        390,
+        320
+      ],
+      "pathsPerWidth": 6,
+      "workerOffline": true
+    }
+  ]
+}

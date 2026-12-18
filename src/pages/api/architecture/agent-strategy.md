@@ -1,184 +1,72 @@
 ---
 title: Agent 策略
-description: Mira 如何在全局治理、局部执行、工具边界与证据之间保持可控。
+description: 从一项文档核对任务入手，了解主任务、子任务、权限、压缩、轮次以及中断后的核对方法。
 group: 架构
 order: 13
 ---
 
 # Agent 策略
 
-Mira 的目标不是“给模型更多工具，让它自己发挥”，而是建立一条能够规划、执行、观察、恢复，并允许用户介入的任务闭环。
+以「核对 README 里的启动命令，根据 package.json 修正错误并列出改动」为例，看一项任务如何分工、审批和验证。这里描述 [Desktop 开发版](/guide/status/current)的 Pi Durable。正式版 v0.107.1 使用的 Pi Loop 见[版本对照](/api/architecture/agent)。
 
-当前策略可以概括成一句话：
+## 从可核对的结果开始
 
-> Main Agent 管全局目标与治理，具体动作受 Harness 约束，复杂局部施工可以委派，但所有结果必须回到 Evidence 和最终交付合同。
+先给出目标目录、允许修改的文件和完成条件。例如，只允许改 README，保留原章节，交付时注明命令依据和差异。如果只要求审阅，应当只读文件、报告问题。程序还会按工具和环境检查权限。
 
-## 先建立运行真相，再谈智能
+## 主任务如何推进
 
-一次任务首先是 `AgentRun`，而不是一段临时 prompt。
+Main 持有本次请求的目标和工作空间。它可以读取两份文件，比较实际脚本，发现不一致后提出修改，再重新读取或检查差异。每一次动作都有独立结果。模型输出「已修改」不能替代文件核验。
 
-AgentRun 持有目标、状态、Evidence、审批、checkpoint、SubAgent 结果和 finalization packet。这样系统才能回答：
-
-- 当前在做什么；
-- 为什么暂停；
-- 哪次调用被批准；
-- 已经获得哪些证据；
-- 哪些目标仍未完成；
-- 最终交付来自哪些真实结果。
-
-## Main Planner 只做全局语义决策
-
-Main Planner 负责理解用户的完整目标，并在每次观察后决定下一步。
-
-它可以选择：
-
-- 直接回答；
-- 向用户补充提问；
-- 检索；
-- 调用一个 concrete tool；
-- 委派一个局部工作包；
-- 在 terminal failure 时结束。
-
-Normalize、Policy、ToolNode、Retrieve、Evidence 和 SubAgent 都不能成为 shadow Planner。它们报告事实、执行动作或完成局部任务，但不替 Main Planner宣布全局完成。
+开发版里，Pi 原生会话接收模型输出并安排工具执行。旧版本里的独立规划节点已经退役。
 
 ## 直接执行与委派必须分开
 
-简单任务不需要为了“像 Agent”而额外启动 Child。
+一个明确的读取请求通常可由 Main 直接处理。若同时需要独立核对多份说明，Main 可以把一部分检查交给 Child。例如，给出「仅检查 README 的安装步骤」这一目标，要求列出引用的脚本名和无法确认的步骤。
 
-```text
-简单回答 / 检索 / 单个具体工具
-→ Main Agent 直接推进
-```
-
-当一个工作包具备清晰目标、验收条件和局部恢复空间时，才适合交给 Generic SubAgent：
-
-```text
-Main Planner
-→ delegate_task
-→ Generic SubAgent
-→ structured Evidence
-→ Main Planner acceptance
-```
-
-当任务属于一个已经定义 execution profile 的专业 Skill 时，可以交给 Skill-owned SubAgent：
-
-```text
-Skill match
-→ Skill-owned SubAgent
-→ Skill-scoped tools / private Runtime
-→ Evidence / Artifact / Requirement
-→ Parent delivery
-```
-
-委派的价值不是“多一个 Agent”，而是把局部执行所有权交给更合适的执行单元，同时保持全局治理不变。
+`delegate_task` 接受非空目标及 1 至 8 条验收条件。它开启单层子任务。是否发生委派应以执行轨迹为准。
 
 ## Parent 与 Child 的责任边界
 
-Parent 始终保留：
+| 主任务负责 | 子任务负责 |
+| --- | --- |
+| 分配目标、核对返回内容、组织最终答复 | 处理收到的目标和验收条件，提交具体结果 |
+| 保持原对话和整体任务的关联 | 使用自己的会话，不自动复制整段父对话 |
+| 确定子任务可用能力的上限 | 在该范围内调用工具，同样接受权限检查 |
 
-- 用户对话；
-- 全局目标；
-- Policy 与审批；
-- waiting_user / waiting_approval / completed / failed 状态；
-- 恢复和终止策略；
-- Evidence 接收；
-- 最终 Generate 与交付。
+[委派实现](https://github.com/uichat-mira/mira-desktop/blob/4c54b55e341558d43b030a6c9f4fc72cd92bbd4d/server/src/agent/durable-runtime/delegation.ts)把 Child 关联到发起委派的原生任务。两者共用主模型和本次工作空间。子任务不能再委派，也不会自动获得隔离的文件副本。
 
-Child 只负责：
+## 工具权限由谁判断
 
-- 当前局部工作包；
-- 局部计划与顺序工具调用；
-- 观察结果和局部修复；
-- 结构化提交 Evidence、Artifact 或 Requirement。
+[Harness](/api/architecture/harness) 依据当前工具定义、工作空间、连接和授权判断具体调用。选择工具组只表达偏好。读取技能包可以帮助模型理解操作流程，写入操作仍需相应授权。
 
-Generic SubAgent 完成后回 Main Planner 验收；Skill-owned SubAgent 完成后可以冻结 finalization packet，直接进入 Generate，避免 Parent 把已经完成的领域施工重新做一遍。
+## 怎样核验实际完成了什么
 
-## Harness 只治理 concrete action
+1. 在执行轨迹里找到对应的主任务或 Child。确认读取的是正确目录中的文件。
+2. 对照工具返回内容和错误标记。命令返回失败、没有输出、找不到目标文件，含义各不相同。
+3. 查看最终差异，确认没有改动其他段落。若要求运行验证，还需相应命令的执行结果。
+4. 对无法确认的步骤标出范围。例如，只读过脚本定义，就只能证明命令存在。
 
-Harness 解决的是“系统这次实际执行什么”，不是“用户最终想完成什么”。
+## 审批绑定一次调用
 
-```text
-CapabilityMatch
-→ ToolExposure
-→ Planner decision
-→ Normalize
-→ Policy / Approval
-→ Invocation
-→ ToolResult
-→ Evidence
-```
+收到审批请求时，核对工具、目标文件和将要执行的参数。新的目标或参数需要重新判断。开发版可设置账号级自动审批和对话覆盖值。已停下等待人工决定的请求仍需处理。浏览器操作另有策略，详见[工具工作台](/guide/configuration/tools)。
 
-`delegate_task` 不属于普通 Harness Invocation，但 Child 内的真实工具调用仍然受 Harness、Policy、审批和 workspace 约束。
+## 中断后如何继续
 
-Skill-private Runtime 也不会自动变成全局工具。它只能在 Skill execution profile 的边界内使用，并把结果交回 Parent 治理。
+| 现象 | 处理方法 |
+| --- | --- |
+| 参数无效、工具不可用 | 查看回执，改正参数或换用已获准的方法 |
+| 页面刷新、事件流断开 | 先回到原会话查看 Run。能重新订阅时无须再提交消息 |
+| 已发出外部操作却未收到回应 | 先在目标系统核对实际结果。不要直接重复写入、发送或提交 |
+| 触及执行轮次或输出上限 | 检查已经提交的结果，缩小剩余目标，再决定是否继续 |
 
-## Evidence 不能替任务宣布完成
+[原生工具治理](https://github.com/uichat-mira/mira-desktop/blob/4c54b55e341558d43b030a6c9f4fc72cd92bbd4d/server/src/agent/durable-runtime/governance.ts)只在原始回执明确给出核对方式时允许对应的只读检查。即便查到了目标，也须核实原来的修改是否发生。
 
-工具返回成功，只能证明一次调用执行完了。
+## 多个对话与一个任务
 
-必须继续区分：
+开发版 UChat 按对话保管运行状态，可以切换去处理另一条对话。同一对话有尚未结束的 Durable 运行时，Host 会拒绝新的冲突发送。两个对话若指向同一目录，仍可能修改同一份文件。
 
-- **Evidence answerable**：现有事实支持哪些回答；
-- **Task completable**：用户要求的全部目标是否已经完成。
+## 长任务的运行设置
 
-例如：
+「自动压缩」整理长上下文，保留原始执行历史。「最大执行轮次」限制每个智能体的工具交互轮次，Main 和 Child 分别计算。「努力程度」仅在模型支持对应档位时生效。三者都不能保证特定费用或特定耗时。
 
-```text
-定位到文件
-≠ 已经阅读文件
-
-生成一个文件
-≠ 文件已经验证可用
-
-Child completed
-≠ 用户全局目标 completed
-```
-
-Main Planner 只能在目标覆盖成立、必要动作完成、Evidence 可引用时进入最终回答。
-
-## Approval 是精确授权，不是泛化许可
-
-高风险动作进入 Approval 时，系统冻结具体 invocation。
-
-批准绑定：
-
-- `toolId`；
-- `toolCallId`；
-- `inputHash`；
-- 当前 checkpoint。
-
-恢复后只能继续同一次调用。参数、工作目录、目标资源或环境变化后，必须重新判断。
-
-## Recoverable 与 Terminal 必须分开
-
-Recoverable failure 是一次动作失败，但任务仍可能换路径、补信息或重试。
-
-Terminal failure 表示系统已经无法安全继续，Graph 进入 `failed`，Generate 不运行。
-
-Settled contract 要求 recoverable failure 恢复耗尽后生成 guarded answer 并以 `completed` 收口。当前 `dev` 仍存在直接升级为 terminal error 的实现漂移，修复应在独立运行时任务中完成，而不是通过改文档重新定义合同。
-
-## 当前不是开放式多 Agent
-
-当前明确不做：
-
-- SubAgent 递归委派；
-- Agent 间自由通信；
-- 多 Agent 投票；
-- 无限制并发工具调用；
-- 通用 DAG scheduler；
-- 让 Child 获得 Main Agent 的全部工具和上下文。
-
-Mira 当前采用的是受控、单层、任务局部的执行委派。
-
-## 当前阶段：稳定而不是扩张
-
-2026 年 8 月起，Agent 侧优先处理：
-
-- recoverable contract 漂移；
-- Planner 提前收尾；
-- 工具选择与 schema 稳定性；
-- approval checkpoint resume；
-- Evidence、Artifact 和 trace 可信度；
-- 黑盒回归与真实任务验收。
-
-新增节点、更多 Agent 层级或更大的自动化平台，都不应绕过这些基础问题。
+继续阅读[运行记录、恢复与终止语义](/api/architecture/agent)和[对话工作区](/guide/product/workspace)。

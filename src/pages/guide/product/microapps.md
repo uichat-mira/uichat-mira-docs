@@ -1,6 +1,6 @@
 ---
 title: 微应用中心
-description: MicroApps Hub 的入口类型、能力状态、Runtime 关系与 Agent 接入边界。
+description: 从 Desktop 设置找到文生图、语音合成、触界、文枢和连接服务，分别验证工作台、聊天和外部调用。
 group: 产品能力
 order: 15
 ---
@@ -9,167 +9,83 @@ order: 15
 
 ## 文档范围
 
-本页说明设置页“微应用”入口中包含哪些能力、各能力通过什么 Runtime 工作，以及如何判断它是否可以被 Agent 或外部平台调用。
+在「设置 → 微应用」可以试用独立工作台、配置服务商，或连接外部账号。比如，想让 Mira 朗读回答，先在「语音合成」里试听，再为微应用指定服务商，最后回到对话打开语音。只完成其中一步，聊天时仍可能没有声音。
 
-MicroApps Hub 是产品能力中心，不是一套统一后端 Runtime。
+以下按 [Desktop 正式版 v0.107.1 和开发版](/guide/status/current)区分入口。旧版用户可以参照下图寻找历史功能。
 
-```text
-MicroApps Hub
-!= MicroAppDefinition Registry
-!= Studio HTTP Routes
-!= Harness Tool Registry
-!= Skill Runtime
-```
-
-![微应用总览](/images/guide/microapps-overview.svg)
+![历史版微应用中心，含资讯聚合台、邮件中心和 Computer Use Studio 等旧入口](/images/guide/microapps-overview.svg)
 
 ## 五层状态
 
-判断一项微应用能力时，需要分别确认：
+遇到「能打开，用不了」时，依次确认以下五件事。
 
-| 层级 | 判断问题 |
-| --- | --- |
-| 产品入口 | 是否有可进入和配置的页面 |
-| Shared Definition | 是否有稳定 ID、Runtime Key 和配置 Schema |
-| Domain Runtime | 是否有真实 Service、Task、Artifact 和失败语义 |
-| Integration Invoke | 是否可被外部 AccessPoint 统一调用 |
-| Agent Access | 是否通过明确 Tool 或 Skill 进入 Agent |
-
-```text
-有卡片 ≠ Runtime Ready
-有 Definition ≠ Invoke 可用
-有 Studio ≠ Agent 可调用
-连接成功 ≠ 已获得权限
-```
+1. 当前版本还有这个入口吗？
+2. 使用哪种服务，本地组件或服务商凭据是否就绪？
+3. 能否在工作台独立完成一次任务，打开结果？
+4. 若希望在对话中触发，是否配置了媒体开关或可用的 Agent 工具？
+5. 若希望从企业平台调用，这个版本是否支持该接入点和应用的绑定？
 
 ## 当前能力矩阵
 
-| 能力 | 产品入口 | 领域 Runtime | Agent / 外部入口 | 当前状态摘要 |
-| --- | --- | --- | --- | --- |
-| Default Knowledge Query | 企业集成配置 | 本地知识库 / RAG | 企业微信智能机器人 | 当前唯一完成统一 Integration Invoke 的 MicroAPP |
-| News Hub | 资讯聚合台 | 来源抓取、TTL、去重、缓存和查询 | `news_search` | 已有真实 Service；不等于实时公网搜索 |
-| Image Generation | Image Generation Studio | Provider Task、进度、Artifact、ComfyUI | 当前不自动进入 Chat / Agent | Studio 可用性取决于 Provider 或 ComfyUI 配置 |
-| Computer Use | Computer Use Studio | Managed Browser、Task、Evidence、Approval | Managed Browser Tools | 当前控制浏览器，不是宿主桌面万能遥控 |
-| TTS | TTS Studio | Windows、Piper、GPT-SoVITS、API Provider | 当前不统一投影为 Agent Tool | Provider 和本地 Runtime 需分别验证 |
-| CodeGraph | CodeGraph Studio | Managed CodeGraph Runtime | `codebase_explore` | Planner 只看受控 Wrapper，不看原生命令 |
-| 智识进化库 | 独立 Studio | 可选 Service 与本地数据 | 不自动进入 Agent | 实验能力，合同仍在演进 |
-| Mail Center | 邮件中心 | SMTP / IMAP、同步与本地缓存 | `mail_query` | 不属于 strict MicroAppDefinition Registry |
-| 文枢 | Office Studio | Office Domain Runtime / Skill-private Runtime | Skill-owned Execution | 不把 Office 原子操作暴露给 Main Planner |
-| GitHub | GitHub 连接页 | Auth Context / GitHub Adapter | 四个 GitHub 领域工具 | 页面负责连接，Tool Pack 负责协作 |
-| 问策 | External Expert 页面 | WebBridge / Provider Adapter | External Expert Tool | 外部专家提供建议，不取得 Mira 执行权 |
-| Notion | Notion 页面 | 连接、Token 校验和部分 AccessPoint | 完整 Tool 投影尚未完成 | 部分实现 |
+| 入口 | 可以先做的检查 |
+| --- | --- |
+| 文生图 | 选择 API 服务商或本地 ComfyUI，运行一个简单提示，确认能打开生成结果 |
+| 语音合成 | 选好可用音源，输入一句短文本，检查能否播放 |
+| 触界 | 按页面指南配置 Chrome 扩展、本机连接程序和授权，先读取一个无敏感信息的测试页面 |
+| 文枢 | 用一份文档副本验证读写，再检查处理其他格式所需的运行包 |
+| 洞见 | 试用内容捕获与整理，对照捕获原文检查摘要和关联。开发版的部分分析会使用辅助模型 |
+| GitHub | 完成设备授权，核对允许访问的仓库，再用只读问题验证 |
+| Notion | 验证连接与具体接入点，先预览一份已共享的测试资源 |
+
+**开发版有两处触界入口。** 「微应用 → 触界」连接当前 Chrome，提供见行和剪藏。「设置 → 触界」管理 Mira 内置的浏览器环境。两边使用的标签页、登录状态与授权各自独立。详见[网页工具与操作策略](/guide/configuration/tools)。
+
+正式版另有资讯聚合、邮件中心、Computer Use Studio 和 CodeGraph Studio 等入口。在正式版启用 CodeGraph 前，请留意项目目录下的 `.codegraph` 索引和运行环境要求。开发版已撤下这些旧工作台，也移除了旧问策工具。要连接独立的观澜、狐邮等服务，请查看各项目实际提供的接口，旧配置不会自动授予新服务访问权。
 
 ## Studio 运行模式
 
-独立 Studio 通常遵循：
+以语音合成为例，先验证服务，再验证聊天集成。
 
-```text
-User Configuration
-→ Domain Service
-→ Task / Job
-→ Runtime or Provider
-→ Status / Evidence / Artifact
-→ Result Presentation
-```
+1. 在「微应用 → 语音合成」选择当前平台可用的服务。使用 Piper 时检查本地程序和模型，使用 GPT-SoVITS 时检查运行服务和参考音频。
+2. 输入「这是一段试听」，运行并播放结果。失败时先处理工作台显示的配置或连接错误。
+3. 回到微应用列表，用「配置」为语音合成选择已经验证的服务商。这一步只选择服务来源，具体参数仍在工作台设置。
+4. 打开一个测试对话，开启语音，发送简短问题。确认回答下方能播放新的音频。
 
-Studio 页面负责展示：
-
-- 配置是否完整；
-- Runtime 是否 Ready；
-- 请求参数；
-- 任务状态；
-- 结果或 Artifact；
-- 失败原因；
-- 可执行的恢复动作。
-
-页面不能用静态“已启用”状态代替真实 Runtime 检查。
+文生图也分工作台调试与聊天配图两步。使用 ComfyUI 时检查工作流及提示词节点映射。聊天自动配图要求开启图片、绑定角色，并且没有原知识库绑定。**选择角色可能自动打开配图**，请在发送私密内容前检查。
 
 ## Strict MicroAppDefinition
 
-当前严格 Registry 包含：
+这里指企业集成使用的后端注册定义。它的范围比微应用列表小。
 
-```text
-knowledge_query
-news_hub
-image_generation
-computer_use
-tts
-codegraph
-evolving_knowledge
-```
-
-其中只有 `knowledge_query` 完成统一外部调用闭环：
-
-```text
-WeCom Smart Robot
-→ AccessPoint Binding
-→ knowledge_query
-→ Local Knowledge Base / RAG
-→ Text Reply
-```
-
-其他 Definition 主要承担共享注册、桌面入口标识和稳定 Runtime Key。它们的真实能力运行在各自 Domain Service 中，不代表已接入统一 Integration Invoke。
+正式版的企业微信智能机器人可以绑定原知识库问答。开发版已退役该路径，旧绑定不能继续用于问答。桌面工作台可以运行图片、语音或洞见任务，也不代表企业微信可以直接调用它们。详见[企业集成](/guide/product/enterprise-integrations)。
 
 ## 与 Agent 的关系
 
 ### 通过 Tool
 
-News、Mail、Browser、GitHub、CodeGraph 和 External Expert 等能力通过独立 concrete tools 进入 Harness。
-
-进入 Agent 前需要满足：
-
-```text
-Registered
-→ Public Surface
-→ Available
-→ Tool Exposure
-→ Concrete Invocation
-→ Policy / Approval
-```
+GitHub 提供仓库、议题、拉取请求和 Actions 四组工具。授权后可以先试「只读取这个仓库的 README，说明它的用途」。核对返回的数据来源和[工具记录与审批](/api/architecture/harness)。外部 [MCP 连接器](/guide/configuration/mcp)还要连接、发现工具并允许 Agent 使用。
 
 ### 通过 Skill
 
-文枢等领域能力通过 Skill Context、Execution Profile、Skill-owned SubAgent 和可选私有 Runtime 工作。
-
-Skill-private Runtime：
-
-- 不自动进入 Main Planner ToolExposure；
-- 不绕过 Parent 审批和 Evidence；
-- 只在对应任务边界中使用。
+技能可以告诉模型怎样处理一份文档。正式版文枢由技能专用执行路径处理。开发版由独立工具处理文档，PDF、表格和演示文稿工具还取决于文枢运行包。看到技能说明时，仍要检查工具是否可用。
 
 ### 不自动进入 Agent
 
-存在 Studio 或 HTTP API，不代表 Main Planner 可以调用。Image Generation 和 TTS 等能力需要独立的 Tool / Skill 产品合同后才能进入 Agent 公共面。
+语音与图片可以在回答完成后，由桌面端另行发起请求。出现音频或图片，只能证明该媒体流程产生了结果。要判断模型是否主动调用了工具，请检查具体运行记录。
 
 ## 当前边界
 
-MicroApps Hub 当前不保证：
-
-- 所有卡片均可用；
-- 所有能力共享统一任务模型；
-- 所有 Studio 可以被外部平台调用；
-- 所有 Runtime 自动安装；
-- 所有 Provider 已验证兼容；
-- 连接完成后自动获得 Agent Access；
-- 实验能力具备生产稳定性。
+不同入口的凭据、文件、费用与失败处理各自独立。调用远程图片或语音服务会把相应文本送到所选服务商。连接 GitHub 或 Notion 时，请只授权任务需要的资源。首次验证优先选择测试内容和只读操作。
 
 ## 验证清单
 
-使用一项微应用前确认：
-
-1. 页面是否只是入口或占位；
-2. 必要 Provider、连接或本地 Runtime 是否 Ready；
-3. Task 是否进入真实状态机；
-4. 结果和 Artifact 是否可访问；
-5. 失败是否提供可诊断信息；
-6. Agent 接入来自哪个 Tool 或 Skill；
-7. 外部调用是否存在明确 Binding；
-8. 高风险动作是否经过审批。
+- 能找到符合所装版本的入口，且服务状态正常。
+- 用无敏感信息的样例完成一次独立任务，能打开结果。
+- 切到实际使用的对话、工具或企业接入点，再做一次端到端验证。
+- 若调用超时，先检查服务端是否已生成结果，避免重复计费或写入。
 
 ## 相关文档
 
-- [MicroApps 与独立 Runtime](/api/architecture/microapps)
-- [企业集成](/guide/product/enterprise-integrations)
-- [Harness 与工具边界](/api/architecture/harness)
-- [工具工作台](/guide/configuration/tools)
+- [微应用与独立运行时](/api/architecture/microapps)
+- [对话工作区](/guide/product/workspace)
+- [工具与审批](/guide/configuration/tools)
 - [当前实现快照](/guide/status/current)

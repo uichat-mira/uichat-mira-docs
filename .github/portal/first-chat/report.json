@@ -1,0 +1,164 @@
+{
+  "version": "91cb97bfb333fba4a057fd8c39c8fcea61cad5a4",
+  "name": "展览须知.md",
+  "material": "本展览每周一闭馆。",
+  "question": "展览周几闭馆？",
+  "answer": "展览每周一闭馆。",
+  "source": {
+    "name": "展览须知.md",
+    "chunk": "本展览每周一闭馆。"
+  },
+  "results": [
+    {
+      "mode": "retrieve-generate",
+      "generated": 1,
+      "metrics": {
+        "hitAtK": 1,
+        "recallAtK": 1,
+        "mrr": 1,
+        "faithfulness": 0,
+        "answerRelevance": 0,
+        "answerCompleteness": 0,
+        "sourceHitRate": 1,
+        "averageLatencyMs": 694,
+        "failedCount": 0
+      },
+      "answerText": "展览每周一闭馆。",
+      "modelOutput": "展览每周一闭馆。"
+    },
+    {
+      "mode": "retrieve",
+      "generated": 1,
+      "metrics": {
+        "hitAtK": 1,
+        "recallAtK": 1,
+        "mrr": 1,
+        "faithfulness": 0,
+        "answerRelevance": 0,
+        "answerCompleteness": 0,
+        "sourceHitRate": 1,
+        "averageLatencyMs": 1020,
+        "failedCount": 0
+      },
+      "answerText": "",
+      "modelOutput": "展览每周一闭馆。"
+    }
+  ],
+  "inputs": [
+    [
+      "POST",
+      "/login",
+      200
+    ],
+    [
+      "PUT",
+      "/providers/lmstudio",
+      200
+    ],
+    [
+      "POST",
+      "/providers/lmstudio/sync-models",
+      200
+    ],
+    [
+      "PUT",
+      "/providers/lmstudio/select-model/llm",
+      200
+    ],
+    [
+      "PUT",
+      "/providers/lmstudio/select-model/embedding",
+      200
+    ],
+    [
+      "POST",
+      "/knowledge-bases",
+      200
+    ],
+    [
+      "POST",
+      "/knowledge-base/chunk-preview",
+      200
+    ],
+    [
+      "POST",
+      "/knowledge-bases/1f43bc90c390fdf5e1b9335d916bc776/documents/upload",
+      200
+    ],
+    [
+      "GET",
+      "/knowledge-bases/1f43bc90c390fdf5e1b9335d916bc776/documents/115dd9eb8a5c7b4bdfa9e5e558e44a8e/status",
+      200
+    ],
+    [
+      "GET",
+      "/knowledge-bases/1f43bc90c390fdf5e1b9335d916bc776/documents/115dd9eb8a5c7b4bdfa9e5e558e44a8e/status",
+      200
+    ],
+    [
+      "POST",
+      "/threads",
+      200
+    ],
+    [
+      "POST",
+      "/proxy/chat/default",
+      200
+    ],
+    [
+      "GET",
+      "/threads/ed992f7144366cea81a88244fa7347fb/messages",
+      200
+    ],
+    [
+      "POST",
+      "/evaluation/datasets/parse",
+      200
+    ],
+    [
+      "POST",
+      "/evaluation/runs",
+      200
+    ],
+    [
+      "GET",
+      "/evaluation/runs/run-1797536556487-fgo30yd8",
+      200
+    ],
+    [
+      "GET",
+      "/evaluation/runs/run-1797536556487-fgo30yd8",
+      200
+    ],
+    [
+      "GET",
+      "/evaluation/runs/run-1797536556487-fgo30yd8",
+      200
+    ],
+    [
+      "POST",
+      "/evaluation/datasets/parse",
+      200
+    ],
+    [
+      "POST",
+      "/evaluation/runs",
+      200
+    ],
+    [
+      "GET",
+      "/evaluation/runs/run-1797536557724-cn92i6vu",
+      200
+    ],
+    [
+      "GET",
+      "/evaluation/runs/run-1797536557724-cn92i6vu",
+      200
+    ],
+    [
+      "GET",
+      "/evaluation/runs/run-1797536557724-cn92i6vu",
+      200
+    ]
+  ]
+}

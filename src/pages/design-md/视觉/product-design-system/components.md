@@ -18,13 +18,13 @@ merge: product-design-system
         <div class="demo-topnav">
           <div class="brand"><span class="mark"></span>Claude</div>
           <ul class="menu">
-            <li><a href="#">产品</a></li>
-            <li><a href="#">定价</a></li>
-            <li><a href="#">公司</a></li>
+            <li><a>产品</a></li>
+            <li><a>定价</a></li>
+            <li><a>公司</a></li>
           </ul>
           <div class="right">
-            <a class="text-link" href="#">登录</a>
-            <a class="btn btn-primary" href="#">试用 Claude</a>
+            <a class="text-link">登录</a>
+            <a class="btn btn-primary">试用 Claude</a>
           </div>
         </div>
       </div>
@@ -40,13 +40,13 @@ merge: product-design-system
           <div class="demo-card">
             <h4>button-primary</h4>
             <div class="row">
-              <a class="btn btn-primary" href="#">默认</a>
-              <a class="btn btn-primary is-disabled" href="#" aria-disabled="true">禁用</a>
+              <a class="btn btn-primary">默认</a>
+              <a class="btn btn-primary is-disabled" aria-disabled="true">禁用</a>
             </div>
           </div>
           <div class="demo-card">
             <h4>button-secondary</h4>
-            <div class="row"><a class="btn btn-secondary" href="#">次要按钮</a></div>
+            <div class="row"><a class="btn btn-secondary">次要按钮</a></div>
           </div>
           <div class="demo-card" style="background:var(--surface-dark)">
             <h4 style="color:var(--on-dark)">button-icon-circular</h4>
@@ -79,7 +79,7 @@ merge: product-design-system
         </div>
         <div class="input-demo">
           <label for="ex-email">工作邮箱</label>
-          <input id="ex-email" type="email" placeholder="you@company.com">
+          <input id="ex-email" type="email" autocomplete="off" readonly placeholder="you@company.com">
         </div>
       </div>
     </section>
@@ -91,9 +91,9 @@ merge: product-design-system
           <p>米色底、细边框、大圆角，配抽象几何缩略图，用于并排展示不同能力档位。</p>
         </div>
         <div class="model-grid">
-          <div class="model-card"><div class="thumb"></div><h3>轻量版</h3><p>响应速度快，适合高频率的简单任务。</p><a class="text-link" href="#">了解更多 →</a></div>
-          <div class="model-card"><div class="thumb"></div><h3>均衡版</h3><p>日常默认选择，兼顾速度与能力。</p><a class="text-link" href="#">了解更多 →</a></div>
-          <div class="model-card"><div class="thumb"></div><h3>旗舰版</h3><p>面向最复杂任务，能力优先。</p><a class="text-link" href="#">了解更多 →</a></div>
+          <div class="model-card"><div class="thumb"></div><h3>轻量版</h3><p>响应速度快，适合高频率的简单任务。</p><a class="text-link">了解更多 →</a></div>
+          <div class="model-card"><div class="thumb"></div><h3>均衡版</h3><p>日常默认选择，兼顾速度与能力。</p><a class="text-link">了解更多 →</a></div>
+          <div class="model-card"><div class="thumb"></div><h3>旗舰版</h3><p>面向最复杂任务，能力优先。</p><a class="text-link">了解更多 →</a></div>
         </div>
       </div>
     </section>
@@ -138,17 +138,17 @@ merge: product-design-system
           <div class="pricing-card">
             <div class="plan-name">个人版</div><div class="price">¥0</div><div class="price-sub">每月 · 个人使用</div>
             <ul class="feature-list"><li>基础对话额度</li><li>标准响应速度</li><li>社区支持</li></ul>
-            <a class="btn btn-secondary" href="#">开始使用</a>
+            <a class="btn btn-secondary">开始使用</a>
           </div>
           <div class="pricing-card featured">
             <div class="plan-name">专业版</div><div class="price">¥148</div><div class="price-sub">每月 · 按人数计费</div>
             <ul class="feature-list"><li>更高使用额度</li><li>优先响应速度</li><li>团队协作空间</li></ul>
-            <a class="btn btn-on-coral" href="#">升级到专业版</a>
+            <a class="btn btn-on-coral">升级到专业版</a>
           </div>
           <div class="pricing-card">
             <div class="plan-name">团队版</div><div class="price">¥定制</div><div class="price-sub">每月 · 面向组织</div>
             <ul class="feature-list"><li>集中管理与权限</li><li>专属技术支持</li><li>安全与合规保障</li></ul>
-            <a class="btn btn-secondary" href="#">联系销售</a>
+            <a class="btn btn-secondary">联系销售</a>
           </div>
         </div>
       </div>
@@ -165,16 +165,16 @@ merge: product-design-system
             <h2>珊瑚色 CTA</h2>
             <p>用于常规页面收尾前的行动号召，通常搭配一句简短说明。</p>
             <div class="cta-actions">
-              <a class="btn btn-on-coral" href="#">立即开始</a>
-              <a class="btn btn-ghost-dark" href="#">查看文档</a>
+              <a class="btn btn-on-coral">立即开始</a>
+              <a class="btn btn-ghost-dark">查看文档</a>
             </div>
           </div>
           <div class="cta-band cta-band-dark">
             <h2>深色 CTA</h2>
             <p>面向开发者的页面更常用这种深色版本，常与代码窗口卡片搭配出现。</p>
             <div class="cta-actions">
-              <a class="btn btn-primary" href="#">阅读接入文档</a>
-              <a class="btn btn-ghost-dark" href="#">查看示例</a>
+              <a class="btn btn-primary">阅读接入文档</a>
+              <a class="btn btn-ghost-dark">查看示例</a>
             </div>
           </div>
         </div>

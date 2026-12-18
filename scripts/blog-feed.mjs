@@ -72,7 +72,8 @@ export function readBlogArticles(distRoot = siteRoot) {
   const articleUrls = urls.filter((url) =>
     url.origin === blogRoot.origin &&
     url.href !== blogRoot.href &&
-    url.pathname.startsWith(blogRoot.pathname)
+    url.pathname.startsWith(blogRoot.pathname) &&
+    !/^archive\/(?:page\/[1-9]\d*\/)?$/.test(url.pathname.slice(blogRoot.pathname.length))
   );
   if (!articleUrls.length) throw new Error("Cannot build blog feed: no published blog routes");
 

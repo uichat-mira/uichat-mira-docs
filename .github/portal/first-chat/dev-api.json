@@ -1,0 +1,146 @@
+{
+  "target": "dev",
+  "sha": "4c54b55e341558d43b030a6c9f4fc72cd92bbd4d",
+  "node": "v26.13.1",
+  "model": {
+    "name": "qwen2.5-0.5b-instruct",
+    "id": "qwen2.5-0.5b-instruct-q4_k_m",
+    "sha": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db"
+  },
+  "events": [
+    {
+      "method": "POST",
+      "route": "/login",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "route": "/language-models/providers",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "route": "/language-models/bindings",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "route": "/language-models/providers",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "route": "/language-models/providers/531168c4-1948-40e7-a1e1-a7378c677879/discover",
+      "status": 200
+    },
+    {
+      "method": "PUT",
+      "route": "/language-models/providers/531168c4-1948-40e7-a1e1-a7378c677879",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "route": "/language-models/providers",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "route": "/language-models/providers/531168c4-1948-40e7-a1e1-a7378c677879/test",
+      "status": 200
+    },
+    {
+      "method": "PUT",
+      "route": "/language-models/bindings/main",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "route": "/language-models/bindings",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "route": "/threads",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "route": "/proxy/chat/default",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "route": "/threads/8d74d9f0c2a84e13e2cb2352e201158b/messages",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "route": "/login",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "route": "/language-models/bindings",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "route": "/threads/8d74d9f0c2a84e13e2cb2352e201158b/messages",
+      "status": 200
+    }
+  ],
+  "smoke": {
+    "text": "OK.",
+    "stopReason": "stop",
+    "usage": {
+      "input": 75,
+      "output": 3,
+      "totalTokens": 78
+    }
+  },
+  "stored": [
+    [
+      "user",
+      "请只回复 OK"
+    ],
+    [
+      "assistant",
+      "OK"
+    ]
+  ],
+  "inference": [
+    {
+      "model": "qwen2.5-0.5b-instruct-q4_k_m",
+      "stream": true,
+      "messageCount": 1,
+      "tools": 0,
+      "text": "OK.",
+      "usage": {
+        "prompt_tokens": 75,
+        "completion_tokens": 3,
+        "total_tokens": 78
+      },
+      "stop": "stop"
+    },
+    {
+      "model": "qwen2.5-0.5b-instruct-q4_k_m",
+      "stream": true,
+      "messageCount": 1,
+      "tools": 0,
+      "text": "OK",
+      "usage": {
+        "prompt_tokens": 75,
+        "completion_tokens": 2,
+        "total_tokens": 77
+      },
+      "stop": "stop"
+    }
+  ],
+  "deltaCount": 1,
+  "terminal": "[DONE]",
+  "afterRestartMain": {
+    "providerId": "531168c4-1948-40e7-a1e1-a7378c677879",
+    "modelId": "qwen2.5-0.5b-instruct-q4_k_m"
+  },
+  "afterRestart": true
+}

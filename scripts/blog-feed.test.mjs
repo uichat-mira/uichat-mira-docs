@@ -13,7 +13,7 @@ function fixture(base = "") {
     { category: "radar", slug: "newer", date: "2026-10-31", headline: "较新的文章", description: "新的一天" },
   ];
   const links = records.map((r) => root + r.category + "/" + r.slug + "/");
-  const sitemap = [root, ...links].map((link) => "<url><loc>" + link + "</loc></url>").join("");
+  const sitemap = [root, root + "archive/", root + "archive/page/2/", ...links].map((link) => "<url><loc>" + link + "</loc></url>").join("");
   writeFileSync(resolve(dir, "sitemap.xml"), "<urlset>" + sitemap + "</urlset>");
   records.forEach((r, i) => {
     const folder = resolve(dir, "blogs", r.category, r.slug);

@@ -5,7 +5,7 @@ import { publishComicToR2 } from "./publish-lib.mjs";
 const { positional, options } = parseCliArgs(process.argv.slice(2));
 const buildDir = positional[0];
 if (!buildDir) {
-  console.error("用法：pnpm comic:publish -- <build-directory> [--plan | --confirm] [--prefix mira/comics] [--keep-staging]");
+  console.error("用法：pnpm run comic:publish <build-directory> [--plan | --confirm] [--prefix mira/comics] [--keep-staging]");
   process.exit(2);
 }
 try {

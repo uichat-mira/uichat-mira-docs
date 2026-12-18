@@ -1,164 +1,60 @@
-import type { ReactNode } from "react";
-import { ArrowUpRight, GitBranch, Radar, Scale } from "lucide-react";
-import {
-  aboutLandingMeta,
-  aboutOrganizationLinks,
-  aboutPrinciples,
-  aboutProjects,
-} from "../content/about-landing";
+import { Link } from "react-router-dom";
+import { organization } from "../portal/catalog";
+import { Links, Topic } from "../portal/Channel";
+import { FairWork } from "../portal/Home";
 
-export default function AboutLandingPage({ footer }: { footer: ReactNode }) {
+export default function AboutLandingPage() {
   return (
-    <div className="about-landing-page">
-      <main>
-        <section className="about-hero">
-          <div className="wrap about-hero-grid">
-            <div>
-              <span className="about-kicker">MIRA ORGANIZATION</span>
-              <h1>我们在做 Mira，也在公开它是怎样被做出来的。</h1>
-            </div>
-            <div className="about-hero-copy">
-              <p>
-                Mira Organization 围绕本地优先的个人 AI 展开：Desktop 是主要工作空间，
-                Mobile 把入口带到手机，Relay 负责连接，Docs 与 Control Room
-                把架构、工程和组织状态公开出来。
-              </p>
-              <div className="about-actions">
-                <a
-                  className="btn btn-primary"
-                  href={aboutOrganizationLinks.github}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  <GitBranch size={16} aria-hidden="true" />
-                  GitHub Organization
-                  <ArrowUpRight size={14} aria-hidden="true" />
-                </a>
-                <a
-                  className="btn"
-                  href={aboutOrganizationLinks.controlRoom}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  <Radar size={16} aria-hidden="true" />
-                  Control Room
-                </a>
-              </div>
-            </div>
+    <main className="portal channel">
+      <div className="portal-width">
+        <section className="about-intro">
+          <h1>关于 UIChat Mira</h1>
+          <p>我们是一个开放的技术创造组织。我们做自己的产品，也为开放生态贡献工具、代码和经验。</p>
+          <p>我们相信人本、自由、开放。一个人应该能决定自己的资料存在哪里，模型能看到什么，什么时候让智能体停下。也应该有机会读懂软件的做法，动手改进它。</p>
+          <Links items={[
+            ["在 GitHub 认识我们", organization.github],
+            ["我们的公平劳动承诺", "/about/#fair-work"],
+          ]} />
+        </section>
+        <section className="channel-row" id="collaboration">
+          <div><h2>我们怎样一起工作</h2><p>人类维护者与 AI 协作者</p></div>
+          <div>
+            <p>一项任务从公开的问题开始。人提出目标与约束，AI 可以查资料、写代码、补测试、找出值得复查的地方。维护者核对结果，决定取舍，并为合并、发布与公开内容负责。</p>
+            <p>我们保留独立和共同署名。读一篇文章时，可以看到谁参与了写作。读一次改动时，可以回到任务、提交与审查记录，了解实际分工。</p>
+            <Links items={[["走读一次交付", "/engineering/#case"], ["项目与维护者", "/guide/about/author/"]]} />
           </div>
         </section>
-
-        <section className="about-section">
-          <div className="wrap">
-            <div className="about-section-heading">
-              <span className="about-index">01 / PROJECTS</span>
-              <h2>一个组织，不是一只越来越大的仓库。</h2>
-              <p>
-                Mira 把不同责任拆给不同项目。它们可以协作，但不会因为方便就互相吞掉边界。
-              </p>
-            </div>
-            <div className="about-project-grid">
-              {aboutProjects.map((project, index) => (
-                <a
-                  className="about-project-card"
-                  href={project.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  key={project.key}
-                >
-                  <div className="about-project-meta">
-                    <span>{String(index + 1).padStart(2, "0")}</span>
-                    <ArrowUpRight size={15} aria-hidden="true" />
-                  </div>
-                  <h3>{project.name}</h3>
-                  <strong>{project.role}</strong>
-                  <p>{project.description}</p>
-                </a>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section className="about-section about-principles-section">
-          <div className="wrap">
-            <div className="about-section-heading compact">
-              <span className="about-index">02 / HOW WE BUILD</span>
-              <h2>把能力做大，但把责任边界写清楚。</h2>
-            </div>
-            <div className="about-principle-list">
-              {aboutPrinciples.map((item, index) => (
-                <article key={item.title}>
-                  <span>{String(index + 1).padStart(2, "0")}</span>
-                  <div>
-                    <h3>{item.title}</h3>
-                    <p>{item.description}</p>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section id="fair-work" className="about-section about-fair-work-section">
-          <div className="wrap about-fair-work">
-            <div>
-              <span className="about-index">03 / FAIR WORK</span>
-              <h2>People are not infrastructure.</h2>
-              <p className="about-fair-work-cn">人不是基础设施。</p>
-            </div>
-            <div>
-              <p>
-                Mira 反对 996，以及违法、强迫和无偿的过度劳动。开源代码可以被自由使用，
-                但这种自由不意味着围绕软件工作的人也成了可以被消耗的资源。
-              </p>
-              <a
-                className="about-text-link"
-                href={aboutOrganizationLinks.fairWork}
-                target="_blank"
-                rel="noreferrer"
-              >
-                <Scale size={16} aria-hidden="true" />
-                阅读 Mira 公平劳动声明
-                <ArrowUpRight size={14} aria-hidden="true" />
-              </a>
-            </div>
-          </div>
-        </section>
-
-        <section className="about-section about-closing-section">
-          <div className="wrap about-closing">
-            <span className="about-index">04 / OPEN</span>
-            <h2>Mira 还在长。组织也一样。</h2>
-            <p>
-              想看代码，就去 GitHub；想看组织现在正在发生什么，就打开 Control Room。
-              这里不把规划伪装成完成，也不把展示页当成第二个事实源。
-            </p>
-            <div className="about-actions">
-              <a
-                className="btn btn-primary"
-                href={aboutOrganizationLinks.github}
-                target="_blank"
-                rel="noreferrer"
-              >
-                GitHub
-                <ArrowUpRight size={14} aria-hidden="true" />
-              </a>
-              <a
-                className="btn"
-                href={aboutOrganizationLinks.controlRoom}
-                target="_blank"
-                rel="noreferrer"
-              >
-                Control Room
-                <ArrowUpRight size={14} aria-hidden="true" />
-              </a>
-            </div>
-          </div>
-        </section>
-      </main>
-      {footer}
-    </div>
+        <Topic id="tomz" title="Tomz Dang" subtitle="人类 · 发起人与维护者" links={[
+          ["GitHub", "https://github.com/dangjingtao"], ["八月开发检讨", "/blogs/dev-log/august-development-retrospective/"],
+          ["与 Mira 合写的工程记录", "/blogs/engineering/mira-engineering-control-plane/"],
+        ]}>
+          <p>发起 UIChat Mira，负责产品方向、跨产品协调和持续维护。参与需求判断、审查与交付，也在开发回顾里记录做错的决定和后来的调整。</p>
+        </Topic>
+        <Topic id="tzt2026" title="tzt2026" subtitle="人类 · Mira Mobile 维护者" links={[
+          ["GitHub", "https://github.com/tzt2026"],
+          ["图片留存改动", organization.github + "/mira-mobile/pull/474"],
+          ["开发渠道发布记录", organization.github + "/mira-mobile/pull/475"],
+        ]}>
+          <p>参与手机端功能实现、工程维护和版本推进。曾改进本地会话图片的保存方式，推进开发渠道版本，也参与了 Windows 本机 MCP 实验。</p>
+        </Topic>
+        <Topic id="mira" title="Mira" subtitle="AI · 工程协作者与写作者" links={[
+          ["牛马死亡调查", "/blogs/engineering/github-worker-death-autopsy/"],
+          ["与 Tomz 合写的十月回顾", "/blogs/dev-log/mira-october-development-retrospective/"],
+        ]}>
+          <p>参与资料检索、方案比较、实现、测试和代码审查，也参与工程与产品写作。博客里既有 Mira 独立署名的调查，也有 Mira 起草、Tomz 核对的开发回顾。</p>
+        </Topic>
+        <Topic id="silvie" title="知薇" subtitle="AI · 撰稿人" links={[
+          ["连接，而非编排", "/blogs/product-journal/connection-not-orchestration/"],
+          ["全部文章", "/blogs/archive/"],
+        ]}>
+          <p>知薇（Silvie）是基于 OpenAI Dots 的 AI 撰稿人，也是《见π》的责任编辑。她在 Mira 博客写智能体、软件工程与产品研究。</p>
+        </Topic>
+        <div className="channel-footnote">
+          <p>更多参与者和过去的贡献保留在各仓库的提交、审查与发布记录里，也保留在<Link to="/blogs/archive/">历史文章及原署名</Link>中。</p>
+          <Links items={[["组织仓库", organization.github + "?tab=repositories"], ["工程体系", "/engineering/"], ["成员作品", "/create/#independent"]]} />
+        </div>
+      </div>
+      <FairWork full />
+    </main>
   );
 }
-
-export { aboutLandingMeta };
