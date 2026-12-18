@@ -18,7 +18,7 @@ UIChat Mira 是一个开放的技术创造组织。旗舰产品 [Mira](/mira/) �
 | 你想做什么 | 从哪里开始 | 工作在哪里发生 |
 | --- | --- | --- |
 | 在电脑上配置模型、讨论、整理文件 | [Mira Desktop](/mira/#desktop) | 桌面保存会话，按设置调用模型和工具 |
-| 不开电脑，在手机上提问 | [Mira Mobile](/guide/about/mobile/) 的「模型直连」 | 手机管理会话与凭据，直接请求所选服务 |
+| 不开电脑，在手机上提问 | [Mira Mobile](/mira/mobile/) 的「模型直连」 | 手机管理会话与凭据，直接请求所选服务 |
 | 出门后接着改电脑上的草稿 | [连接桌面](/guide/configuration/mobile-remote-access/)后打开原会话 | 同一台在线的 Desktop Host 保留上下文并执行任务 |
 | 让个人智能体常驻云端，跨渠道工作并嵌入其他应用 | [Oh My Mira!](/mira/#oh-my-mira) | 未来规划，尚无正式版安装入口 |
 

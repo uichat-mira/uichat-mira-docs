@@ -3,7 +3,6 @@ import { authorProfile, type AuthorKey } from "./authors";
 import { orderBlogDocs } from "./blog-chronology";
 import { canonicalizeInternalHtmlLinks, canonicalRoutePath } from "./document-links";
 import { mergeFolioHandbookDocs } from "./folio-handbook";
-import { mobileLandingMeta, mobileLandingSearchText } from "./mobile-landing";
 import { renderMiraDocumentMarkdown } from "./document-fragments";
 import { directoryLabels, siteUrl } from "../site.config";
 
@@ -81,18 +80,6 @@ function compareDocs(a: Doc, b: Doc) {
   return a.order - b.order || a.directory.localeCompare(b.directory) || a.path.localeCompare(b.path);
 }
 
-// This landing has its own page, but it is also a guide and a search result.
-const mobileDoc: FolioDoc = {
-  ...mobileLandingMeta,
-  id: mobileLandingMeta.path,
-  type: "doc",
-  sourcePath: "guide/about/mobile",
-  data: {},
-  tags: ["Mobile", "Android", "iOS"],
-  body: mobileLandingSearchText,
-  headings: [],
-};
-
 function buildArea(key: string, docs: Doc[]): SiteArea {
   const path = "/" + key;
   const { title, description } = areaMetadata[key] ?? { title: key, description: "" };
@@ -126,7 +113,7 @@ function buildArea(key: string, docs: Doc[]): SiteArea {
 
 /** Single content policy for the Folio static build and React Router. */
 export function prepareSiteDocuments(docs: FolioDoc[]) {
-  const source = [...docs, mobileDoc].map(adaptSiteDoc);
+  const source = docs.map(adaptSiteDoc);
   const allDocs = mergeFolioHandbookDocs(source, compareDocs).sort(compareDocs);
   const siteAreas = [...new Set(allDocs.map((doc) => doc.root))].map((root) =>
     buildArea(root, allDocs.filter((doc) => doc.root === root)),

@@ -98,10 +98,17 @@ const legacyDocRoots = [
 ];
 visibleRoutes.add("/guide");
 visibleRoutes.add("/api");
-visibleRoutes.add("/guide/about/mobile");
+const mobileProductPath = "/mira/mobile/";
+for (const old of ["/guide/about/mobile/", "/mobile/", "/docs/about/mobile/", "/about/mobile/"]) {
+  if (historicalRoutes[old] !== mobileProductPath) failures.push(old + " 必须直接指向手机产品页");
+}
+
 const portalPages = new Map([
   ["/about", ["关于 UIChat Mira", "Tomz Dang", "tzt2026", "Mira", "知薇", "AI", "fair-work"]],
-  ["/mira", ["Desktop 正式版", "Mobile 正式版", "Mobile 开发版", "Apple Silicon", "Intel", "Oh My Mira!", "未来规划"]],
+  ["/mira", ["Desktop 正式版", "Mobile 正式版", "Mobile 开发版", "Apple Silicon", "Intel", "Oh My Mira!", "规划中", "『接住你』"]],
+  ["/mira/desktop", ["Mira Desktop", "mira-desktop-"]],
+  ["/mira/mobile", ["Mira Mobile", "mira-mobile-"]],
+  ["/mira/oh-my-mira", ["Oh My Mira!", "规划中"]],
   ["/ecosystem", ["穿云", "Folio", "狐邮", "观澜", "拾言", "Mira ID", "由 UIChat Mira 开发"]],
   ["/engineering", ["牛马", "审查员", "中央厂务室", "号脉", "烤派", "Cloud Pi", "规范与协作机制", "/issues/366", "/pull/367", "v0.5.2"]],
   ["/create", ["实验室", "技术原型", "研究与观点", "开源技能", "工程实践", "成员独立作品"]],
@@ -196,7 +203,7 @@ if (!existsSync(aboutLandingPath)) {
   }
 }
 
-const mobileLandingPath = routeFile("/guide/about/mobile");
+const mobileLandingPath = routeFile("/mira/mobile");
 if (!existsSync(mobileLandingPath)) {
   failures.push("缺少 Mira Mobile landing page 静态页面");
 } else {
@@ -204,7 +211,7 @@ if (!existsSync(mobileLandingPath)) {
   if (!html.includes("Mira，跟你一起出门。")) {
     failures.push("Mira Mobile landing page 静态页面缺少主标题");
   }
-  if (!html.includes('class="portal-art"') || !html.includes('images/portal/devices-')) {
+  if (!html.includes('class="portal-art"') || !html.includes('images/portal/mira-mobile-')) {
     failures.push("Mira Mobile landing page 缺少手机界面视觉");
   }
   if (!["Desktop Host", "独立模式", "原来", "Relay", "授权", "Mira Cloud"].every((word) => html.includes(word))) {
@@ -269,7 +276,7 @@ if (existsSync(indexPath)) {
     ["create", "创造"], ["blogs", "博客"], ["guide", "文档"], ["about", "关于"], ["api", "API"]]) {
     if (!header.includes(`href="${expectedBase}/${path}/">${label}</a>`)) failures.push(`顶部导航缺少 ${label} 或目标有误`);
   }
-  for (const marker of ["愿技术的进步，", "自由", "『接住你』", "People are not infrastructure.", "公平劳动声明",
+  for (const marker of ["愿技术的进步，", "自由", "一个 Mira，随你而在。", "People are not infrastructure.", "公平劳动声明",
     "穿云", "Folio", "狐邮", "观澜", "拾言", "Mira ID", "Oh My Mira!", "Mira Mobile", "Mira Desktop"]) {
     if (!html.includes(marker)) failures.push("首页缺少 " + marker);
   }

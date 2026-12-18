@@ -1,6 +1,7 @@
-import MobileLandingPage from "../pages/MobileLandingPage";
+import { OhMyMiraPage } from "./OhMyMiraPage";
+import { DesktopPage } from "./DesktopPage";
+import { MobilePage } from "./MobilePage";
 import AboutLandingPage from "../pages/AboutLandingPage";
-import { mobileLandingMeta } from "../content/mobile-landing";
 import { CreatePage } from "./Create";
 import { Mira } from "./Mira";
 import { EngineeringPage } from "./Engineering";
@@ -8,6 +9,12 @@ import { EcosystemPage } from "./Ecosystem";
 
 // Both the Folio static build and React Router consume the same view and metadata.
 export const portalPages = [
+  { path: "/mira/desktop", title: "Mira Desktop", Page: DesktopPage,
+    description: "下载 Windows、macOS 桌面端，使用工作区、文件与工具。" },
+  { path: "/mira/mobile", title: "Mira Mobile", Page: MobilePage,
+    description: "下载 Android 手机端，了解 iOS 测试版、独立对话与桌面回连。" },
+  { path: "/mira/oh-my-mira", title: "Oh My Mira!", Page: OhMyMiraPage,
+    description: "规划中的云端个人智能体，连接桌面、手机、即时通讯工具和第三方应用。" },
   {
     path: "/mira", title: "Mira · 一个 Mira，多种形态", Page: Mira,
     description: "从聊天出发，最终回到『接住你』。下载 Mira Desktop 和 Mira Mobile，了解未来的 Oh My Mira!。",
@@ -28,5 +35,4 @@ export const portalPages = [
     path: "/about", title: "关于我们", Page: AboutLandingPage,
     description: "UIChat Mira 的理念、人类维护者与 AI 协作者、实际贡献和公平劳动声明。",
   },
-  { ...mobileLandingMeta, Page: MobileLandingPage },
 ];

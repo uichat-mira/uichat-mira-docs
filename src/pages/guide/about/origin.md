@@ -26,7 +26,7 @@ UIChat Mira 是一个开放的技术创造组织。我们做自己的产品，�
 一个 Mira，有多种形态。
 
 - [Mira Desktop](/mira/#desktop) 在电脑上保存会话和工作空间。你可以接入本地或远程模型，按需授权工具。
-- [Mira Mobile](/guide/about/mobile/) 可以独立连接模型服务，也可以操作已配对或获得云授权的在线桌面。
+- [Mira Mobile](/mira/mobile/) 可以独立连接模型服务，也可以操作已配对或获得云授权的在线桌面。
 - [Oh My Mira!](/mira/#oh-my-mira) 是未来规划。我们希望个人智能体能常驻云端，跨渠道工作，也能嵌入第三方应用。当前可查到的[烤派 Cloud Pi](/engineering/#cloud-pi) 是独立的工程实验。
 
 ## 核心产品域

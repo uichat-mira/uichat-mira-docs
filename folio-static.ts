@@ -20,7 +20,6 @@ import {
   type FolioStaticBuildOptions,
   type FolioStaticRoute,
 } from "@uichat-mira/folio/vite";
-import { mobileLandingMeta } from "./src/content/mobile-landing";
 import { portalPages } from "./src/portal/pages";
 import { orderBlogDocs } from "./src/content/blog-chronology";
 import { archiveMetadata, homePage, missingPage, pageMetadata } from "./src/content/metadata";
@@ -139,7 +138,6 @@ function routes(context: FolioStaticBuildContext): FolioStaticRoute[] {
       body: areaBody(area, context),
     });
     for (const doc of area.docs) {
-      if (doc.path === mobileLandingMeta.path) continue;
       result.push({
         ...pageMetadata(doc, context.base, doc),
         body: doc.root === "blogs"

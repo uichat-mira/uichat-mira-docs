@@ -100,7 +100,7 @@ export function EngineeringPage() {
           ["飞书实测", cloudPi + "/blob/dev/docs/engineering/agt-029-live-evidence.md"], ["项目仓库", cloudPi],
         ]}>
           <p>烤派让研究和协作任务在云端运行。团队已记录联网研究、Web 读图、飞书私聊和授权群内 @ 的往返结果。进入实验需要 Mira ID 和相应授权，具体工具取决于实例配置。</p>
-          <p>我们将烤派作为一项独立的工程实验。<Link to="/mira/#oh-my-mira">Oh My Mira!</Link> 是未来计划中的个人智能体。</p>
+          <p>我们将烤派作为一项独立的工程实验。<Link to="/mira/oh-my-mira/">Oh My Mira!</Link> 是未来计划中的个人智能体。</p>
         </Topic>
         <Topic id="standards" title="规范与协作机制" subtitle="怎样参与一次变更" links={[
           ["组织工程规范", rules + "AGENTS.md"], ["事实归属", rules + "docs/governance/source-of-truth.md"],

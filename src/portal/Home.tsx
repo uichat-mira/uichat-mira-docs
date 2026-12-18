@@ -1,3 +1,5 @@
+import { useRef, useState } from "react";
+import { ZoomIn, Laptop, Radio, Monitor, PenLine, Terminal, ScanSearch, GitMerge, Activity, FlaskConical } from "lucide-react";
 import type { FolioDoc } from "@uichat-mira/folio";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { Link, useHref } from "react-router-dom";
@@ -80,79 +82,91 @@ export function Philosophy() {
 }
 
 export function Flagship() {
-  return (
-    <section className="home-flagship" id="mira">
-      <div className="portal-width portal-spread">
-        <Devices />
-        <div className="portal-copy">
-          <p className="chapter-name" id="home-open-title">Mira</p>
-          <h2>从聊天出发，<br />最终回到『接住你』。</h2>
-          <p>在电脑上和 Mira 讨论一份手稿。出门后，只要桌面主机在线、手机已连接，就能打开原来的对话，接着改那一段。</p>
-          <div className="portal-actions">
-            <Link className="portal-link" to="/mira/#desktop">Mira Desktop <ArrowRight /></Link>
-            <Link className="portal-link" to="/guide/about/mobile/">Mira Mobile <ArrowRight /></Link>
-          </div>
-          <p className="future-note"><Link to="/mira/#oh-my-mira">Oh My Mira!</Link> 是我们规划中的云端常驻个人智能体。</p>
-        </div>
-      </div>
-    </section>
-  );
+  const [step, setStep] = useState(0);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const images = useHref("/images/portal/");
+  const demo = [
+    {
+      name: "桌面查资料",
+      desc: "让 Mira 翻一遍夜测记录。飞书群里最后那条消息，原来是定时任务发的，当时没人再 @ 机器人。",
+      art: "night", alt: "深夜的书桌上，电脑屏幕亮着一行实验记录。",
+      caption: "夜里 · 核对最后一条消息",
+      label: "查看桌面端", url: "/mira/desktop/",
+    },
+    {
+      name: "手机接着问",
+      desc: "在路上接着问 Mira，「那晚为什么又拆掉了它？」桌面主机保持在线，用已配对并获准读写的手机就能继续这段对话。",
+      art: "journey", alt: "列车掠过海湾，窗边的手机旁挂着一只红纸鹤。",
+      caption: "途中 · 追问实验的转折",
+      label: "查看手机端", url: "/mira/mobile/",
+    },
+    {
+      name: "回到电脑",
+      desc: "手机上的追问还在。和 Mira 一起写下开头，「那天夜里，机器人第一次主动在群里说了话。几个小时后，我们拆掉了它。」",
+      art: "draft", alt: "午后的书桌上，钢笔搁在摊开的手稿旁。",
+      caption: "午后 · 写下实验手记",
+      label: "读这篇实验手记", url: "/blogs/engineering/hermes-feishu-agent-night-test/",
+    },
+  ];
+  const { desc, art, alt, caption, label, url } = demo[step];
+  return <section className="home-flagship" id="mira"><div className="portal-width story">
+    <div className="storytext">
+      <h2 id="home-open-title">一个 Mira，随你而在。</h2>
+      <div className="modes">{demo.map(({name},i)=><button key={name} aria-pressed={step===i} onClick={()=>setStep(i)}>{name}</button>)}</div>
+      <div aria-live="polite"><p>{desc}</p><Link className="portal-link" to={url}>{label} <ArrowRight/></Link></div>
+      <p className="future-note"><Link to="/mira/oh-my-mira/">Oh My Mira!</Link>　规划中 · 让个人智能体在云端常驻。</p>
+    </div>
+    <figure className="scene">
+      <img className="scene-art" src={images + "hermes-" + art + ".webp"} alt={alt} loading="lazy" />
+      <figcaption>{caption}<button onClick={()=>dialog.current?.showModal()}>桌面实图 <ZoomIn size={15}/></button></figcaption>
+      <dialog ref={dialog} aria-label="Mira Desktop 正式版实图"><button onClick={()=>dialog.current?.close()}>关闭 ×</button><img src={useHref("/images/product/desktop-followup.png")} alt="Mira Desktop 正式版对话截图，左边是会话列表，右边是两轮对话。"/></dialog>
+    </figure>
+  </div></section>
 }
 
 export function Ecosystem() {
-  return (
-    <section className="portal-width home-directory" id="ecosystem">
-      <div className="chapter-heading">
-        <h2>开放生态</h2>
-        <Link className="portal-link" to="/ecosystem/">认识六个项目 <ArrowRight /></Link>
-      </div>
-      <p>这些工具由 UIChat Mira 开发，各自独立成长。</p>
-      <ul className="project-index">
-        {projects.map((project) => (
-          <li key={project.id}>
-            <Link to={"/ecosystem/#" + project.id}>
-              <ProjectIcon project={project} />
-              <div><h3>{project.name}</h3><p>{project.summary}</p></div>
-              <ArrowRight className="row-arrow" size={18} aria-hidden="true" />
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
+  return <section className="portal-width home-directory" id="ecosystem">
+    <div className="chapter-heading"><h2>开放生态</h2><Link className="portal-link" to="/ecosystem/">全部项目 <ArrowRight/></Link></div>
+    <p>由 UIChat Mira 开发，六个项目各自生长。</p>
+    <div className="exhibits">{projects.map((p,i)=><Link key={p.id} className={'exhibit x'+i} to={'/ecosystem/#'+p.id}>
+      <ProjectIcon project={p}/><ArrowUpRight size={19}/>
+      <h3>{p.name}{i===0?' Cloudpiercer':''}</h3><p>{p.summary}</p>
+      {i===0&&<div className="signal" aria-hidden="true"><Laptop/><i/><Radio/><i/><Monitor/></div>}
+      {i===1&&<div className="book" aria-hidden="true"><b>Folio</b><i>Notes on publishing</i></div>}
+    </Link>)}</div>
+  </section>
 }
 
 export function Engineering() {
-  return (
-    <section className="home-engineering" id="engineering">
-      <div className="portal-width portal-spread">
-        <div className="portal-copy">
-          <p className="chapter-name">工程体系</p>
-          <h2>换了账号，<br className="wide-break" />侧栏会跟着更新吗？</h2>
-          <p>测试通过了，维护者却发现，测试里多了一次用户不会做的刷新。跟着 Mira Mobile 的这次改动，看看人和 AI 如何一起交付软件。</p>
-          <Link className="portal-link" to="/engineering/#case">走读整次交付 <ArrowRight /></Link>
-        </div>
-        <ol className="case-steps">
-          <li><strong>提出与施工</strong><span>牛马接下 Mobile #366</span></li>
-          <li><strong>验证与审查</strong><span>代码通过，测试留下疑问</span></li>
-          <li><strong>返工与复验</strong><span>让侧栏一直开着再测一次</span></li>
-          <li><strong>决定与交付</strong><span>从 PR #367 追到 Android 安装包</span></li>
-        </ol>
-      </div>
-    </section>
-  );
+  const stages = [
+    [PenLine,"维护者","写下目标","明确要解决的问题，约定怎样才算做好。","standards"],
+    [Terminal,"牛马","提交改动","在隔离环境里写代码，交出改动和验证记录。","worker"],
+    [ScanSearch,"审查员","找出疑点","只读审查，指出可能出错的地方和复现办法。","review"],
+    [GitMerge,"维护者","决定交付","亲自复验，决定退回修改、合并或授权发布。","standards"]
+  ] as const;
+  return <section className="home-engineering" id="engineering"><div className="portal-width">
+    <p className="chapter-name">工程体系</p>
+    <div className="chapter-heading"><h2>人和智能体，怎样一起做软件？</h2><Link className="portal-link" to="/engineering/">走进工程现场 <ArrowRight/></Link></div>
+    <ol className="process">{stages.map(([Icon,who,title,detail,id])=><li key={title}><Link to={'/engineering/#'+id}><span><Icon size={25}/></span><small>{who}</small><h3>{title}</h3><p>{detail}</p></Link></li>)}</ol>
+    <div className="infra"><Link to="/engineering/#control-room"><Activity/>中央厂务室 <span>查看构建与部署</span><ArrowUpRight/></Link>
+    <Link to="/engineering/#cloud-pi"><FlaskConical/>烤派 <span>云端智能体实验</span><ArrowUpRight/></Link></div>
+    <Link className="caseLink" to="/engineering/#case">交付实录　<span>一次测试通过后，我们为什么还要把侧栏打开再测一遍？</span><ArrowRight size={18}/></Link>
+  </div></section>
 }
 
 export type RecentPost = Pick<FolioDoc, "path" | "title" | "date" | "group">;
 
 export function Creation({ posts }: { posts: RecentPost[] }) {
   return (
-    <section className="portal-width home-creation" id="create">
-      <div className="portal-copy">
-        <h2 id="home-writing-title">创造</h2>
-        <p>实验室里的原型、可以复用的开源技能，还有成员们独立完成的作品。我们把过程也写了下来。</p>
-        <Link className="portal-link" to="/create/">走进实验室与作品集 <ArrowRight /></Link>
-      </div>
+    <section className="portal-width works" id="create">
+      <div className="chapter-heading"><h2 id="home-writing-title">创造</h2><Link className="portal-link" to="/create/">实验室与作品集 <ArrowRight/></Link></div>
+      <div className="featureRow">
+      <Link className="coverStory" to="/blogs/engineering/hermes-feishu-agent-night-test/">
+        <img src={useHref('/images/portal/craft-1080.webp')} alt="创作桌上的手稿与工具，实验手记配图" loading="lazy"/>
+        <small>实验手记　 /　 Tomz 与 Mira 合写</small>
+        <h3>Hermes 的一夜飞书实验 <ArrowUpRight size={21}/></h3>
+        <p>机器人终于主动发出了消息。几个小时后，我们却拆掉了它。</p>
+      </Link>
       <div className="latest-writing">
         <div className="chapter-heading">
           <h3>最近的文章</h3>
@@ -170,6 +184,8 @@ export function Creation({ posts }: { posts: RecentPost[] }) {
         </ul>
         <Link className="portal-link" id="home-now-title" to="/guide/status/current/">查看产品现状 <ArrowRight /></Link>
       </div>
+      </div>
+      <div className="indexes">{[["技术原型","prototypes"],["开源技能","skills"],["工程实践","practice"],["研究与观点","research"],["成员独立作品","independent"]].map(([name,id])=><Link key={id} to={"/create/#"+id}>{name} <ArrowUpRight size={15}/></Link>)}</div>
     </section>
   );
 }

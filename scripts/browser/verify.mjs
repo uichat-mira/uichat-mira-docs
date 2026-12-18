@@ -218,8 +218,8 @@ async function exercise(width) {
     await screenshot("download");
     await axe();
 
-    await go("/guide/about/mobile/");
-    await verifyPage("/guide/about/mobile/", "Mira Mobile", "WebPage");
+    await go("/mira/mobile/");
+    await verifyPage("/mira/mobile/", "Mira Mobile", "WebPage");
     assert.match(await at("#standalone").innerText(), /模型直连/);
     await go("/guide/configuration/mobile-remote-access/");
     await verifyPage("/guide/configuration/mobile-remote-access/", "连接桌面", "TechArticle");

@@ -25,7 +25,7 @@ Desktop dev 当前根包版本为 `0.107.1`。正式安装包、生产分支与�
 ## 已有产品域
 
 - **Mira Desktop** 保存桌面会话与工作空间，按配置调用模型、工具和微应用。保持在线时，它也能作为手机连接的 Host。
-- **[Mira Mobile](/guide/about/mobile/)** 可以独立配置模型，手机直接请求模型服务。若要从手机接着聊电脑上的内容，请[连接桌面](/guide/configuration/mobile-remote-access/)并打开原会话。
+- **[Mira Mobile](/mira/mobile/)** 可以独立配置模型，手机直接请求模型服务。若要从手机接着聊电脑上的内容，请[连接桌面](/guide/configuration/mobile-remote-access/)并打开原会话。
 - **[Oh My Mira!](/mira/#oh-my-mira)** 是未来云端常驻、跨渠道、可嵌入第三方应用的个人智能体，尚未正式交付。
 
 ## Chat、导航与 Workspace 当前快照

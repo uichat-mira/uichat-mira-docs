@@ -9,7 +9,7 @@ order: 32
 
 电脑上有一份刚改到一半的提纲，出门后想接着改。让电脑保持唤醒、Mira Desktop 保持运行，在手机上打开**那台电脑的原会话**。手机发送的是下一条消息，历史和执行仍在桌面。电脑睡眠或离线后，要等它恢复连接才能继续。
 
-以下步骤对应 [Desktop v0.107.1](https://github.com/uichat-mira/mira-desktop/releases/tag/v0.107.1) 和 [Mobile v0.5.2](https://github.com/uichat-mira/mira-mobile/releases/tag/v0.5.2)。[Mira Mobile](/guide/about/mobile/) 提供下载入口。正式版有 Android 签名 APK，iOS 真机 IPA 仅随开发版提供，需自行签名后侧载。
+以下步骤对应 [Desktop v0.107.1](https://github.com/uichat-mira/mira-desktop/releases/tag/v0.107.1) 和 [Mobile v0.5.2](https://github.com/uichat-mira/mira-mobile/releases/tag/v0.5.2)。[Mira Mobile](/mira/mobile/) 提供下载入口。正式版有 Android 签名 APK，iOS 真机 IPA 仅随开发版提供，需自行签名后侧载。
 
 ## 先选连接方式
 

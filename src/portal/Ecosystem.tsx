@@ -71,7 +71,7 @@ export function EcosystemPage() {
                 <p className="project-status">{detail.status}</p>
                 <Links items={[
                   [detail.entry, project.href],
-                  source === project.href ? ["下载 Mira Mobile", "/guide/about/mobile/#download"] : ["项目源码", source],
+                  source === project.href ? ["下载 Mira Mobile", "/mira/mobile/#download"] : ["项目源码", source],
                 ]} />
               </div>
             </section>
