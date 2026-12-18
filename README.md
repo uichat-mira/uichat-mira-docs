@@ -1,35 +1,49 @@
-# UIChat Mira 产品文档
+# UIChat Mira 公共门户与文档
 
-面向 [UIChat Mira](https://github.com/uichat-mira/mira-desktop) 的精选产品文档站。内容依据源码 `dev` 分支整理，覆盖品牌、哲学、产品、架构、工程与当前状态。
+[UIChat Mira](https://github.com/uichat-mira) 是一个开放的技术创造组织。本站介绍旗舰产品 Mira、开放生态、工程体系、创造与参与者，并收录使用指南、技术文档和博客。浏览本站无需登录。
 
-- Sites：https://uichat-mira-docs.dangjingtao.chatgpt.site
-- GitHub Pages：https://uichat-mira.github.io/uichat-mira-docs/
+[官网](https://mira.tomz.io/) · [GitHub Pages](https://uichat-mira.github.io/uichat-mira-docs/) · [站点变更与验证记录](.github/portal/) · [Folio 消费边界](.github/FOLIO-ALIGNMENT.md)
 
-## 文档结构
+## 从哪里修改
 
-Markdown 位于 `docs/<section>/*.md`：
+| 路径 | 内容 |
+| --- | --- |
+| `src/portal/` | 首页、频道、导航、搜索、发布渠道与插画布局 |
+| `src/pages/guide/`、`src/pages/api/` | 产品指南、版本快照、架构与工程说明 |
+| `src/pages/design-md/` | 视觉手册及合并章节 |
+| `src/pages/blogs/` | 博客原文、日期与署名。归档按时间和编辑顺序倒排，RSS 同日条目沿用 URL 排序 |
+| `folio-static.ts`、`src/content/` | Folio 静态输出、站点内容适配、作者和历史地址 |
+| `scripts/historical-routes.mjs` | 保留的旧链接和明确迁移的外站地址 |
 
-- `about`：品牌、作者、产品地图
-- `philosophy`：本地优先、可控自主、证据
-- `product`：工作区、知识与评测、角色与微应用
-- `architecture`：运行时、Agent、Harness、Provider
-- `engineering`：源码、文档系统、开发验证
-- `status`：当前实现与方向
-
-站点自动从 frontmatter 生成侧栏与 Sitemap，并以 Ctrl/Command + K 搜索标题、描述和 Markdown 全文。
+产品行为以正式发布、对应提交和可复现操作为依据。开发分支与正式标签可能沿用同一版本号。调整指南时请核对 `src/pages/guide/status/current.md`。四份历史 Benchmark 页面从公开数据生成，核验用 `pnpm run verify:benchmark`。正文和历史结果的变更请与样式调整分开审查。
 
 ## 本地开发
 
-```bash
-pnpm install
-pnpm dev
-```
-
-构建验证：
+使用 CI 的 Node.js 22 和 pnpm 11.5.2。Vite 的默认入口为根路径。按 Ctrl + K 或 Command + K 搜索。
 
 ```bash
-pnpm build
+pnpm install --frozen-lockfile
+pnpm run dev
 ```
+
+在 Bash 中按顺序验证。每次构建都会重写 `dist/`，并执行 Folio、类型、Benchmark 和 Feed 检查。
+
+```bash
+pnpm exec tsc -b
+pnpm run comic:test
+node --test scripts/verify-current-status.test.mjs
+pnpm exec playwright install chromium
+CF_PAGES=1 pnpm run build
+EXPECTED_BASE='' pnpm run verify:static-output
+EXPECTED_BASE='' pnpm run verify:browser
+pnpm run build:github-pages
+EXPECTED_BASE=uichat-mira-docs pnpm run verify:static-output
+EXPECTED_BASE=uichat-mira-docs pnpm run verify:browser
+```
+
+已有 Chromium 时可跳过浏览器下载，设置 `CHROMIUM_PATH` 指向可执行文件。浏览器回归默认读取 `dist/`，也可用 `BUILD_DIR` 指定已保存的构建目录。设置 `EVIDENCE_DIR` 可保留 1440、390 和 320 像素截图。测试启动仅监听本机的静态服务，验证 404、键盘与触控、六条访问路径、搜索、主题、元数据、可访问性与离线缓存。下载测试主动断开外部 API，核对回退版本和提示。实际版本与资产需另行[核实](.github/portal/downloads.md)。
+
+用本地 Desktop dev 检出目录核对快照时，设置 `MIRA_SOURCE_ROOT` 与 `MIRA_SOURCE_PACKAGE` 分别指向仓库根目录和其中的 `package.json`，再执行 `pnpm run verify:current-status`。
 
 ## 分支与部署
 

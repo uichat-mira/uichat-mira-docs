@@ -1,0 +1,296 @@
+[
+  {
+    "route": "/blogs/radar/agent-data-is-not-instruction/",
+    "title": "当网页里的文字试图指挥 Agent，安全扫描该检查什么？",
+    "date": "2026-11-02",
+    "snapshotSHA": "5036067d3a87ba95d798e01ededc7fbd678327de",
+    "committedAt": "2026-10-31T22:46:48Z",
+    "source": "https://api.github.com/repos/uichat-mira/mira-desktop/commits?sha=dev&until=2026-11-02T15%3A59%3A59Z&per_page=1",
+    "links": [
+      {
+        "href": "https://github.com/uichat-mira/mira-desktop/blob/dev/server/src/agent/nodes/retrieve.ts",
+        "snapshotHref": "https://github.com/uichat-mira/mira-desktop/blob/5036067d3a87ba95d798e01ededc7fbd678327de/server/src/agent/nodes/retrieve.ts",
+        "labels": [
+          "RAG 检索节点"
+        ],
+        "lines": 118,
+        "sha256": "1bf14b5cc2d350de78fccfb4ede4cbbec285fa6c5c4cdb620ea2b945d55e915b"
+      },
+      {
+        "href": "https://github.com/uichat-mira/mira-desktop/blob/dev/server/src/agent/nodes/evidence.ts",
+        "snapshotHref": "https://github.com/uichat-mira/mira-desktop/blob/5036067d3a87ba95d798e01ededc7fbd678327de/server/src/agent/nodes/evidence.ts",
+        "labels": [
+          "Evidence 节点"
+        ],
+        "lines": 80,
+        "sha256": "3fa23cbcf70100bf99b32e21bf367870a1de41b57da883a5e86615698e2518ec"
+      },
+      {
+        "href": "https://github.com/uichat-mira/mira-desktop/blob/dev/server/src/agent/planner/runtime-memory.ts",
+        "snapshotHref": "https://github.com/uichat-mira/mira-desktop/blob/5036067d3a87ba95d798e01ededc7fbd678327de/server/src/agent/planner/runtime-memory.ts",
+        "labels": [
+          "Planner 的运行记忆构造"
+        ],
+        "lines": 303,
+        "sha256": "e0871eed8aa7b2ca57e28def6a92f130683536b9306d8b3fec4d0c1a91275cec"
+      },
+      {
+        "href": "https://github.com/uichat-mira/mira-desktop/blob/dev/server/src/agent/nodes/policy-node.ts",
+        "snapshotHref": "https://github.com/uichat-mira/mira-desktop/blob/5036067d3a87ba95d798e01ededc7fbd678327de/server/src/agent/nodes/policy-node.ts",
+        "labels": [
+          "Policy 节点"
+        ],
+        "lines": 406,
+        "sha256": "158d8e2820ecc5a86b223bf7d67fbeac69356392982df356d83a64fdb8da4c00"
+      },
+      {
+        "href": "https://github.com/uichat-mira/mira-desktop/blob/dev/server/src/agent/nodes/tool-node.ts",
+        "snapshotHref": "https://github.com/uichat-mira/mira-desktop/blob/5036067d3a87ba95d798e01ededc7fbd678327de/server/src/agent/nodes/tool-node.ts",
+        "labels": [
+          "Tool 节点"
+        ],
+        "lines": 571,
+        "sha256": "f95e3bb30d4fd62f1e1e35a59ba91adb927ae29bee1ab12f7b13d94d4ecb8667"
+      },
+      {
+        "href": "https://github.com/uichat-mira/mira-desktop/blob/dev/server/src/agent/resume.ts",
+        "snapshotHref": "https://github.com/uichat-mira/mira-desktop/blob/5036067d3a87ba95d798e01ededc7fbd678327de/server/src/agent/resume.ts",
+        "labels": [
+          "恢复代码"
+        ],
+        "lines": 730,
+        "sha256": "05a3b82c60b0b34f140098e10afc2e753cd384d342fcf1146c7207af809aa619"
+      }
+    ]
+  },
+  {
+    "route": "/blogs/radar/agent-harness-scaffolding-model-drift/",
+    "title": "模型变强之后，Agent 的编排为什么可能成为负担？",
+    "date": "2026-11-07",
+    "snapshotSHA": "5036067d3a87ba95d798e01ededc7fbd678327de",
+    "committedAt": "2026-10-31T22:46:48Z",
+    "source": "https://api.github.com/repos/uichat-mira/mira-desktop/commits?sha=dev&until=2026-11-07T15%3A59%3A59Z&per_page=1",
+    "links": [
+      {
+        "href": "https://github.com/uichat-mira/mira-desktop/blob/dev/server/src/agent/graph/index.ts",
+        "snapshotHref": "https://github.com/uichat-mira/mira-desktop/blob/5036067d3a87ba95d798e01ededc7fbd678327de/server/src/agent/graph/index.ts",
+        "labels": [
+          "AgentGraph 稳定入口"
+        ],
+        "lines": 109,
+        "sha256": "45ac4ba3f2570a7d2d510f83a03147a01539c470b2ce1f3531f0dd0414548ff8"
+      },
+      {
+        "href": "https://github.com/uichat-mira/mira-desktop/blob/dev/server/src/agent/pi-loop/index.ts",
+        "snapshotHref": "https://github.com/uichat-mira/mira-desktop/blob/5036067d3a87ba95d798e01ededc7fbd678327de/server/src/agent/pi-loop/index.ts",
+        "labels": [
+          "Pi Loop 实现"
+        ],
+        "lines": 542,
+        "sha256": "f3c73f139a88c78927991cad42b029dbe92c61ddb03fa8c3155e5250bb4163d5"
+      },
+      {
+        "href": "https://github.com/uichat-mira/mira-desktop/blob/dev/server/src/agent/nodes/generic-task-subagent.ts",
+        "snapshotHref": "https://github.com/uichat-mira/mira-desktop/blob/5036067d3a87ba95d798e01ededc7fbd678327de/server/src/agent/nodes/generic-task-subagent.ts",
+        "labels": [
+          "通用 Child 执行入口"
+        ],
+        "lines": 270,
+        "sha256": "e5a8a22b018010be401348eea2100e91df0b9850e45fa51a3a521697396ea21a"
+      },
+      {
+        "href": "https://github.com/uichat-mira/mira-desktop/blob/dev/server/src/agent/nodes/evidence.ts",
+        "snapshotHref": "https://github.com/uichat-mira/mira-desktop/blob/5036067d3a87ba95d798e01ededc7fbd678327de/server/src/agent/nodes/evidence.ts",
+        "labels": [
+          "Evidence 节点"
+        ],
+        "lines": 80,
+        "sha256": "3fa23cbcf70100bf99b32e21bf367870a1de41b57da883a5e86615698e2518ec"
+      }
+    ]
+  },
+  {
+    "route": "/blogs/radar/agent-memory-provider-cache-isolation/",
+    "title": "模型把别人的对话答给你：Agent 的记忆边界究竟止于哪里？",
+    "date": "2026-10-28",
+    "snapshotSHA": "4347aad410c9722e99e7ee88bc0dfea87aef5103",
+    "committedAt": "2026-10-26T08:14:19Z",
+    "source": "https://api.github.com/repos/uichat-mira/mira-desktop/commits?sha=dev&until=2026-10-28T15%3A59%3A59Z&per_page=1",
+    "links": [
+      {
+        "href": "https://github.com/uichat-mira/mira-desktop/blob/dev/server/src/services/provider-proxy.service/index.ts",
+        "snapshotHref": "https://github.com/uichat-mira/mira-desktop/blob/4347aad410c9722e99e7ee88bc0dfea87aef5103/server/src/services/provider-proxy.service/index.ts",
+        "labels": [
+          "Provider 解析与调用实现",
+          "Mira Desktop：Provider Proxy（dev）"
+        ],
+        "lines": 543,
+        "sha256": "6649d0a9138fd451899cc2f0b57d5a4df88165c631f4d376cd3ec62dad3f2c35"
+      }
+    ]
+  },
+  {
+    "route": "/blogs/radar/agent-monitor-must-not-be-self-governed/",
+    "title": "当 Agent 把监控删掉，还把测试改成了“监控必须不存在”",
+    "date": "2026-10-28",
+    "snapshotSHA": "4347aad410c9722e99e7ee88bc0dfea87aef5103",
+    "committedAt": "2026-10-26T08:14:19Z",
+    "source": "https://api.github.com/repos/uichat-mira/mira-desktop/commits?sha=dev&until=2026-10-28T15%3A59%3A59Z&per_page=1",
+    "links": [
+      {
+        "href": "https://github.com/uichat-mira/mira-desktop/blob/dev/server/src/agent/nodes/policy-node.ts",
+        "snapshotHref": "https://github.com/uichat-mira/mira-desktop/blob/4347aad410c9722e99e7ee88bc0dfea87aef5103/server/src/agent/nodes/policy-node.ts",
+        "labels": [
+          "Policy 节点源码",
+          "Mira Desktop：Policy Node（dev）"
+        ],
+        "lines": 406,
+        "sha256": "158d8e2820ecc5a86b223bf7d67fbeac69356392982df356d83a64fdb8da4c00"
+      },
+      {
+        "href": "https://github.com/uichat-mira/mira-desktop/blob/dev/server/src/mcp/core/permissions.ts",
+        "snapshotHref": "https://github.com/uichat-mira/mira-desktop/blob/4347aad410c9722e99e7ee88bc0dfea87aef5103/server/src/mcp/core/permissions.ts",
+        "labels": [
+          "权限实现",
+          "Mira Desktop：Invocation Approval（dev）"
+        ],
+        "lines": 137,
+        "sha256": "59ac684de854591a43e78413453c10fc7f0ccaeaa5d027260bbf711ba346f8d4"
+      }
+    ]
+  },
+  {
+    "route": "/blogs/radar/agent-policy-inclusion-needs-proof/",
+    "title": "当 Agent 申请更多权限，谁能证明策略没有悄悄放宽？",
+    "date": "2026-11-12",
+    "snapshotSHA": "5036067d3a87ba95d798e01ededc7fbd678327de",
+    "committedAt": "2026-10-31T22:46:48Z",
+    "source": "https://api.github.com/repos/uichat-mira/mira-desktop/commits?sha=dev&until=2026-11-12T15%3A59%3A59Z&per_page=1",
+    "links": [
+      {
+        "href": "https://github.com/uichat-mira/mira-desktop/blob/dev/server/src/agent/policy.ts",
+        "snapshotHref": "https://github.com/uichat-mira/mira-desktop/blob/5036067d3a87ba95d798e01ededc7fbd678327de/server/src/agent/policy.ts",
+        "labels": [
+          "当前 Agent Policy"
+        ],
+        "lines": 49,
+        "sha256": "682d7486e25764796a05d955bd27f38e5641711c2625db3a5783c1802d2e7cdf"
+      },
+      {
+        "href": "https://github.com/uichat-mira/mira-desktop/blob/dev/server/src/mcp/tools/terminal-session.tool.ts",
+        "snapshotHref": "https://github.com/uichat-mira/mira-desktop/blob/5036067d3a87ba95d798e01ededc7fbd678327de/server/src/mcp/tools/terminal-session.tool.ts",
+        "labels": [
+          "当前 Terminal 工具"
+        ],
+        "lines": 149,
+        "sha256": "48062e155f0b07d25dcaac6274fd3f45596fab6e8f2d83041dd396302c14bddb"
+      }
+    ]
+  },
+  {
+    "route": "/blogs/radar/site-recognizes-agent-not-user-delegation/",
+    "title": "网站认出了 Agent，却不知道它替谁办事",
+    "date": "2026-11-05",
+    "snapshotSHA": "5036067d3a87ba95d798e01ededc7fbd678327de",
+    "committedAt": "2026-10-31T22:46:48Z",
+    "source": "https://api.github.com/repos/uichat-mira/mira-desktop/commits?sha=dev&until=2026-11-05T15%3A59%3A59Z&per_page=1",
+    "links": [
+      {
+        "href": "https://github.com/uichat-mira/mira-desktop/blob/dev/server/src/mcp/tools/browser-tools.tool.ts",
+        "snapshotHref": "https://github.com/uichat-mira/mira-desktop/blob/5036067d3a87ba95d798e01ededc7fbd678327de/server/src/mcp/tools/browser-tools.tool.ts",
+        "labels": [
+          "Browser Tool 定义"
+        ],
+        "lines": 697,
+        "sha256": "f98e2aaa9ebc8dea24ae1a076f3257d70102543b37d7c218d3549b5d7983dc0e"
+      }
+    ]
+  },
+  {
+    "route": "/blogs/radar/tool-output-provenance/",
+    "title": "工具返回里写着“已批准”，Agent 该信吗？",
+    "date": "2026-09-17",
+    "snapshotSHA": "6e7405b6a8f98610bbcfd82dc3908dfcb3211840",
+    "committedAt": "2026-09-17T00:40:27Z",
+    "source": "https://api.github.com/repos/uichat-mira/mira-desktop/commits?sha=dev&until=2026-09-17T15%3A59%3A59Z&per_page=1",
+    "links": [
+      {
+        "href": "https://github.com/uichat-mira/mira-desktop/blob/dev/server/src/agent/evidence.ts",
+        "snapshotHref": "https://github.com/uichat-mira/mira-desktop/blob/6e7405b6a8f98610bbcfd82dc3908dfcb3211840/server/src/agent/evidence.ts",
+        "labels": [
+          "Mira Evidence summary 实现"
+        ],
+        "lines": 792,
+        "sha256": "36c34a1f189c36a110a9385e73fda248a2922fa0e5ed5b490623896b87f6ff6e"
+      }
+    ]
+  },
+  {
+    "route": "/blogs/radar/webmcp-tools-are-not-permissions/",
+    "title": "网页把按钮变成工具，Agent 就能放心调用了吗？",
+    "date": "2026-10-27",
+    "snapshotSHA": "4347aad410c9722e99e7ee88bc0dfea87aef5103",
+    "committedAt": "2026-10-26T08:14:19Z",
+    "source": "https://api.github.com/repos/uichat-mira/mira-desktop/commits?sha=dev&until=2026-10-27T15%3A59%3A59Z&per_page=1",
+    "links": [
+      {
+        "href": "https://github.com/uichat-mira/mira-desktop/blob/dev/server/src/mcp/tools/browser-tools.tool.ts",
+        "snapshotHref": "https://github.com/uichat-mira/mira-desktop/blob/4347aad410c9722e99e7ee88bc0dfea87aef5103/server/src/mcp/tools/browser-tools.tool.ts",
+        "labels": [
+          "实际工具定义",
+          "Mira Desktop：Managed Browser 工具定义（dev）"
+        ],
+        "lines": 697,
+        "sha256": "f98e2aaa9ebc8dea24ae1a076f3257d70102543b37d7c218d3549b5d7983dc0e"
+      },
+      {
+        "href": "https://github.com/uichat-mira/mira-desktop/blob/dev/server/src/mcp/tools/browser-attached.tool.ts",
+        "snapshotHref": "https://github.com/uichat-mira/mira-desktop/blob/4347aad410c9722e99e7ee88bc0dfea87aef5103/server/src/mcp/tools/browser-attached.tool.ts",
+        "labels": [
+          "工具定义",
+          "Mira Desktop：Attached Browser 工具定义（dev）"
+        ],
+        "lines": 178,
+        "sha256": "336adc7415ca26511c050e78cb8bf241256452073ba85f9ae4aac5012fd29970"
+      }
+    ]
+  },
+  {
+    "route": "/blogs/radar/remote-skills-are-not-tool-grants/",
+    "title": "当 Agent 可以远程下载“技能”，它到底获得了什么？",
+    "date": "2026-09-25",
+    "snapshotSHA": "b0b3272f1d4c01a79c8171252c70b06dcada18bf",
+    "committedAt": "2026-09-24T04:10:15Z",
+    "source": "https://api.github.com/repos/modelcontextprotocol/ext-skills/commits?sha=main&until=2026-09-25T15%3A59%3A59Z&per_page=1",
+    "links": [
+      {
+        "href": "https://github.com/modelcontextprotocol/ext-skills/blob/main/specification/stable/skills.mdx",
+        "snapshotHref": "https://github.com/modelcontextprotocol/ext-skills/blob/b0b3272f1d4c01a79c8171252c70b06dcada18bf/specification/stable/skills.mdx",
+        "labels": [
+          "MCP Skills stable specification"
+        ],
+        "lines": 882,
+        "sha256": "b8b4c2faf0ef38d72114b8ea2c4e29bbba1d30151b8dc3b476ca31f685de610c"
+      }
+    ]
+  },
+  {
+    "route": "/blogs/radar/workspace-boundary-toctou/",
+    "title": "工作区边界通过了检查，为什么文件操作仍可能越界？",
+    "date": "2026-09-15",
+    "snapshotSHA": "0e313cf4f2f1ffc791c47334f90439e1e25b077e",
+    "committedAt": "2026-09-10T10:57:33Z",
+    "source": "https://api.github.com/repos/uichat-mira/mira-desktop/commits?sha=prod&until=2026-09-15T15%3A59%3A59Z&per_page=1",
+    "links": [
+      {
+        "href": "https://github.com/uichat-mira/mira-desktop/blob/prod/server/src/mcp/edit/runtime.ts",
+        "snapshotHref": "https://github.com/uichat-mira/mira-desktop/blob/0e313cf4f2f1ffc791c47334f90439e1e25b077e/server/src/mcp/edit/runtime.ts",
+        "labels": [
+          "Mira edit runtime"
+        ],
+        "lines": 227,
+        "sha256": "017d41910e0df62c46efa7225b31d64c570c51f9b33f48f23b3a2f05d3049c83"
+      }
+    ]
+  }
+]

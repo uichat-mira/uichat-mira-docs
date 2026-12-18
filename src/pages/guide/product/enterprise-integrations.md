@@ -1,6 +1,6 @@
 ---
 title: 企业集成
-description: 外部协作平台的 Instance、AccessPoint、MicroApp Binding 和运行边界。
+description: 在 Mira Desktop 配置企业微信机器人，区分群通知与知识问答，并核对正式版和开发版可用的接入方式。
 group: 产品能力
 order: 16
 ---
@@ -9,181 +9,92 @@ order: 16
 
 ## 文档范围
 
-本页说明 Mira 如何连接企业协作平台，以及平台实例、接入点和业务工作流之间的关系。
+想让 Mira 在企业微信群发一条通知，使用 **Webhook 机器人**。想让群成员向机器人提问，按下文的**正式版**步骤配置智能机器人，并先确认知识库里的内容可以给群成员看。
 
-当前已实现的平台重点是企业微信。飞书、钉钉等入口存在于产品规划或占位中，不应被描述为已完整交付。
+[Desktop v0.107.1](https://github.com/uichat-mira/mira-desktop/releases/tag/v0.107.1) 支持原知识库问答。[开发版](https://github.com/uichat-mira/mira-desktop/pull/610)已移除这条问答路径。升级前请先核对版本，原有机器人不会自动改用知屿。
 
-![企业集成概览](/images/guide/enterprise-overview.svg)
+![企业微信设置中列出的智能机器人和 Webhook 机器人均未启用](/images/guide/enterprise-overview.svg)
+
+图为 Desktop v0.107.1 的本地示例，预先添加了两种接入方式，均未启用。新账户可能显示「已接入方式 0 项」。
 
 ## 核心模型
 
-```text
-Platform
-→ Instance
-→ AccessPoint / Capability
-→ MicroApp Binding
-→ Business Runtime
-→ Reply or Notification
-```
-
-| 对象 | 说明 |
-| --- | --- |
-| Platform | 企业微信、飞书、钉钉等平台类型 |
-| Instance | 某个组织或账号的连接实例 |
-| AccessPoint / Capability | 智能机器人、Webhook 等具体入口 |
-| MicroApp Binding | 入口绑定的业务工作流和配置 |
-| Runtime | 实际执行知识问答、通知或其他业务逻辑的 Service |
-
-平台连接和业务能力必须分开。配置企业微信不代表所有 MicroApp、Tool 或 Agent 能力都会自动暴露。
+「企业微信」是平台。一个「接入」对应你配置的连接实例，下面有不同的接入方式。智能机器人还要绑定处理问题的微应用。例如，群成员提出问题后，机器人把文本交给知识库问答微应用，桌面执行检索和生成，机器人再把文本答案发回去。
 
 ## 当前平台状态
 
-| 平台 | 当前状态 | 说明 |
+| 接入方式 | v0.107.1 正式版 | Desktop 开发版 |
 | --- | --- | --- |
-| 企业微信 | Implemented | 支持实例、Capability、智能机器人和相关运行状态 |
-| 飞书 | Planned / Placeholder | 不代表完整连接、事件处理和消息回复已实现 |
-| 钉钉 | Planned / Placeholder | 不代表完整连接、事件处理和消息回复已实现 |
-
-具体状态以当前 UI、API 和运行验证为准。
+| 企业微信 Webhook 机器人 | 主动发消息，可向指定群发送测试消息 | 保留主动发送入口 |
+| 企业微信智能机器人 | 可绑定知识库问答，默认名为 Knowledge Query | 已移除旧问答，现有微应用没有可用的替代绑定 |
+| 飞书、钉钉 | 界面标注「规划中」 | 仍在规划中 |
 
 ## 企业微信入口
 
+在桌面打开「设置 → 企业集成 → 企业微信」，先检查当前实例下列出的接入方式。如果显示 **0 项**，请核对实例和已有配置。保存基础信息只会更新实例，不会自动添加机器人。以下步骤适用于已列出对应接入方式的实例。
+
+点「配置接入」。在「基础信息」里填写容易辨认的接入名称，按需填写企业标识，启用后点「保存基础配置」。
+
 ### 智能机器人
 
-智能机器人用于接收企业微信消息并返回处理结果。
+以下步骤适用于 **v0.107.1 正式版**。电脑需要保持运行，并能访问企业微信和所选模型服务。
 
-当前真实链路：
+**先检查默认知识库。** 正式版的[问答适配代码](https://github.com/uichat-mira/mira-desktop/blob/91cb97bfb333fba4a057fd8c39c8fcea61cad5a4/server/src/services/third-party-rag-adapter.service.ts)在知识库标识为空或找不到对应库时会改用默认库。请确认默认库也适合该群访问。删除或替换资料库前，先停用机器人，重新核对绑定后再启用。
 
-```text
-WeCom Message
-→ Smart Robot Capability
-→ MicroApp Binding
-→ knowledge_query
-→ Local Knowledge Base / RAG
-→ Text Reply
-```
-
-当前约束：
-
-- Capability 和 Binding 都需要启用；
-- AccessPoint 类型必须被目标 MicroApp 支持；
-- Binding 配置保存目标 Knowledge Base 等入口级参数；
-- 空问题可以返回 `no_reply`；
-- 当前不会自动把 Main Agent、全部 Tool 或 Skill 注入机器人请求。
+1. 在企业微信管理后台创建智能机器人，选 API 模式和长连接，取得 Bot ID 与 Secret。
+2. 回到 Mira 的「接入方式」，打开「智能机器人」，填写 Bot ID、Secret 并选择回复模式。
+3. 在「绑定微应用」中选择「Knowledge Query」（旧实例可能已改名），指定已完成索引的[知识库](/guide/product/knowledge/)。点「启用此方式」，再点「保存接入方式」。
+4. 在「状态与调试」点「启动」。连接成功后，在获准使用的测试群内 @ 机器人，发一条答案能从测试资料中找到的简短问题，核对实际回复。
 
 ### Webhook 机器人
 
-Webhook 用于 Mira 主动向企业微信群发送通知。
+1. 在指定的企业微信群添加群机器人，复制该群的 Webhook URL。
+2. 选择 Mira 内的「Webhook 机器人」，填入地址，启用并保存接入方式。
+3. 进入「状态与调试」，核对目标群，填写不含敏感信息的短消息，保持「提醒全员」关闭。**点击「发送测试消息」会实际发到群里**。发送前请确认已获授权。
 
-```text
-Mira Task / Notification
-→ WeCom Webhook
-→ Group Message
-```
-
-Webhook 与智能机器人方向不同：
-
-| 入口 | 数据方向 | 主要用途 |
-| --- | --- | --- |
-| 智能机器人 | 平台 → Mira → 平台 | 接收问题并回复 |
-| Webhook | Mira → 平台 | 主动通知和推送 |
-
-二者不应共享模糊的“机器人已配置”状态。
+Webhook URL 内含发送凭据。与 Secret 一样，请只填入对应配置项，避免出现在聊天记录、截图或公开问题单中。
 
 ## Instance 管理
 
-一个 Platform 可以存在一个或多个 Instance。Instance 至少需要记录：
-
-- 名称；
-- Platform 类型；
-- 外部 Tenant 或组织标识；
-- 启用状态；
-- 默认状态；
-- 平台级配置；
-- 创建和更新时间；
-- 关联 Capability。
-
-Secret 只能由后端凭据边界持有，不进入模型参数、普通 Evidence 或公开日志。
+一个实例保存接入名称、企业标识和启用状态。要暂停问答，在智能机器人的「状态与调试」中点「停止」，再核对连接状态。只停用实例或保存基础信息不能代替停止操作。
 
 ## Capability 管理
 
-Capability 表示 Instance 下的具体接入方式。当前可以包含：
-
-- 类型；
-- 名称；
-- 启用状态；
-- Knowledge Base 引用；
-- 配置与 Runtime 状态；
-- 默认标记；
-- MicroApp Binding。
-
-Capability 存在不等于 Runtime 已启动。页面应分别显示配置、启用、连接和错误状态。
+每种接入方式独立保存配置。Webhook 指向目标群，智能机器人使用自己的 Bot ID 和 Secret。即使两者属于同一实例，也要分别测试。
 
 ## MicroApp Binding
 
-一个 Capability 当前绑定一个 MicroApp Definition。
-
-绑定时需要验证：
-
-1. Capability 存在；
-2. MicroApp Definition 存在并启用；
-3. Capability 类型位于 `supportedAccessPoints`；
-4. Binding 配置符合 Schema；
-5. 对应 Runtime 可用。
-
-Binding 配置属于具体 AccessPoint，不应写回全局 Definition。
+正式版中，一个智能机器人接入点可绑定一个微应用。知识库问答（`knowledge_query`）只接受企业微信智能机器人入口。机器人会忽略空问题。开发版的默认列表只有「暂不绑定微应用」，[启动检查](https://github.com/uichat-mira/mira-desktop/blob/4c54b55e341558d43b030a6c9f4fc72cd92bbd4d/server/src/integrations/wecom/smart-robot.ts)会拒绝没有受支持绑定的机器人。遇到这条提示时，反复更换 Secret 无法恢复旧问答。
 
 ## 运行状态
 
-企业微信智能机器人需要提供可查询状态，例如：
-
-- 是否启用；
-- 是否已启动；
-- Bot ID；
-- 是否存在 Secret；
-- 最近连接时间；
-- 最近错误。
-
-启动失败必须保留错误原因，不能仅把按钮恢复成“未启动”。
+| 现象 | 先检查 |
+| --- | --- |
+| 启动失败 | 当前版本、接入与方式的启用状态、凭据、微应用绑定和最近错误 |
+| 显示已连接，提问无回复 | 企业微信是否向机器人投递了非空文本，桌面是否仍在线 |
+| 收到回复但内容不对 | 知识库绑定、默认库、文档索引和模型调用 |
+| Webhook 显示已发送，目标群没看到 | 核对地址对应的群与消息记录，确认是否已送达再决定是否重发 |
 
 ## 与 Agent 和 Tool 的边界
 
-企业集成负责平台连接和消息入口，不直接等于 Agent Tool。
-
-```text
-Integration Connection
-!= Agent Access
-!= Tool Exposure
-!= Approval
-```
-
-外部消息是否进入 Agent，需要独立定义上下文、工具面、审批和输出合同。当前 `knowledge_query` 主要承接知识问答，不自动获得 Main Agent 的全部执行能力。
+正式版机器人将问题交给指定微应用。群成员不能因此读到桌面会话、打开本地文件或调用全部智能体工具。主动发送、工具授权和其他接入方式的权限应分别核对。
 
 ## 当前边界
 
-- 当前主要落地平台是企业微信；
-- 当前统一 Integration MicroAPP Invoke 只覆盖 `knowledge_query`；
-- 飞书和钉钉不能作为已实现能力宣传；
-- 平台配置成功不等于所有 Capability Ready；
-- Capability Ready 不等于任意业务工作流可用；
-- 外部入口不自动继承用户桌面会话、ToolExposure 或私有 Skill Runtime；
-- Webhook 主动发送属于远端写操作，应保留明确目标和审批边界。
+正式版[智能机器人日志](https://github.com/uichat-mira/mira-desktop/blob/91cb97bfb333fba4a057fd8c39c8fcea61cad5a4/server/src/integrations/wecom/smart-robot.ts#L377-L461)可能包含群消息预览、提问原文和回答片段。发送问题报告前，请检查日志和截图，移除私人内容、企业标识和凭据。
+
+上述步骤覆盖企业微信机器人。企业通讯录同步、企业账号登录和任意平台回调均不在这条流程中。知识问答可能把提问和命中的资料片段发给配置的模型服务，请先核对数据范围。
 
 ## 验证清单
 
-1. Instance 是否属于正确 Platform；
-2. Secret 是否只保存在后端；
-3. Capability 类型和配置是否有效；
-4. Binding 是否指向兼容 MicroApp；
-5. Runtime 状态是否可查询；
-6. 入站消息是否得到预期回复或 `no_reply`；
-7. 失败是否记录可诊断错误；
-8. 主动推送是否显示目标和内容摘要；
-9. 连接是否被错误解释为 Agent 权限。
+- 群、机器人、资料和模型服务均在授权范围内。
+- 正式版智能机器人能从预期知识库回答一个测试问题。
+- Webhook 消息只抵达预期测试群，内容和发送次数与操作一致。
+- 保留版本、时间和已脱敏的错误提示，避免记录密钥或群内私密内容。
 
 ## 相关文档
 
-- [微应用中心](/guide/product/microapps)
-- [MicroApps 与独立 Runtime](/api/architecture/microapps)
-- [MCP](/guide/configuration/mcp)
-- [可控自主原则](/guide/philosophy/controlled-agency)
+- [微应用中心](/guide/product/microapps/)
+- [微应用的运行方式](/api/architecture/microapps/)
+- [MCP 服务与工具授权](/guide/configuration/mcp/)
+- [可控自主原则](/guide/philosophy/controlled-agency/)

@@ -1,0 +1,14 @@
+url,portal,bytes,SHA256,matchesGitHub,requestStartUTC
+https://github.com/uichat-mira/mira-desktop/releases/download/v0.107.1/electron_UIChat_Mira_Setup_0.107.1.exe,True,433151855,2ff04f58a270f3fe1d4310e97f4c519a550fa504b8cafe45c24e04da68c8e05c,True,2026-12-17T21:19:52.829770+00:00
+https://assets.tomz.io/mira/latest/electron_UIChat_Mira_Setup_0.107.1.exe,True,433151855,2ff04f58a270f3fe1d4310e97f4c519a550fa504b8cafe45c24e04da68c8e05c,True,2026-12-17T21:21:15.163827+00:00
+https://github.com/uichat-mira/mira-desktop/releases/download/v0.107.1/macos-arm64_UIChat.Mira-0.107.1-arm64.dmg,True,418825259,d6e031be8d49174d32b1edd74c00013ed5d9943f3830b71177ebd6c8b749438d,True,2026-12-17T21:21:25.867250+00:00
+https://assets.tomz.io/mira/macos-arm64/latest/macos-arm64_UIChat%20Mira-0.107.1-arm64.dmg,True,418825259,d6e031be8d49174d32b1edd74c00013ed5d9943f3830b71177ebd6c8b749438d,True,2026-12-17T21:23:17.347554+00:00
+https://github.com/uichat-mira/mira-desktop/releases/download/v0.107.1/macos-intel_UIChat.Mira-0.107.1.dmg,True,424654140,5b796a85584ce343ae215cc03c16a2b55cb9379cb2f78b890cba5441d1119d45,True,2026-12-17T21:23:26.712703+00:00
+https://assets.tomz.io/mira/macos-intel/latest/macos-intel_UIChat%20Mira-0.107.1.dmg,True,424654140,5b796a85584ce343ae215cc03c16a2b55cb9379cb2f78b890cba5441d1119d45,True,2026-12-17T21:24:49.319309+00:00
+https://github.com/uichat-mira/mira-mobile/releases/download/v0.5.2/uichat-mira-mobile-release.apk,True,42534079,85fbc4bbf44cf79075dc23e00961377a7bd86ea71d47b85e845e6e6d7677e198,True,2026-12-17T21:17:30.595349+00:00
+https://assets.tomz.io/mira/mobile/prod/latest/uichat-mira-mobile-release.apk,True,42534079,85fbc4bbf44cf79075dc23e00961377a7bd86ea71d47b85e845e6e6d7677e198,True,2026-12-17T21:17:30.595559+00:00
+https://github.com/uichat-mira/mira-mobile/releases/download/v0.5.8-dev/uichat-mira-mobile-ios-unsigned-device.ipa,True,13993896,daaf375ef41a9bf6cacbbca617dcbe70af755382b4a8776a70180ca1bde5a0fa,True,2026-12-17T21:17:32.307727+00:00
+https://assets.tomz.io/mira/mobile/dev/latest/uichat-mira-mobile-ios-unsigned-device.ipa,True,13993896,daaf375ef41a9bf6cacbbca617dcbe70af755382b4a8776a70180ca1bde5a0fa,True,2026-12-17T21:17:37.099143+00:00
+https://github.com/uichat-mira/mira-mobile/releases/download/v0.5.8-dev/uichat-mira-mobile-release.apk,True,43056320,b0197c6809b2eac9195a423ce3e63abeb1153ceb26545df99228fa677d0da243,True,2026-12-17T21:17:38.386720+00:00
+https://assets.tomz.io/mira/mobile/dev/latest/uichat-mira-mobile-release.apk,True,43056320,b0197c6809b2eac9195a423ce3e63abeb1153ceb26545df99228fa677d0da243,True,2026-12-17T21:17:45.147009+00:00
+https://assets.tomz.io/mira/mobile/dev/releases/0.5.8/uichat-mira-mobile-release.apk,False,43029708,b3f13cff81916b020604dff0085b0a18c3feb35caf61965207aa1bf9f58c6d61,False,2026-12-17T21:17:46.606078+00:00

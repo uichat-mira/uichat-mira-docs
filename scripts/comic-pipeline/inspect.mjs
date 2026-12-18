@@ -5,7 +5,7 @@ import { inspectComicSource, printInspection } from "./inspect-lib.mjs";
 const { positional, options } = parseCliArgs(process.argv.slice(2));
 const sourceDir = positional[0];
 if (!sourceDir) {
-  console.error("用法：pnpm comic:inspect -- <source-directory> [--json]");
+  console.error("用法：pnpm run comic:inspect <source-directory> [--json]");
   process.exit(2);
 }
 try {
