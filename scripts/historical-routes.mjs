@@ -3,7 +3,6 @@
 const oldDocuments = {
   "about": [
     "author",
-    "mobile",
     "origin",
     "product-about",
     "product-map"
@@ -61,7 +60,10 @@ export const historicalRoutes = {
   "/mira-docs-api/": "/api/engineering/docs-system/",
   "/docs/sitemap/": "/guide/sitemap/",
   "/sitemap/": "/guide/sitemap/",
-  "/mobile/": "/guide/about/mobile/",
+  "/mobile/": "/mira/mobile/",
+  "/guide/about/mobile/": "/mira/mobile/",
+  "/about/mobile/": "/mira/mobile/",
+  "/docs/about/mobile/": "/mira/mobile/",
   "/blog/": "/blogs/",
   "/blogs/engineering/": "/blogs/?category=工程现场",
   "/blogs/product-journal/": "/blogs/?category=产品手记",

@@ -31,7 +31,7 @@ v0.106.0 有代码标签，Windows 封装失败后未发布公开安装包。该
 
 2026 年 12 月 1 日发布。[正式版](https://github.com/uichat-mira/mira-mobile/releases/tag/v0.5.2)提供 Android 签名 APK 和 SHA-256 校验文件。手机可以独立配置模型，也能[回连在线桌面](/guide/configuration/mobile-remote-access/)继续同一条会话。
 
-[Mira Mobile](/guide/about/mobile/) 的 iOS 真机 IPA 来自[开发渠道](https://github.com/uichat-mira/mira-mobile/releases/tag/v0.5.8-dev)，需自行签名后侧载。模拟器压缩包只能用于模拟器。v0.5.2 正式发布页没有 iOS 安装包。
+[Mira Mobile](/mira/mobile/) 的 iOS 真机 IPA 来自[开发渠道](https://github.com/uichat-mira/mira-mobile/releases/tag/v0.5.8-dev)，需自行签名后侧载。模拟器压缩包只能用于模拟器。v0.5.2 正式发布页没有 iOS 安装包。
 
 ## v0.105.0 · 已正式发布
 

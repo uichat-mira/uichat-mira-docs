@@ -20,7 +20,6 @@ import { MIRA_AUTHORS, MIRA_AUTHOR_KEYS } from "./content/authors";
 import { BLOG_ARCHIVE_LABEL, blogArchiveArticleSearch, blogArchivePage, blogArchivePages, blogArchivePath } from "./content/blog-archive";
 import { canonicalRoutePath } from "./content/document-links";
 import { useDocumentMenu } from "./content/document-menu";
-import { mobileLandingMeta } from "./content/mobile-landing";
 
 const appBase = import.meta.env.BASE_URL;
 const { allDocs, blogDocsNewestFirst, siteAreas } = prepareSiteDocuments(folioContent);
@@ -45,7 +44,6 @@ export const readingRoutes = (
       <Route key={number} path={blogArchivePath(number)} element={<BlogListPage archivePage={number} />} />
     ))}
     {siteAreas.flatMap((area) => area.docs
-      .filter((doc) => doc.path !== mobileLandingMeta.path)
       .map((doc) => (
         <Route key={doc.path} path={doc.path} element={<DocPage area={area} doc={doc} />} />
       )))}

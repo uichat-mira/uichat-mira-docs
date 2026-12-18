@@ -21,7 +21,7 @@ function searchEntries(): FolioDoc[] {
     add(item.label, item.href, item.panel?.description ?? (item.href === "/about"
       ? "组织与维护者、AI 协作和公平劳动声明" : "文章、开发日志与归档"), "网站频道");
     for (const child of item.children ?? []) {
-      if (child.href.includes("#")) add(child.label, child.href, child.description ?? "", item.label);
+      if (child.href.includes("#") || child.href.startsWith("/mira/")) add(child.label, child.href, child.description ?? "", item.label);
     }
   }
   return entries;

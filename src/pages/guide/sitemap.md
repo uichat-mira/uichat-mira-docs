@@ -16,7 +16,7 @@ order: 99
 ## 首次使用路径
 
 - **电脑**　[下载 Mira Desktop](/mira/#download) → [确认安装与运行条件](/guide/configuration/application-basics/) → [设置模型并收到第一条回复](/guide/configuration/model-settings/) → [使用对话工作区](/guide/product/workspace/)。
-- **手机**　[安装 Mira Mobile](/guide/about/mobile/#download) → [独立连接模型](/guide/configuration/mobile-remote-access/#只在手机上对话)，或[连接在线桌面并续聊](/guide/configuration/mobile-remote-access/#继续同一条会话)。
+- **手机**　[安装 Mira Mobile](/mira/mobile/#download) → [独立连接模型](/guide/configuration/mobile-remote-access/#只在手机上对话)，或[连接在线桌面并续聊](/guide/configuration/mobile-remote-access/#继续同一条会话)。
 
 ## 推荐阅读顺序
 
