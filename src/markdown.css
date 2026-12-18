@@ -1,5 +1,5 @@
 /* Markdown content styles shared by documentation and rendered articles. */
-.markdown{font-size:15px;line-height:1.86}
+.markdown{font-size:15px;line-height:1.86;overflow-wrap:break-word}
 .markdown h1{margin:40px 0 18px;font:500 clamp(38px,5vw,54px)/1.15 var(--font-display);letter-spacing:-.04em}
 .markdown h2{margin:48px 0 14px;padding-top:13px;border-top:1px solid var(--hairline);font:500 26px/1.2 var(--font-display)}
 .markdown h3{margin:28px 0 8px;font-size:17px}
@@ -8,6 +8,7 @@
 .markdown blockquote{margin:26px 0;padding:17px 21px;border-left:3px solid var(--primary);border-radius:0 var(--r-md) var(--r-md) 0;background:rgba(204,120,92,.1)}
 .markdown blockquote p{margin:0;color:var(--ink);font:500 16px var(--font-display)}
 .markdown code{font:12px var(--font-mono);background:var(--surface-card);padding:2px 6px;border-radius:4px}
+.markdown :not(pre) > code,.markdown a{overflow-wrap:anywhere}
 .markdown pre{margin:16px 0 24px;padding:18px 20px;background:var(--surface-dark);color:var(--on-dark-soft);border-radius:var(--r-lg);overflow-x:auto;font:13px/1.7 var(--font-mono)}
 .markdown pre code{padding:0;background:none;color:#eee8df}
 .markdown pre code.hljs{display:block;padding:0;background:transparent;color:#e8e4dc}
@@ -23,14 +24,7 @@
 .markdown th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
 .md-custom-block{margin:22px 0;padding:15px 18px;border:1px solid color-mix(in srgb,var(--accent-teal) 35%,transparent);border-radius:var(--r-md);background:color-mix(in srgb,var(--accent-teal) 8%,transparent)}
 .md-custom-block p{margin-top:6px}
-.md-anchor{margin-left:8px;color:transparent!important;text-decoration:none!important;font:13px var(--font-mono)}
 .markdown h2:hover .md-anchor,.markdown h3:hover .md-anchor{color:var(--primary)!important}
-.blog-markdown h3{font-family:var(--font-sans);font-weight:600;font-size:17px;margin:28px 0 8px}
-.blog-markdown p{max-width:none}
-.blog-markdown img{display:block;width:100%;max-width:100%;height:auto}
-.blog-markdown blockquote{margin:28px 0;padding-left:20px;border-left:3px solid var(--primary);font-family:var(--font-display);font-size:21px;font-style:italic;color:var(--ink);max-width:56ch;background:none;border-radius:0}
-.blog-markdown .md-custom-block{background:var(--surface-soft);border-left:3px solid var(--accent-teal);border-radius:0 var(--r-sm) var(--r-sm) 0;padding:14px 18px}
-.blog-markdown pre{padding:20px 22px;margin:20px 0 28px}
 .markdown-mermaid{width:100%;margin:24px 0;overflow-x:auto}
 .markdown-mermaid svg{display:block;max-width:100%;height:auto;margin:0 auto}
 .visual-html-frame{margin:32px -24px 48px;border:1px solid var(--hairline);border-radius:var(--r-lg);background:var(--surface-card);overflow:hidden}
@@ -48,3 +42,11 @@
   .visual-html-frame.cyber-roadshow-embed{margin-right:-8px;margin-left:-8px;border-radius:0}
   .visual-html-frame.cyber-roadshow-embed iframe{height:1015px}
 }
+
+/* Folio 0.2 owns Markdown semantics; Mira keeps its existing visual shell. */
+.markdown .folio-code-frame{margin:0}
+.markdown .folio-code-frame__header{display:none}
+.markdown .folio-table-scroll{max-width:100%;overflow-x:auto}
+
+/* Legacy deep links retain the same header clearance as native headings. */
+.mira-document-fragment{display:block;scroll-margin-top:inherit}
