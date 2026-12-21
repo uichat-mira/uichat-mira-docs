@@ -1,122 +1,78 @@
 ---
 title: 工具工作台
-description: 查看、配置并调试 Mira 当前的核心工具、动态能力、执行边界与证据。
+description: 在桌面端检查文件、网页和终端工具，学会核对工作目录、触界标签控制权与单次审批。
 group: 产品能力
 order: 13
 ---
 
 # 工具工作台
 
-从「扩展 → 能力」查看和调试工具；外部 MCP 的连接和权限在「扩展 → 连接器」管理。下面描述 Desktop dev，不用于解释旧安装包中的工具名。
+打开「扩展 → 能力」，选择一项工具，查看输入、用途和示例。第一次试用建议选一个只有测试文件的目录，先用 `list` 查目录，再用 `read` 打开一份已知文件。核对路径与内容，确认读到的是预期文件。调试用例可能执行真实操作，运行前请先检查输入。
 
-它可以展示已注册工具、参数、工作空间、调用事件、Artifact 和结构化结果，但需要先记住一条边界：
+Desktop 正式版 v0.107.1 与开发版都有这个入口。下文标明开发版特有的触界工作台、按需加载和自动审批设置。外部服务的连接由[连接器](/guide/configuration/mcp)管理。
 
-> **工作台里存在的工具，不等于 Main Planner 本轮一定能看见；Planner 看见，也不等于这一次调用已经获准执行。**
-
-Mira 会分别判断注册、公共工具面、当前可用性、Tool Exposure 和具体 Invocation。
-
-## 当前核心公共工具面
-
-Main Agent 使用以下公开工具类别。工作台的调试能力、Agent 已发现的能力和本轮可调用的工具需要分别判断。
+## 文件、网页与终端
 
 ### 阅读与代码理解
 
-- **`list`**：查看工作空间内的目录。
-- **`glob`**：按路径模式查找文件；不读取正文。
-- **`grep`**：搜索文本、代码符号、配置键和引用。
-- **`read`**：打开已知文件，核验实际内容。
+- `list` 查看目录，`glob` 按路径模式找文件。
+- `grep` 搜索文本，适合定位函数或配置项。
+- `read` 打开已知文件，核对命中位置及上下文。
 
-Desktop dev 已退役托管 CodeGraph。分析调用链仍可组合上述通用工具；旧 `read_*` 和 `codebase_explore` 名称不要用于编写当前操作说明。
+开发版已移除内置 CodeGraph。如需追踪一处引用，可先用 `grep` 列出相关文件，再逐一读取。
 
 ### 文件编辑
 
-当前公开编辑面是 `write`、`edit`、`delete`、`move`。它们由统一的文件修改运行时处理，不会因为工具可见而跳过工作空间、参数和审批检查。
+`write`、`edit`、`move`、`delete` 分别用于写入、编辑、移动和删除。开发版按模型选择编辑方式，部分模型使用 `apply_patch`。修改前备份重要文件，修改后对照差异。若工具报告目标或内容不匹配，先重新读取。
 
 ### 搜索
 
-`web_search` 用于搜索公共互联网，需要其配置和网络可用。旧桌面观澜的本地新闻缓存与 `news_search` 已从 dev 退役。
+`web_search` 用于检索公开网页，依赖可用的搜索配置。知道具体地址时，可用 `web_fetch` 读取页面内容。开发版已移除旧版内置新闻缓存。
 
 ### 终端
 
-当前公共终端入口是 `terminal`。
+`terminal` 在桌面主机的真实环境里执行命令，支持一次性命令和持续运行的终端会话。开始前先看命令全文、工作目录、环境变量及对外部服务的影响。持续会话还要检查进程是否已经退出。
 
-它不是只能跑一条短命令的简化沙箱，而是完整 Host Runtime，支持：
+正式版终端调用需要审批。开发版将其声明为高风险操作，若打开高风险自动审批，工作空间内的普通审批可能自动通过。用终端运行的进程仍能产生真实的文件和网络变更。
 
-- shell、Node、Python、Git 和包管理器；
-- 临时执行与持久 PTY 会话；
-- watcher、开发服务器和 REPL；
-- stdout、stderr、timeout、abort 和进程树回收。
+## 连接与授权
 
-Terminal 始终需要审批。工作空间仍是默认执行上下文，但在明确显示真实 `cwd` 并获得审批后，可以执行工作空间外的目标目录；因此不能再把它描述成绝对的 workspace-only 命令盒。
+GitHub 协作依赖账号与仓库授权，网页操作依赖可用的浏览器，外部 MCP 则要求服务已连接、已发现工具并允许 Agent 使用。如果连接已失效，请先恢复连接，再重新核对可用工具。
 
-## 动态能力不是固定清单
+### 触界浏览器
 
-Mira 还会根据真实服务状态注册或开放其他能力，例如：
+在开发版 Electron 桌面端，可从当前对话工作台使用内置「触界」。打开「设置 → 触界」，根据任务选择浏览器操作策略。
 
-- Managed Computer Use Browser；
-- 用户已连接浏览器的 Attached Browser；
-- 在实际连通且授权的 MCP 服务中提供的能力；
-- GitHub 仓库、Issue、Pull Request 和 Actions；
-- 问策的外部专家；
-- 已连接并允许 Agent 使用的 External MCP Tools。
+| 策略 | 对已交给 Mira 的页面有什么影响 |
+| --- | --- |
+| 自主执行（默认） | 在授权范围内操作网页，无需每次确认 |
+| 操作前确认 | 可观察页面，每次交互前请求批准 |
+| 仅观察 | 可以读取页面，不能主动操作 |
 
-这些能力可能依赖登录、连接、运行时、用户账号或微应用配置。页面出现入口，不代表后台服务已经 ready；服务 ready，也不代表本轮 Tool Exposure 一定包含它。
+「仅观察」仍可读取页面文字并提供给模型。成功截取的图片会存入本机附件目录，还可能发给支持图片的模型。
 
-## Tool Exposure 如何形成
+试用时先选「仅观察」，打开一个不含敏感信息的页面，让 Mira 读出标题。需要登录或输入验证码时，在地址栏选择「人类接管」，自己完成操作，再根据需要交还 AI。人类接管中的标签只向工具报告控制状态，页面内容不会通过该工具返回。
 
-Harness 先按能力范围、运行时可用性和授权过滤，然后提供紧凑的能力元数据。在匹配具体请求后，渐进解析只披露所需工具的完整参数 Schema；候选目录不等于本轮可调用的工具列表。
+`chujie_look` 可观察标签、页面、无障碍快照或截图。`chujie_act` 可在有权限时导航、输入、点击或滚动。它们依赖当前桌面的本地账号和对话授权。独立启动的浏览器、已连接的 Chrome 和内置触界各有自己的标签与登录状态。手机回连本身不会获得触界的本地操作权。
 
-工具包偏好和搜索结果都不会自动扩大权限，也不会直接触发调用。遇到工具不可用，先查能力页、服务连接和权限，不要重复执行来碰运气。
+## Agent 如何选择工具
 
-## Workspace Root
+开发版先按当前环境、授权和可用性确定能力范围，Pi Durable 可通过 `tool_search` 加载所需的工具定义。聊天里选中工具组只是表达偏好。看到一项能力、模型决定使用、实际执行成功，是三个需要分别核对的环节。
 
-Workspace Root 仍然是文件读取、编辑和代码核验的重要边界。
+## 工作目录与文件范围
 
-使用建议：
+显式选择的工作空间是本轮任务的文件根目录。没有指定时，Agent 使用对话自己的私有执行目录。先确认目录再让 Mira 修改文件，避免同名文件被误改。
 
-- 只绑定当前任务真正需要的目录；
-- 操作重要仓库前先确认版本控制状态；
-- 写入、删除和移动前先阅读目标；
-- 切换项目时同步更新工作空间；
-- 不要把整个磁盘当作默认工作空间。
-
-需要注意，Workspace Root 对不同能力的含义并不完全相同：Read / Edit 以它作为严格资源边界；Terminal 则以它作为默认执行上下文，并通过具体调用审批处理工作空间外目标。
+工作目录不会把终端进程隔离在文件夹内。指定目录以外的 `cwd` 需要单独审查。工具参数中的 `/workspace/` 是指向当前工作空间的约定前缀。为避免与同名系统目录混淆，优先使用相对路径，并核对实际解析的位置。不要用整个磁盘作为默认工作空间。
 
 ## 执行、审批与证据
 
-点击「执行」或由 Agent 发起工具调用后，系统会记录：
+**开发版**可在「设置 → 智能体」设定默认自动审批，在聊天输入区的菜单中为当前对话选择继承或单独设置。默认关闭。开启后，所选等级及以下的普通审批可自动通过。风险未知、越出工作空间、触界操作策略和正在等待人工决定的请求另行处理。
 
-- 实际工具与参数；
-- 调用身份和输入摘要；
-- 审批或阻塞状态；
-- 过程事件；
-- Artifact；
-- 结构化结果；
-- 失败、超时或拒绝原因。
+若需要逐次确认敏感网页操作，记得同时把触界设为「操作前确认」。普通自动审批开关不控制浏览器的独立策略。
 
-工具执行成功，只能说明一次 Invocation 已完成。它不会自动宣布用户目标已经达成。
-
-```text
-Tool Result
-→ Evidence
-→ Planner 判断局部事实和全局完成
-→ 最终回答或继续执行
-```
-
-工具、Agent 和审批分别负责不同问题：
-
-::: html
-<div style="margin:28px 0;padding:20px;border:1px solid var(--hairline,#e6dfd8);border-radius:16px;background:var(--surface-soft,#f5f0e8);">
-  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;">
-    <div style="padding:15px;border-radius:12px;background:var(--canvas,#faf9f5);border:1px solid var(--hairline,#e6dfd8);"><strong>工具</strong><div style="font-size:13px;margin-top:6px;color:var(--body-c,#3d3d3a);">提供明确能力、参数和真实执行结果</div></div>
-    <div style="padding:15px;border-radius:12px;background:var(--canvas,#faf9f5);border:1px solid var(--hairline,#e6dfd8);"><strong>Agent</strong><div style="font-size:13px;margin-top:6px;color:var(--body-c,#3d3d3a);">判断下一步、选择具体工具并验收结果</div></div>
-    <div style="padding:15px;border-radius:12px;background:var(--canvas,#faf9f5);border:1px solid var(--hairline,#e6dfd8);"><strong>Policy / Approval</strong><div style="font-size:13px;margin-top:6px;color:var(--body-c,#3d3d3a);">决定这一次具体调用是否允许执行</div></div>
-  </div>
-</div>
-:::
-
-进一步阅读：
+收到审批时先核对目标和参数。结束后在「查看执行轨迹」中核对工具回执，并检查实际文件或页面结果。外部请求中途断线时，先确认目标系统有没有收到，避免重复提交。
 
 - [Harness 与工具边界](/api/architecture/harness)
-- [MCP](/guide/configuration/mcp)
-- [Mira 的工具现在到底是什么](/blogs/engineering/mira-tool-current-truth)
+- [对话工作区](/guide/product/workspace)
+- [历史文章 · Mira 的工具现在到底是什么](/blogs/engineering/mira-tool-current-truth)

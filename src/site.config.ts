@@ -1,15 +1,3 @@
-/**
- * Top-level navigation order. Keys are dynamic page directory names;
- * unlisted directories are appended in their generated order.
- */
-export const topNavigationOrder = [
-  "guide",
-  "api",
-  "blogs",
-  "about",
-] as const;
-
-export const logoUrl = "https://assets.tomz.io/images/mira-logo.png";
 export const siteUrl = "https://mira.tomz.io";
 export const seo = {
   enabled: true,

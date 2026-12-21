@@ -1,0 +1,718 @@
+{
+  "target": "dev",
+  "sha": "4c54b55e341558d43b030a6c9f4fc72cd92bbd4d",
+  "node": "v26.13.1",
+  "chromium": "156.0.8078.79",
+  "model": {
+    "id": "qwen2.5-0.5b-instruct-q4_k_m",
+    "sha": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db"
+  },
+  "steps": [
+    [
+      "shot",
+      "empty"
+    ],
+    [
+      "click",
+      "#btn portal-check"
+    ],
+    [
+      "wait",
+      130
+    ],
+    [
+      "click",
+      "#text 设置"
+    ],
+    [
+      "click",
+      "#text 语言模型"
+    ],
+    [
+      "wait",
+      180
+    ],
+    [
+      "click",
+      "#btn 添加接入商"
+    ],
+    [
+      "wait",
+      150
+    ],
+    [
+      "fill",
+      "input:visible",
+      "本地 Qwen",
+      0
+    ],
+    [
+      "fill",
+      "input:visible",
+      "$url",
+      1
+    ],
+    [
+      "fill",
+      "input:visible",
+      "$key",
+      2
+    ],
+    [
+      "click",
+      "#btn 添加接入商",
+      null,
+      1
+    ],
+    [
+      "wait",
+      480
+    ],
+    [
+      "click",
+      "#btn 获取可用模型"
+    ],
+    [
+      "show",
+      "#text $model"
+    ],
+    [
+      "click",
+      "#btn 保存"
+    ],
+    [
+      "wait",
+      350
+    ],
+    [
+      "click",
+      "#text 本地 Qwen"
+    ],
+    [
+      "click",
+      "#btn 测试"
+    ],
+    [
+      "wait",
+      3000
+    ],
+    [
+      "shot",
+      "models"
+    ],
+    [
+      "click",
+      "#btn 取消"
+    ],
+    [
+      "click",
+      "#text 智能体"
+    ],
+    [
+      "wait",
+      220
+    ],
+    [
+      "click",
+      "#btn 主模型"
+    ],
+    [
+      "wait",
+      130
+    ],
+    [
+      "click",
+      "#text qwen2.5-0.5b-instruct"
+    ],
+    [
+      "wait",
+      350
+    ],
+    [
+      "shot",
+      "binding"
+    ],
+    [
+      "click",
+      "a[href=\"#/chat\"]"
+    ],
+    [
+      "click",
+      "#btn + 新建对话"
+    ],
+    [
+      "click",
+      "#btn 切换到兼容 Chat"
+    ],
+    [
+      "fill",
+      "textarea:visible",
+      "请只回复 OK"
+    ],
+    [
+      "click",
+      "#btn 发送"
+    ],
+    [
+      "wait",
+      2000
+    ],
+    [
+      "show",
+      "#text OK"
+    ],
+    [
+      "shot",
+      "reply"
+    ],
+    [
+      "result",
+      "ok"
+    ],
+    [
+      "reload",
+      null
+    ],
+    [
+      "show",
+      "#text OK"
+    ],
+    [
+      "wait",
+      380
+    ],
+    [
+      "shot",
+      "reloaded"
+    ],
+    [
+      "fill",
+      "textarea:visible",
+      "法国的首都是哪里？请只回答中文城市名。"
+    ],
+    [
+      "click",
+      "#btn 发送"
+    ],
+    [
+      "wait",
+      2200
+    ],
+    [
+      "show",
+      "#text 巴黎"
+    ],
+    [
+      "shot",
+      "followup"
+    ],
+    [
+      "result",
+      "followup",
+      "法国的首都是哪里？请只回答中文城市名。"
+    ],
+    [
+      "click",
+      "#btn Composer menu"
+    ],
+    [
+      "wait",
+      200
+    ],
+    [
+      "shot",
+      "composer"
+    ]
+  ],
+  "errors": [],
+  "responses": [
+    {
+      "method": "POST",
+      "path": "/api/login",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/language-models/bindings",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/language-models/providers",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/me",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/threads",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/language-models/bindings",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/language-models/providers",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/chat-workspaces",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/mcp/tools",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/agent-execution-settings",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/agent-approval-settings",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/roles",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/chat-workspaces",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/threads",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/language-models/bindings",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/language-models/providers",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/chat-workspaces",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/agent-execution-settings",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/agent-approval-settings",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/roles",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/chat-workspaces",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/microapps/office-suite/skills/catalog",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/general-settings",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/general-settings",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/language-models/providers",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/language-models/providers",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/language-models/providers",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/language-models/bindings",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/language-models/providers",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/language-models/providers/4ef81a07-54d3-460d-a40c-132f976d47bf/discover",
+      "status": 200
+    },
+    {
+      "method": "PUT",
+      "path": "/api/language-models/providers/4ef81a07-54d3-460d-a40c-132f976d47bf",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/language-models/bindings",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/language-models/providers",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/language-models/providers/4ef81a07-54d3-460d-a40c-132f976d47bf/test",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/language-models/providers",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/language-models/bindings",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/agent-approval-settings",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/agent-execution-settings",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/language-models/providers",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/language-models/bindings",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/agent-approval-settings",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/agent-execution-settings",
+      "status": 200
+    },
+    {
+      "method": "PUT",
+      "path": "/api/language-models/bindings/main",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/language-models/bindings",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/language-models/providers",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/language-models/bindings",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/language-models/providers",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/chat-workspaces",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/agent-execution-settings",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/agent-approval-settings",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/roles",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/chat-workspaces",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/chat-workspaces",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/agent-execution-settings",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/agent-approval-settings",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/roles",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/chat-workspaces",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/threads",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/proxy/chat/default",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/threads/5a28e64378756a1f9699685ee675e486",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/threads",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/language-models/bindings",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/language-models/providers",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/me",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/language-models/bindings",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/language-models/providers",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/me",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/threads",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/language-models/bindings",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/language-models/providers",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/chat-workspaces",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/mcp/tools",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/agent-execution-settings",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/agent-approval-settings",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/roles",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/chat-workspaces",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/threads",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/language-models/bindings",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/language-models/providers",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/chat-workspaces",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/agent-execution-settings",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/agent-approval-settings",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/roles",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/chat-workspaces",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/microapps/office-suite/skills/catalog",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/threads/5a28e64378756a1f9699685ee675e486",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/api/proxy/chat/default",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/threads/5a28e64378756a1f9699685ee675e486",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/threads",
+      "status": 200
+    }
+  ],
+  "inference": [
+    {
+      "model": "qwen2.5-0.5b-instruct-q4_k_m",
+      "stream": true,
+      "messageCount": 1,
+      "tools": 0,
+      "text": "OK.",
+      "usage": {
+        "prompt_tokens": 75,
+        "completion_tokens": 3,
+        "total_tokens": 78
+      },
+      "stop": "stop"
+    },
+    {
+      "model": "qwen2.5-0.5b-instruct-q4_k_m",
+      "stream": true,
+      "messageCount": 1,
+      "tools": 0,
+      "text": "OK",
+      "usage": {
+        "prompt_tokens": 75,
+        "completion_tokens": 2,
+        "total_tokens": 77
+      },
+      "stop": "stop"
+    },
+    {
+      "model": "qwen2.5-0.5b-instruct-q4_k_m",
+      "stream": true,
+      "messageCount": 3,
+      "tools": 0,
+      "text": "巴黎",
+      "usage": {
+        "prompt_tokens": 35,
+        "completion_tokens": 2,
+        "total_tokens": 37
+      },
+      "stop": "stop",
+      "user": "法国的首都是哪里？请只回答中文城市名。"
+    }
+  ],
+  "verifiedVisibleResponse": "巴黎"
+}

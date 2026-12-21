@@ -1,0 +1,80 @@
+[
+  {
+    "width": 1440,
+    "suffix": "root",
+    "path": "/mira/",
+    "api": [
+      {
+        "url": "https://api.github.com/repos/uichat-mira/mira-mobile/releases/latest",
+        "status": 200,
+        "cors": "*"
+      },
+      {
+        "url": "https://api.github.com/repos/uichat-mira/mira-desktop/releases/latest",
+        "status": 200,
+        "cors": "*"
+      },
+      {
+        "url": "https://api.github.com/repos/uichat-mira/mira-mobile/releases?per_page=20",
+        "status": 200,
+        "cors": "*"
+      }
+    ],
+    "errors": [],
+    "versions": [
+      "v0.107.1 ",
+      "v0.5.2 ",
+      "v0.5.8-dev "
+    ],
+    "status": [],
+    "links": [
+      "https://assets.tomz.io/mira/latest/electron_UIChat_Mira_Setup_0.107.1.exe",
+      "https://assets.tomz.io/mira/macos-arm64/latest/macos-arm64_UIChat%20Mira-0.107.1-arm64.dmg",
+      "https://assets.tomz.io/mira/macos-intel/latest/macos-intel_UIChat%20Mira-0.107.1.dmg",
+      "https://assets.tomz.io/mira/mobile/dev/latest/uichat-mira-mobile-ios-unsigned-device.ipa",
+      "https://assets.tomz.io/mira/mobile/dev/latest/uichat-mira-mobile-release.apk",
+      "https://assets.tomz.io/mira/mobile/prod/latest/uichat-mira-mobile-release.apk",
+      "https://github.com/uichat-mira/mira-desktop/releases/download/v0.107.1/electron_UIChat_Mira_Setup_0.107.1.exe",
+      "https://github.com/uichat-mira/mira-desktop/releases/download/v0.107.1/macos-arm64_UIChat.Mira-0.107.1-arm64.dmg",
+      "https://github.com/uichat-mira/mira-desktop/releases/download/v0.107.1/macos-intel_UIChat.Mira-0.107.1.dmg",
+      "https://github.com/uichat-mira/mira-mobile/releases/download/v0.5.2/uichat-mira-mobile-release.apk",
+      "https://github.com/uichat-mira/mira-mobile/releases/download/v0.5.8-dev/uichat-mira-mobile-ios-unsigned-device.ipa",
+      "https://github.com/uichat-mira/mira-mobile/releases/download/v0.5.8-dev/uichat-mira-mobile-release.apk"
+    ],
+    "focus": "download",
+    "linksExact": true
+  },
+  {
+    "width": 390,
+    "suffix": "pages",
+    "path": "/guide/about/mobile/",
+    "api": [
+      {
+        "url": "https://api.github.com/repos/uichat-mira/mira-mobile/releases/latest",
+        "status": 200,
+        "cors": "*"
+      },
+      {
+        "url": "https://api.github.com/repos/uichat-mira/mira-mobile/releases?per_page=20",
+        "status": 200,
+        "cors": "*"
+      }
+    ],
+    "errors": [],
+    "versions": [
+      "v0.5.2 ",
+      "v0.5.8-dev "
+    ],
+    "status": [],
+    "links": [
+      "https://assets.tomz.io/mira/mobile/dev/latest/uichat-mira-mobile-ios-unsigned-device.ipa",
+      "https://assets.tomz.io/mira/mobile/dev/latest/uichat-mira-mobile-release.apk",
+      "https://assets.tomz.io/mira/mobile/prod/latest/uichat-mira-mobile-release.apk",
+      "https://github.com/uichat-mira/mira-mobile/releases/download/v0.5.2/uichat-mira-mobile-release.apk",
+      "https://github.com/uichat-mira/mira-mobile/releases/download/v0.5.8-dev/uichat-mira-mobile-ios-unsigned-device.ipa",
+      "https://github.com/uichat-mira/mira-mobile/releases/download/v0.5.8-dev/uichat-mira-mobile-release.apk"
+    ],
+    "focus": "download",
+    "linksExact": true
+  }
+]

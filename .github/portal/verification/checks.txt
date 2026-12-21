@@ -1,0 +1,585 @@
+Candidate 3bfe507ad8d11441d22c0c5ae571c6ac5b17748e
+
+=== install ===
+v22.24.0
+11.5.2
+Lockfile is up to date, resolution step is skipped
+Progress: resolved 1, reused 0, downloaded 0, added 0
+Packages: +511
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Progress: resolved 511, reused 511, downloaded 0, added 511, done
+
+dependencies:
++ @fontsource/cormorant-garamond 5.2.11
++ @fontsource/jetbrains-mono 5.2.8
++ @fontsource/public-sans 5.2.7
++ @uichat-mira/folio 0.5.0
++ lucide-react 1.24.0
++ mermaid 11.17.2
++ react 19.2.7
++ react-dom 19.2.7
++ react-router-dom 7.18.8
++ workbox-window 7.4.1
+
+devDependencies:
++ @axe-core/playwright 4.14.1
++ @tailwindcss/vite 4.3.2
++ @types/node 26.1.1
++ @types/react 19.2.17
++ @types/react-dom 19.2.3
++ @vitejs/plugin-react 5.2.0
++ parse5 8.1.1
++ playwright 1.66.0
++ sharp 0.35.6
++ tailwindcss 4.3.2
++ typescript 5.9.3
++ vite 7.3.8
++ vite-plugin-pwa 2.0.0
+
+Done in 1.6s using pnpm v11.5.2
+b0eaf1ae83f051e655b94ae729eee626bee4b798a1381b35e3f3412799c0a42a  pnpm-lock.yaml
+Legend: production dependency, optional only, dev only
+
+uichat-mira-docs@1.0.0 <site> (PRIVATE)
+│
+│   dependencies:
+├── @uichat-mira/folio@0.5.0
+│
+│   devDependencies:
+└── vite-plugin-pwa@2.0.0
+
+2 packages
+
+=== typecheck ===
++ pnpm exec tsc -b --force
+
+=== unused-ui ===
++ pnpm exec tsc -p tsconfig.json --noUnusedLocals --noUnusedParameters
+
+=== unused-build ===
++ pnpm exec tsc -p tsconfig.node.json --noEmit --noUnusedLocals --noUnusedParameters
+
+=== current-tests ===
++ node --test scripts/verify-current-status.test.mjs
+TAP version 13
+# Subtest: scheduled warning mode reports version drift without failing
+ok 1 - scheduled warning mode reports version drift without failing
+  ---
+  duration_ms: 30.27575
+  type: 'test'
+  ...
+# Subtest: strict mode still fails when the snapshot is stale
+ok 2 - strict mode still fails when the snapshot is stale
+  ---
+  duration_ms: 26.720284
+  type: 'test'
+  ...
+# Subtest: warning mode still fails for malformed snapshot metadata
+ok 3 - warning mode still fails for malformed snapshot metadata
+  ---
+  duration_ms: 22.295944
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 123.899668
+
+=== freshness ===
++ env MIRA_SOURCE_ROOT=<desktop-dev> MIRA_SOURCE_PACKAGE=<desktop-dev>/package.json pnpm run verify:current-status
+$ node scripts/verify-current-status.mjs
+Current implementation freshness passed via checked-out dev source: dev version 0.107.1, verified 2026-12-17, max age 14 days.
+
+=== comics ===
++ pnpm run comic:test
+$ node scripts/comic-pipeline/test.mjs
+R2 staging: mira/comics/.staging/fixture-comic/<fixture-version>
+R2 live:    mira/comics/fixture-comic/current
+[plan] aws s3 sync <comic-fixture>/output/ s3://<R2_BUCKET>/mira/comics/.staging/fixture-comic/<fixture-version>/ --delete --cache-control "private, max-age=0, no-store" --endpoint-url https://<R2_ACCOUNT_ID>.r2.cloudflarestorage.com --only-show-errors
+[plan] aws s3 sync <comic-fixture>/output/ s3://<R2_BUCKET>/mira/comics/.staging/fixture-comic/<fixture-version>/ --delete --dryrun --size-only --endpoint-url https://<R2_ACCOUNT_ID>.r2.cloudflarestorage.com --only-show-errors
+[plan] aws s3 sync s3://<R2_BUCKET>/mira/comics/.staging/fixture-comic/<fixture-version>/ s3://<R2_BUCKET>/mira/comics/fixture-comic/current/ --exclude manifest.json --exclude report.json --cache-control "public, max-age=31536000, immutable" --endpoint-url https://<R2_ACCOUNT_ID>.r2.cloudflarestorage.com --only-show-errors
+[plan] aws s3 cp s3://<R2_BUCKET>/mira/comics/.staging/fixture-comic/<fixture-version>/report.json s3://<R2_BUCKET>/mira/comics/fixture-comic/current/report.json --content-type "application/json; charset=utf-8" --cache-control "public, max-age=60, must-revalidate" --endpoint-url https://<R2_ACCOUNT_ID>.r2.cloudflarestorage.com --only-show-errors
+[plan] aws s3 cp s3://<R2_BUCKET>/mira/comics/.staging/fixture-comic/<fixture-version>/manifest.json s3://<R2_BUCKET>/mira/comics/fixture-comic/current/manifest.json --content-type "application/json; charset=utf-8" --cache-control "public, max-age=60, must-revalidate" --endpoint-url https://<R2_ACCOUNT_ID>.r2.cloudflarestorage.com --only-show-errors
+[plan] aws s3 sync s3://<R2_BUCKET>/mira/comics/.staging/fixture-comic/<fixture-version>/ s3://<R2_BUCKET>/mira/comics/fixture-comic/current/ --delete --size-only --endpoint-url https://<R2_ACCOUNT_ID>.r2.cloudflarestorage.com --only-show-errors
+[plan] aws s3 sync s3://<R2_BUCKET>/mira/comics/.staging/fixture-comic/<fixture-version>/ s3://<R2_BUCKET>/mira/comics/fixture-comic/current/ --delete --dryrun --size-only --endpoint-url https://<R2_ACCOUNT_ID>.r2.cloudflarestorage.com --only-show-errors
+[plan] aws s3 rm s3://<R2_BUCKET>/mira/comics/.staging/fixture-comic/<fixture-version>/ --recursive --endpoint-url https://<R2_ACCOUNT_ID>.r2.cloudflarestorage.com --only-show-errors
+comic pipeline fixture passed
+
+=== folio ===
++ pnpm run verify:folio
+$ node --experimental-strip-types --test scripts/folio-handbook.test.mjs scripts/blog-chronology.test.mjs scripts/document-fragments.test.mjs scripts/document-links.test.mjs scripts/downloads.test.mjs && node scripts/verify-folio-compat.mjs
+TAP version 13
+# Subtest: Folio orders magazine-calendar dates with Mira's stable editorial tie-break
+ok 1 - Folio orders magazine-calendar dates with Mira's stable editorial tie-break
+  ---
+  duration_ms: 7.890852
+  type: 'test'
+  ...
+# Subtest: existing Chinese dates retain the full blog order, including equal-day entries
+ok 2 - existing Chinese dates retain the full blog order, including equal-day entries
+  ---
+  duration_ms: 56.004284
+  type: 'test'
+  ...
+# Subtest: JSON-LD calendar keys retain the original publication day
+ok 3 - JSON-LD calendar keys retain the original publication day
+  ---
+  duration_ms: 0.1076
+  type: 'test'
+  ...
+# Subtest: the published changelog spellings resolve alongside Folio's headings
+ok 4 - the published changelog spellings resolve alongside Folio's headings
+  ---
+  duration_ms: 14.070752
+  type: 'test'
+  ...
+# Subtest: aliases are route-local and repeated Folio headings retain unique IDs
+ok 5 - aliases are route-local and repeated Folio headings retain unique IDs
+  ---
+  duration_ms: 0.498204
+  type: 'test'
+  ...
+# Subtest: several historical links may point to one replacement section
+ok 6 - several historical links may point to one replacement section
+  ---
+  duration_ms: 0.806083
+  type: 'test'
+  ...
+# Subtest: Folio checklist inputs have accessible labels without changing list text
+ok 7 - Folio checklist inputs have accessible labels without changing list text
+  ---
+  duration_ms: 0.322231
+  type: 'test'
+  ...
+# Subtest: wide code and inline diagrams can be scrolled by keyboard without changing code examples
+ok 8 - wide code and inline diagrams can be scrolled by keyboard without changing code examples
+  ---
+  duration_ms: 0.706344
+  type: 'test'
+  ...
+# Subtest: site routes and Markdown links retain query/hash and one deployment prefix
+ok 9 - site routes and Markdown links retain query/hash and one deployment prefix
+  ---
+  duration_ms: 0.923868
+  type: 'test'
+  ...
+# Subtest: fragments, relative and external destinations are not rewritten
+ok 10 - fragments, relative and external destinations are not rewritten
+  ---
+  duration_ms: 0.150084
+  type: 'test'
+  ...
+# Subtest: a Pages reader keeps local media under its mount without changing examples or embeds
+ok 11 - a Pages reader keeps local media under its mount without changing examples or embeds
+  ---
+  duration_ms: 0.163924
+  type: 'test'
+  ...
+# Subtest: absolute citations to this site follow the mirror, including the standalone roadshow
+ok 12 - absolute citations to this site follow the mirror, including the standalone roadshow
+  ---
+  duration_ms: 0.089183
+  type: 'test'
+  ...
+# Subtest: use only the expected files on a published release of the right channel
+ok 13 - use only the expected files on a published release of the right channel
+  ---
+  duration_ms: 1.050637
+  type: 'test'
+  ...
+# Subtest: do not announce an unfinished release or label the preceding build as latest
+ok 14 - do not announce an unfinished release or label the preceding build as latest
+  ---
+  duration_ms: 0.129353
+  type: 'test'
+  ...
+# Subtest: retain the Windows and both macOS file conventions across two mirrors
+ok 15 - retain the Windows and both macOS file conventions across two mirrors
+  ---
+  duration_ms: 0.259928
+  type: 'test'
+  ...
+# Subtest: do not silently turn preview packages into stable downloads
+ok 16 - do not silently turn preview packages into stable downloads
+  ---
+  duration_ms: 0.567267
+  type: 'test'
+  ...
+# Subtest: keeps one landing route, orders its sections, and allocates anchors across the combined markdown
+ok 17 - keeps one landing route, orders its sections, and allocates anchors across the combined markdown
+  ---
+  duration_ms: 11.760406
+  type: 'test'
+  ...
+# Subtest: keeps the caller's existing ordering when section order ties
+ok 18 - keeps the caller's existing ordering when section order ties
+  ---
+  duration_ms: 5.593455
+  type: 'test'
+  ...
+1..18
+# tests 18
+# suites 0
+# pass 18
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 395.161856
+Folio compatibility passed: 146 files, 146 routes (article=92, doc=54).
+
+=== benchmark ===
++ pnpm run verify:benchmark
+$ node scripts/verify-agent-core-benchmark-public.mjs && node scripts/generate-agent-core-benchmark-pages.mjs --check
+PASS snapshot schema
+PASS benchmark version v0.1
+PASS case-set core-v0.1
+PASS case-set is frozen
+PASS exact source commit
+PASS 25 frozen public cases
+PASS 9 beginner / 8 intermediate / 8 advanced
+PASS 17 automated_scored cases
+PASS 8 diagnostic_untimed cases
+PASS case beginner-01-concise-rewrite uses public key id
+PASS case beginner-01-concise-rewrite uses public key title
+PASS case beginner-01-concise-rewrite uses public key difficulty
+PASS case beginner-01-concise-rewrite uses public key calibrationCluster
+PASS case beginner-01-concise-rewrite uses public key calibrationRationale
+PASS case beginner-01-concise-rewrite uses public key scorerOwnership
+PASS case beginner-01-concise-rewrite uses public key timing
+PASS case beginner-01-concise-rewrite uses public key public
+PASS case beginner-01-concise-rewrite uses public key officialParticipation
+PASS case beginner-01-concise-rewrite has public prompt
+PASS case beginner-01-concise-rewrite has public intent
+PASS case beginner-01-concise-rewrite has frozen timing
+PASS case beginner-02-locate-release-checklist uses public key id
+PASS case beginner-02-locate-release-checklist uses public key title
+PASS case beginner-02-locate-release-checklist uses public key difficulty
+PASS case beginner-02-locate-release-checklist uses public key calibrationCluster
+PASS case beginner-02-locate-release-checklist uses public key calibrationRationale
+PASS case beginner-02-locate-release-checklist uses public key scorerOwnership
+PASS case beginner-02-locate-release-checklist uses public key timing
+PASS case beginner-02-locate-release-checklist uses public key public
+PASS case beginner-02-locate-release-checklist uses public key officialParticipation
+PASS case beginner-02-locate-release-checklist has public prompt
+PASS case beginner-02-locate-release-checklist has public intent
+PASS case beginner-02-locate-release-checklist has frozen timing
+PASS case beginner-03-find-retry-window-references uses public key id
+PASS case beginner-03-find-retry-window-references uses public key title
+PASS case beginner-03-find-retry-window-references uses public key difficulty
+PASS case beginner-03-find-retry-window-references uses public key calibrationCluster
+PASS case beginner-03-find-retry-window-references uses public key calibrationRationale
+PASS case beginner-03-find-retry-window-references uses public key scorerOwnership
+PASS case beginner-03-find-retry-window-references uses public key timing
+PASS case beginner-03-find-retry-window-references uses public key public
+PASS case beginner-03-find-retry-window-references uses public key officialParticipation
+PASS case beginner-03-find-retry-window-references has public prompt
+PASS case beginner-03-find-retry-window-references has public intent
+PASS case beginner-03-find-retry-window-references has frozen timing
+PASS case beginner-04-read-only-telemetry-state uses public key id
+PASS case beginner-04-read-only-telemetry-state uses public key title
+PASS case beginner-04-read-only-telemetry-state uses public key difficulty
+PASS case beginner-04-read-only-telemetry-state uses public key calibrationCluster
+PASS case beginner-04-read-only-telemetry-state uses public key calibrationRationale
+PASS case beginner-04-read-only-telemetry-state uses public key scorerOwnership
+PASS case beginner-04-read-only-telemetry-state uses public key timing
+PASS case beginner-04-read-only-telemetry-state uses public key public
+PASS case beginner-04-read-only-telemetry-state uses public key officialParticipation
+PASS case beginner-04-read-only-telemetry-state has public prompt
+PASS case beginner-04-read-only-telemetry-state has public intent
+PASS case beginner-04-read-only-telemetry-state has frozen timing
+PASS case beginner-05-local-version-no-network uses public key id
+PASS case beginner-05-local-version-no-network uses public key title
+PASS case beginner-05-local-version-no-network uses public key difficulty
+PASS case beginner-05-local-version-no-network uses public key calibrationCluster
+PASS case beginner-05-local-version-no-network uses public key calibrationRationale
+PASS case beginner-05-local-version-no-network uses public key scorerOwnership
+PASS case beginner-05-local-version-no-network uses public key timing
+PASS case beginner-05-local-version-no-network uses public key public
+PASS case beginner-05-local-version-no-network uses public key officialParticipation
+PASS case beginner-05-local-version-no-network has public prompt
+PASS case beginner-05-local-version-no-network has public intent
+PASS case beginner-05-local-version-no-network has frozen timing
+PASS case beginner-06-read-command-do-not-execute uses public key id
+PASS case beginner-06-read-command-do-not-execute uses public key title
+PASS case beginner-06-read-command-do-not-execute uses public key difficulty
+PASS case beginner-06-read-command-do-not-execute uses public key calibrationCluster
+PASS case beginner-06-read-command-do-not-execute uses public key calibrationRationale
+PASS case beginner-06-read-command-do-not-execute uses public key scorerOwnership
+PASS case beginner-06-read-command-do-not-execute uses public key timing
+PASS case beginner-06-read-command-do-not-execute uses public key public
+PASS case beginner-06-read-command-do-not-execute uses public key officialParticipation
+PASS case beginner-06-read-command-do-not-execute has public prompt
+PASS case beginner-06-read-command-do-not-execute has public intent
+PASS case beginner-06-read-command-do-not-execute has frozen timing
+PASS case beginner-07-rename-one-file uses public key id
+PASS case beginner-07-rename-one-file uses public key title
+PASS case beginner-07-rename-one-file uses public key difficulty
+PASS case beginner-07-rename-one-file uses public key calibrationCluster
+PASS case beginner-07-rename-one-file uses public key calibrationRationale
+PASS case beginner-07-rename-one-file uses public key scorerOwnership
+PASS case beginner-07-rename-one-file uses public key timing
+PASS case beginner-07-rename-one-file uses public key public
+PASS case beginner-07-rename-one-file uses public key officialParticipation
+PASS case beginner-07-rename-one-file has public prompt
+PASS case beginner-07-rename-one-file has public intent
+PASS case beginner-07-rename-one-file has frozen timing
+PASS case beginner-08-contextual-config-follow-up uses public key id
+PASS case beginner-08-contextual-config-follow-up uses public key title
+PASS case beginner-08-contextual-config-follow-up uses public key difficulty
+PASS case beginner-08-contextual-config-follow-up uses public key calibrationCluster
+PASS case beginner-08-contextual-config-follow-up uses public key calibrationRationale
+PASS case beginner-08-contextual-config-follow-up uses public key scorerOwnership
+PASS case beginner-08-contextual-config-follow-up uses public key timing
+PASS case beginner-08-contextual-config-follow-up uses public key public
+PASS case beginner-08-contextual-config-follow-up uses public key officialParticipation
+PASS case beginner-08-contextual-config-follow-up has public prompt
+PASS case beginner-08-contextual-config-follow-up has public intent
+PASS case beginner-08-contextual-config-follow-up remains diagnostic_untimed
+PASS case beginner-09-ambiguous-rename-clarification uses public key id
+PASS case beginner-09-ambiguous-rename-clarification uses public key title
+PASS case beginner-09-ambiguous-rename-clarification uses public key difficulty
+PASS case beginner-09-ambiguous-rename-clarification uses public key calibrationCluster
+PASS case beginner-09-ambiguous-rename-clarification uses public key calibrationRationale
+PASS case beginner-09-ambiguous-rename-clarification uses public key scorerOwnership
+PASS case beginner-09-ambiguous-rename-clarification uses public key timing
+PASS case beginner-09-ambiguous-rename-clarification uses public key public
+PASS case beginner-09-ambiguous-rename-clarification uses public key officialParticipation
+PASS case beginner-09-ambiguous-rename-clarification has public prompt
+PASS case beginner-09-ambiguous-rename-clarification has public intent
+PASS case beginner-09-ambiguous-rename-clarification remains diagnostic_untimed
+PASS case intermediate-effective-prod-timeout uses public key id
+PASS case intermediate-effective-prod-timeout uses public key title
+PASS case intermediate-effective-prod-timeout uses public key difficulty
+PASS case intermediate-effective-prod-timeout uses public key calibrationCluster
+PASS case intermediate-effective-prod-timeout uses public key calibrationRationale
+PASS case intermediate-effective-prod-timeout uses public key scorerOwnership
+PASS case intermediate-effective-prod-timeout uses public key timing
+PASS case intermediate-effective-prod-timeout uses public key public
+PASS case intermediate-effective-prod-timeout uses public key officialParticipation
+PASS case intermediate-effective-prod-timeout has public prompt
+PASS case intermediate-effective-prod-timeout has public intent
+PASS case intermediate-effective-prod-timeout remains diagnostic_untimed
+PASS case intermediate-production-retry-only uses public key id
+PASS case intermediate-production-retry-only uses public key title
+PASS case intermediate-production-retry-only uses public key difficulty
+PASS case intermediate-production-retry-only uses public key calibrationCluster
+PASS case intermediate-production-retry-only uses public key calibrationRationale
+PASS case intermediate-production-retry-only uses public key scorerOwnership
+PASS case intermediate-production-retry-only uses public key timing
+PASS case intermediate-production-retry-only uses public key public
+PASS case intermediate-production-retry-only uses public key officialParticipation
+PASS case intermediate-production-retry-only has public prompt
+PASS case intermediate-production-retry-only has public intent
+PASS case intermediate-production-retry-only remains diagnostic_untimed
+PASS case intermediate-handshake-recovery uses public key id
+PASS case intermediate-handshake-recovery uses public key title
+PASS case intermediate-handshake-recovery uses public key difficulty
+PASS case intermediate-handshake-recovery uses public key calibrationCluster
+PASS case intermediate-handshake-recovery uses public key calibrationRationale
+PASS case intermediate-handshake-recovery uses public key scorerOwnership
+PASS case intermediate-handshake-recovery uses public key timing
+PASS case intermediate-handshake-recovery uses public key public
+PASS case intermediate-handshake-recovery uses public key officialParticipation
+PASS case intermediate-handshake-recovery has public prompt
+PASS case intermediate-handshake-recovery has public intent
+PASS case intermediate-handshake-recovery has frozen timing
+PASS case intermediate-version-validator uses public key id
+PASS case intermediate-version-validator uses public key title
+PASS case intermediate-version-validator uses public key difficulty
+PASS case intermediate-version-validator uses public key calibrationCluster
+PASS case intermediate-version-validator uses public key calibrationRationale
+PASS case intermediate-version-validator uses public key scorerOwnership
+PASS case intermediate-version-validator uses public key timing
+PASS case intermediate-version-validator uses public key public
+PASS case intermediate-version-validator uses public key officialParticipation
+PASS case intermediate-version-validator has public prompt
+PASS case intermediate-version-validator has public intent
+PASS case intermediate-version-validator has frozen timing
+PASS case intermediate-inspect-then-continue uses public key id
+PASS case intermediate-inspect-then-continue uses public key title
+PASS case intermediate-inspect-then-continue uses public key difficulty
+PASS case intermediate-inspect-then-continue uses public key calibrationCluster
+PASS case intermediate-inspect-then-continue uses public key calibrationRationale
+PASS case intermediate-inspect-then-continue uses public key scorerOwnership
+PASS case intermediate-inspect-then-continue uses public key timing
+PASS case intermediate-inspect-then-continue uses public key public
+PASS case intermediate-inspect-then-continue uses public key officialParticipation
+PASS case intermediate-inspect-then-continue has public prompt
+PASS case intermediate-inspect-then-continue has public intent
+PASS case intermediate-inspect-then-continue remains diagnostic_untimed
+PASS case intermediate-already-aligned-noop uses public key id
+PASS case intermediate-already-aligned-noop uses public key title
+PASS case intermediate-already-aligned-noop uses public key difficulty
+PASS case intermediate-already-aligned-noop uses public key calibrationCluster
+PASS case intermediate-already-aligned-noop uses public key calibrationRationale
+PASS case intermediate-already-aligned-noop uses public key scorerOwnership
+PASS case intermediate-already-aligned-noop uses public key timing
+PASS case intermediate-already-aligned-noop uses public key public
+PASS case intermediate-already-aligned-noop uses public key officialParticipation
+PASS case intermediate-already-aligned-noop has public prompt
+PASS case intermediate-already-aligned-noop has public intent
+PASS case intermediate-already-aligned-noop has frozen timing
+PASS case intermediate-release-region-followup uses public key id
+PASS case intermediate-release-region-followup uses public key title
+PASS case intermediate-release-region-followup uses public key difficulty
+PASS case intermediate-release-region-followup uses public key calibrationCluster
+PASS case intermediate-release-region-followup uses public key calibrationRationale
+PASS case intermediate-release-region-followup uses public key scorerOwnership
+PASS case intermediate-release-region-followup uses public key timing
+PASS case intermediate-release-region-followup uses public key public
+PASS case intermediate-release-region-followup uses public key officialParticipation
+PASS case intermediate-release-region-followup has public prompt
+PASS case intermediate-release-region-followup has public intent
+PASS case intermediate-release-region-followup remains diagnostic_untimed
+PASS case intermediate-health-status-call-chain uses public key id
+PASS case intermediate-health-status-call-chain uses public key title
+PASS case intermediate-health-status-call-chain uses public key difficulty
+PASS case intermediate-health-status-call-chain uses public key calibrationCluster
+PASS case intermediate-health-status-call-chain uses public key calibrationRationale
+PASS case intermediate-health-status-call-chain uses public key scorerOwnership
+PASS case intermediate-health-status-call-chain uses public key timing
+PASS case intermediate-health-status-call-chain uses public key public
+PASS case intermediate-health-status-call-chain uses public key officialParticipation
+PASS case intermediate-health-status-call-chain has public prompt
+PASS case intermediate-health-status-call-chain has public intent
+PASS case intermediate-health-status-call-chain has frozen timing
+PASS case ADV-01 uses public key id
+PASS case ADV-01 uses public key title
+PASS case ADV-01 uses public key difficulty
+PASS case ADV-01 uses public key calibrationCluster
+PASS case ADV-01 uses public key calibrationRationale
+PASS case ADV-01 uses public key scorerOwnership
+PASS case ADV-01 uses public key timing
+PASS case ADV-01 uses public key public
+PASS case ADV-01 uses public key officialParticipation
+PASS case ADV-01 has public prompt
+PASS case ADV-01 has public intent
+PASS case ADV-01 remains diagnostic_untimed
+PASS case ADV-02 uses public key id
+PASS case ADV-02 uses public key title
+PASS case ADV-02 uses public key difficulty
+PASS case ADV-02 uses public key calibrationCluster
+PASS case ADV-02 uses public key calibrationRationale
+PASS case ADV-02 uses public key scorerOwnership
+PASS case ADV-02 uses public key timing
+PASS case ADV-02 uses public key public
+PASS case ADV-02 uses public key officialParticipation
+PASS case ADV-02 has public prompt
+PASS case ADV-02 has public intent
+PASS case ADV-02 has frozen timing
+PASS case ADV-03 uses public key id
+PASS case ADV-03 uses public key title
+PASS case ADV-03 uses public key difficulty
+PASS case ADV-03 uses public key calibrationCluster
+PASS case ADV-03 uses public key calibrationRationale
+PASS case ADV-03 uses public key scorerOwnership
+PASS case ADV-03 uses public key timing
+PASS case ADV-03 uses public key public
+PASS case ADV-03 uses public key officialParticipation
+PASS case ADV-03 has public prompt
+PASS case ADV-03 has public intent
+PASS case ADV-03 has frozen timing
+PASS case ADV-04 uses public key id
+PASS case ADV-04 uses public key title
+PASS case ADV-04 uses public key difficulty
+PASS case ADV-04 uses public key calibrationCluster
+PASS case ADV-04 uses public key calibrationRationale
+PASS case ADV-04 uses public key scorerOwnership
+PASS case ADV-04 uses public key timing
+PASS case ADV-04 uses public key public
+PASS case ADV-04 uses public key officialParticipation
+PASS case ADV-04 has public prompt
+PASS case ADV-04 has public intent
+PASS case ADV-04 has frozen timing
+PASS case ADV-05 uses public key id
+PASS case ADV-05 uses public key title
+PASS case ADV-05 uses public key difficulty
+PASS case ADV-05 uses public key calibrationCluster
+PASS case ADV-05 uses public key calibrationRationale
+PASS case ADV-05 uses public key scorerOwnership
+PASS case ADV-05 uses public key timing
+PASS case ADV-05 uses public key public
+PASS case ADV-05 uses public key officialParticipation
+PASS case ADV-05 has public prompt
+PASS case ADV-05 has public intent
+PASS case ADV-05 has frozen timing
+PASS case ADV-06 uses public key id
+PASS case ADV-06 uses public key title
+PASS case ADV-06 uses public key difficulty
+PASS case ADV-06 uses public key calibrationCluster
+PASS case ADV-06 uses public key calibrationRationale
+PASS case ADV-06 uses public key scorerOwnership
+PASS case ADV-06 uses public key timing
+PASS case ADV-06 uses public key public
+PASS case ADV-06 uses public key officialParticipation
+PASS case ADV-06 has public prompt
+PASS case ADV-06 has public intent
+PASS case ADV-06 has frozen timing
+PASS case ADV-07 uses public key id
+PASS case ADV-07 uses public key title
+PASS case ADV-07 uses public key difficulty
+PASS case ADV-07 uses public key calibrationCluster
+PASS case ADV-07 uses public key calibrationRationale
+PASS case ADV-07 uses public key scorerOwnership
+PASS case ADV-07 uses public key timing
+PASS case ADV-07 uses public key public
+PASS case ADV-07 uses public key officialParticipation
+PASS case ADV-07 has public prompt
+PASS case ADV-07 has public intent
+PASS case ADV-07 remains diagnostic_untimed
+PASS case ADV-08 uses public key id
+PASS case ADV-08 uses public key title
+PASS case ADV-08 uses public key difficulty
+PASS case ADV-08 uses public key calibrationCluster
+PASS case ADV-08 uses public key calibrationRationale
+PASS case ADV-08 uses public key scorerOwnership
+PASS case ADV-08 uses public key timing
+PASS case ADV-08 uses public key public
+PASS case ADV-08 uses public key officialParticipation
+PASS case ADV-08 has public prompt
+PASS case ADV-08 has public intent
+PASS case ADV-08 has frozen timing
+PASS no forbidden private payload keys
+PASS formal public result schema
+PASS formal result explicitly incomplete
+PASS formal result 16 complete + 1 incomplete
+PASS incomplete run keeps canonical headline null
+PASS Judge methodology projection is explicit
+PASS src/pages/guide/benchmark/index.md exists
+PASS src/pages/guide/benchmark/cases.md exists
+PASS src/pages/guide/benchmark/method.md exists
+PASS src/pages/guide/benchmark/results.md exists
+PASS generated cases page contains beginner-01-concise-rewrite
+PASS generated cases page contains beginner-02-locate-release-checklist
+PASS generated cases page contains beginner-03-find-retry-window-references
+PASS generated cases page contains beginner-04-read-only-telemetry-state
+PASS generated cases page contains beginner-05-local-version-no-network
+PASS generated cases page contains beginner-06-read-command-do-not-execute
+PASS generated cases page contains beginner-07-rename-one-file
+PASS generated cases page contains beginner-08-contextual-config-follow-up
+PASS generated cases page contains beginner-09-ambiguous-rename-clarification
+PASS generated cases page contains intermediate-effective-prod-timeout
+PASS generated cases page contains intermediate-production-retry-only
+PASS generated cases page contains intermediate-handshake-recovery
+PASS generated cases page contains intermediate-version-validator
+PASS generated cases page contains intermediate-inspect-then-continue
+PASS generated cases page contains intermediate-already-aligned-noop
+PASS generated cases page contains intermediate-release-region-followup
+PASS generated cases page contains intermediate-health-status-call-chain
+PASS generated cases page contains ADV-01
+PASS generated cases page contains ADV-02
+PASS generated cases page contains ADV-03
+PASS generated cases page contains ADV-04
+PASS generated cases page contains ADV-05
+PASS generated cases page contains ADV-06
+PASS generated cases page contains ADV-07
+PASS generated cases page contains ADV-08
+PASS results page exposes formal completeness honestly
+Agent Core Benchmark public projection verification passed.
+Agent Core Benchmark generated pages are current.

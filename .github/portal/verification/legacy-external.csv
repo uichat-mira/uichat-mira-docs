@@ -1,0 +1,29 @@
+originalURL,result,method,HTTP,articlePaths,references,checkedUTC
+https://docs.openhands.dev/openhands/usage/run-openhands/github-action,http-404,GET,404,/blogs/engineering/github-worker-death-autopsy/,2,2026-12-17T20:16:50+00:00
+https://github.com/NVIDIA/OpenShell/issues/4411,http-404,GET,404,/blogs/radar/agent-policy-inclusion-needs-proof/,2,2026-12-17T20:24:34+00:00
+https://github.com/dangjingtao/mira-shiyan-cloud/pull/8,http-404,GET,404,/blogs/dev-log/mira-stability-weekly-2026-09-11/,1,2026-12-17T20:24:44+00:00
+https://github.com/modelcontextprotocol/ext-skills/blob/main/specification/stable/skills.mdx,http-404,HEAD,404,/blogs/radar/remote-skills-are-not-tool-grants/,1,2026-12-17T20:21:15+00:00
+https://github.com/uichat-mira/mira-desktop/blob/dev/server/src/agent/evidence.ts,http-404,HEAD,404,/blogs/radar/tool-output-provenance/,1,2026-12-17T20:23:09+00:00
+https://github.com/uichat-mira/mira-desktop/blob/dev/server/src/agent/graph/index.ts,http-404,HEAD,404,/blogs/radar/agent-harness-scaffolding-model-drift/,1,2026-12-17T20:23:10+00:00
+https://github.com/uichat-mira/mira-desktop/blob/dev/server/src/agent/nodes/evidence.ts,http-404,HEAD,404,/blogs/radar/agent-data-is-not-instruction/ /blogs/radar/agent-harness-scaffolding-model-drift/,2,2026-12-17T20:23:12+00:00
+https://github.com/uichat-mira/mira-desktop/blob/dev/server/src/agent/nodes/generic-task-subagent.ts,http-404,HEAD,404,/blogs/radar/agent-harness-scaffolding-model-drift/,1,2026-12-17T20:23:13+00:00
+https://github.com/uichat-mira/mira-desktop/blob/dev/server/src/agent/nodes/policy-node.ts,http-404,HEAD,404,/blogs/radar/agent-data-is-not-instruction/ /blogs/radar/agent-monitor-must-not-be-self-governed/,3,2026-12-17T20:23:15+00:00
+https://github.com/uichat-mira/mira-desktop/blob/dev/server/src/agent/nodes/retrieve.ts,http-404,HEAD,404,/blogs/radar/agent-data-is-not-instruction/,1,2026-12-17T20:23:16+00:00
+https://github.com/uichat-mira/mira-desktop/blob/dev/server/src/agent/nodes/tool-node.ts,http-404,HEAD,404,/blogs/radar/agent-data-is-not-instruction/,1,2026-12-17T20:23:18+00:00
+https://github.com/uichat-mira/mira-desktop/blob/dev/server/src/agent/pi-loop/index.ts,http-404,HEAD,404,/blogs/radar/agent-harness-scaffolding-model-drift/,1,2026-12-17T20:23:19+00:00
+https://github.com/uichat-mira/mira-desktop/blob/dev/server/src/agent/planner/runtime-memory.ts,http-404,HEAD,404,/blogs/radar/agent-data-is-not-instruction/,1,2026-12-17T20:23:21+00:00
+https://github.com/uichat-mira/mira-desktop/blob/dev/server/src/agent/policy.ts,http-404,HEAD,404,/blogs/radar/agent-policy-inclusion-needs-proof/,1,2026-12-17T20:23:23+00:00
+https://github.com/uichat-mira/mira-desktop/blob/dev/server/src/agent/resume.ts,http-404,HEAD,404,/blogs/radar/agent-data-is-not-instruction/,1,2026-12-17T20:23:24+00:00
+https://github.com/uichat-mira/mira-desktop/blob/dev/server/src/mcp/core/permissions.ts,http-404,HEAD,404,/blogs/radar/agent-monitor-must-not-be-self-governed/,2,2026-12-17T20:23:26+00:00
+https://github.com/uichat-mira/mira-desktop/blob/dev/server/src/mcp/tools/browser-attached.tool.ts,http-404,HEAD,404,/blogs/radar/webmcp-tools-are-not-permissions/,2,2026-12-17T20:23:27+00:00
+https://github.com/uichat-mira/mira-desktop/blob/dev/server/src/mcp/tools/browser-tools.tool.ts,http-404,HEAD,404,/blogs/radar/site-recognizes-agent-not-user-delegation/ /blogs/radar/webmcp-tools-are-not-permissions/,3,2026-12-17T20:23:29+00:00
+https://github.com/uichat-mira/mira-desktop/blob/dev/server/src/mcp/tools/terminal-session.tool.ts,http-404,HEAD,404,/blogs/radar/agent-policy-inclusion-needs-proof/,1,2026-12-17T20:23:31+00:00
+https://github.com/uichat-mira/mira-desktop/blob/dev/server/src/services/provider-proxy.service/index.ts,http-404,HEAD,404,/blogs/radar/agent-memory-provider-cache-isolation/,2,2026-12-17T20:23:32+00:00
+https://github.com/uichat-mira/mira-desktop/blob/prod/server/src/mcp/edit/runtime.ts,http-404,HEAD,404,/blogs/radar/workspace-boundary-toctou/,1,2026-12-17T20:23:34+00:00
+https://github.com/uichat-mira/mira-mobile/issues/34,http-404,GET,404,/blogs/dev-log/mira-stability-weekly-2026-09-11/ /blogs/dev-log/mira-stability-weekly-2026-09-18/,3,2026-12-17T20:24:31+00:00
+https://github.com/uichat-mira/mira-mobile/issues/95,http-404,GET,404,/blogs/dev-log/mira-stability-weekly-2026-09-11/,1,2026-12-17T20:24:32+00:00
+https://goose.vcorp.ai/blog/2026/04/08/goose-acp-and-new-tui/,http-503,GET,503,/blogs/radar/who-gets-to-operate-your-computer/,1,2026-12-17T20:21:45+00:00
+https://link.springer.com/article/10.1007/s10515-026-00638-5,redirect,GET,303,/blogs/engineering/when-agents-write-code-what-should-we-govern/,1,2026-12-17T20:17:23+00:00
+https://link.springer.com/article/10.1007/s10664-026-10889-1,redirect,GET,303,/blogs/engineering/when-agents-write-code-what-should-we-govern/,1,2026-12-17T20:17:26+00:00
+https://webmachinelearning.github.io/webmcp/#security-and-privacy-considerations,anchor,GET,200,/blogs/radar/webmcp-tools-are-not-permissions/,1,2026-12-17T20:21:47+00:00
+https://www.microsoft.com/en-us/research/wp-content/uploads/2024/11/Magentic-One.pdf#page=8,http-403,HEAD,403,/blogs/product-journal/connection-not-orchestration/,2,2026-12-17T20:22:01+00:00

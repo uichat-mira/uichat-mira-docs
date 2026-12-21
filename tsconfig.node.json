@@ -1,6 +1,7 @@
 {
   "compilerOptions": {
     "composite": true,
+    "jsx": "react-jsx",
     "target": "ES2022",
     "outDir": "./node_modules/.cache/tsc-node",
     "tsBuildInfoFile": "./node_modules/.cache/tsconfig.node.tsbuildinfo",
@@ -14,10 +15,30 @@
     "folio-static.ts",
     "scripts/blog-taxonomy-check.ts",
     "src/content/blog-taxonomy.ts",
+    "src/content/blog-archive.ts",
+    "src/content/blog-chronology.ts",
     "src/content/folio-handbook.ts",
-    "src/content/mobile-landing.ts",
-    "src/content/about-landing.ts",
+    "src/content/document-fragments.ts",
+    "src/content/document-links.ts",
     "src/content/authors.ts",
-    "src/site.config.ts"
+    "src/content/site-documents.ts",
+    "src/content/metadata.ts",
+    "src/content/BlogAuthors.tsx",
+    "src/content/AreaLinks.tsx",
+    "src/content/ArticleReferences.tsx",
+    "src/site.config.ts",
+    "src/portal/Home.tsx",
+    "src/portal/catalog.ts",
+    "src/pages/AboutLandingPage.tsx",
+    "src/portal/Channel.tsx",
+    "src/portal/Engineering.tsx",
+    "src/portal/DesktopPage.tsx",
+    "src/portal/MobilePage.tsx", "src/portal/OhMyMiraPage.tsx",
+    "src/portal/Mira.tsx",
+    "src/portal/Ecosystem.tsx",
+    "src/portal/Create.tsx",
+    "src/portal/Downloads.tsx",
+    "src/portal/releases.ts",
+    "src/portal/pages.ts"
   ]
 }
