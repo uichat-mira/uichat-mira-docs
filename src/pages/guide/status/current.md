@@ -100,12 +100,14 @@ Desktop v0.107.1 提供 Windows Electron 安装包和 Apple Silicon、Intel 两�
 
 ## 手机安装包与附件
 
-12 月 24 日核对，Mobile 正式版仍是 [v0.5.2](https://github.com/uichat-mira/mira-mobile/releases/tag/v0.5.2)，提供 Android 签名 APK 与校验文件。
+12 月 25 日核对，Mobile 正式版仍是 [v0.5.2](https://github.com/uichat-mira/mira-mobile/releases/tag/v0.5.2)，提供 Android 签名 APK 与校验文件。
 
 开发版有两个入口，不能只凭版本号认定是同一个包：
 
 - **GitHub 预发布**：[v0.6.1-dev](https://github.com/uichat-mira/mira-mobile/releases/tag/v0.6.1-dev) 对应 `b37b02a`，附 Android 签名 APK 和未签名的 iOS 真机 IPA。IPA 需自行签名后侧载；模拟器 ZIP 不能装到手机。
 - **Android 滚动更新**：[R2 开发版清单](https://assets.tomz.io/mira/mobile/dev/latest/latest.json) 同样显示 `0.6.1-dev`，但 APK 对应较早的 `4a9d0b7`。[发布镜像的任务](https://github.com/uichat-mira/mira-mobile/actions/runs/50577506014/job/156063084128) 发现同版本已有不同 APK，拒绝覆盖。复现问题请同时记录下载渠道、提交和 SHA-256。
+
+已安装 `0.6.1-dev` 的 Android 用户不会收到同版本的新构建提示：[应用内更新判断](https://github.com/uichat-mira/mira-mobile/blob/b37b02a040c450c9bea6cca8636d3f54d513b48f/src/update/appUpdate.ts)只根据数字版本比较新旧，SHA-256 用于校验下载文件，不参与新旧判断。手动从 GitHub 下载是另一条路径，是否能覆盖现有安装并保留数据仍需真机核验。
 
 若要试用手机本地 Agent 新增的只读 `web_search({query})`，请选择包含 `b37b02a` 的 GitHub 预发布包；R2 同名包尚未包含这项独立搜索工具，原有 `web({url})` 仍能读取搜索结果页。新工具可按关键词获取公开搜索结果，无需额外搜索密钥。[MOB-132](https://github.com/uichat-mira/mira-mobile/issues/494) 已通过源码与集成测试验收，真机和模拟器端到端行为尚未验收。
 
