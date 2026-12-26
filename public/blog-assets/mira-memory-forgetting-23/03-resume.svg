@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="536" viewBox="0 0 720 536" role="img" aria-labelledby="title desc">
+  <title id="title">任务继续，模型请求重新组装</title>
+  <desc id="desc">等待审批时，用户撤回了限额。重开后 Pi Durable 从同一提交继续，编辑只执行一次。Mira 按当前记忆重新准备模型请求，测试标记从十项减到两项，仅保留签名和展位。</desc>
+  <defs>
+    <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="8" cy="8" r="1" fill="#163c39" opacity=".11"/>
+    </pattern>
+    <style>
+      text{fill:#163c39;font:25px "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif}
+      .heading{font:600 34px "Songti SC",STSong,"Noto Serif CJK SC",serif}
+      .index{font:italic 30px Georgia,serif;fill:#4c6861}
+      .small{font-size:22px}
+      .bold{font-weight:600}
+      .muted{fill:#4c6861}
+      .accent{fill:#ac432c}
+      .mint{fill:#136857}
+      .line{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:4}
+    </style>
+  </defs>
+  <rect width="720" height="536" rx="20" fill="#f8f4e9"/>
+  <rect x="1" y="1" width="718" height="534" rx="19" fill="url(#dots)" stroke="#163c39" stroke-opacity=".12"/>
+  <text x="36" y="55" class="heading">任务继续，模型请求重新组装</text>
+  <text x="681" y="55" class="index" text-anchor="end">Fig. 03</text>
+  <path d="M36 78H684" stroke="#163c39" stroke-opacity=".28" stroke-width="2"/>
+  <g text-anchor="middle">
+    <text x="237" y="127" class="bold">Pi Durable · 任务</text>
+    <text x="544" y="127" class="bold">Mira · 模型输入</text>
+  </g>
+  <path d="M388 100V445" stroke="#98a29a" stroke-dasharray="5 7" stroke-width="2"/>
+  <g class="line">
+    <path d="M65 176V424" stroke="#9bada1" stroke-width="3"/>
+    <path d="M136 175V417" stroke="#126a55"/>
+    <path d="M126 329l10 12 10 -12" stroke="#126a55"/>
+    <path d="M413 235H676M413 337H676" stroke="#c0b9a5" style="stroke-width:2"/>
+  </g>
+  <g fill="#f8f4e9" stroke="#5d756d" stroke-width="3">
+    <circle cx="65" cy="176" r="19"/><circle cx="65" cy="257" r="19"/>
+    <circle cx="65" cy="337" r="19"/><circle cx="65" cy="417" r="19"/>
+  </g>
+  <g text-anchor="middle" class="muted">
+    <text x="65" y="184" class="small">1</text><text x="65" y="265" class="small">2</text>
+    <text x="65" y="345" class="small">3</text><text x="65" y="425" class="small">4</text>
+  </g>
+  <g stroke="#126a55" stroke-width="3" fill="#f8f4e9">
+    <circle cx="136" cy="176" r="10"/><circle cx="136" cy="257" r="10"/>
+    <circle cx="136" cy="417" r="15" fill="#126a55"/>
+  </g>
+  <path d="M129 417l5 5 9 -11" class="line" stroke="#fff6da"/>
+  <text x="170" y="185">等待审批</text>
+  <text x="170" y="266" class="muted">保留原提交</text>
+  <text x="170" y="346">重开后批准</text>
+  <text x="170" y="426" class="mint bold">编辑执行一次</text>
+  <g text-anchor="middle">
+    <text x="544" y="178">撤回前 · 10 项</text>
+    <g fill="#ac432c">
+      <circle cx="436" cy="207" r="8"/><circle cx="460" cy="207" r="8"/>
+      <circle cx="484" cy="207" r="8"/><circle cx="508" cy="207" r="8"/>
+      <circle cx="532" cy="207" r="8"/><circle cx="556" cy="207" r="8"/>
+      <circle cx="580" cy="207" r="8"/><circle cx="604" cy="207" r="8"/>
+      <circle cx="628" cy="207" r="8" fill="#126a55"/><circle cx="652" cy="207" r="8" fill="#126a55"/>
+    </g>
+    <text x="544" y="270" class="accent bold">用户撤回限额</text>
+    <text x="544" y="313" class="small muted">按当前有效依据重建</text>
+    <g stroke="#ab9c8a" stroke-width="3" stroke-linecap="round">
+      <path d="M431 365h10m14 0h10m14 0h10m14 0h10m14 0h10m14 0h10m14 0h10m14 0h10"/>
+      <circle cx="628" cy="365" r="8" fill="#126a55" stroke="none"/>
+      <circle cx="652" cy="365" r="8" fill="#126a55" stroke="none"/>
+    </g>
+    <text x="544" y="408" class="mint bold">恢复后 · 2 项</text>
+    <text x="544" y="442" class="small">签名要求、展位号</text>
+  </g>
+  <path d="M36 464H684" stroke="#98a29a" stroke-width="2"/>
+  <text x="360" y="506" text-anchor="middle" class="small muted">圆点只统计审批恢复实验中预先标记的内容。</text>
+</svg>
