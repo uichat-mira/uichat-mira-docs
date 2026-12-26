@@ -68,6 +68,7 @@ export const historicalRoutes = {
   "/blogs/engineering/": "/blogs/?category=工程现场",
   "/blogs/product-journal/": "/blogs/?category=产品手记",
   "/blogs/dev-log/": "/blogs/?category=开发日志",
+  "/blogs/makers-lab/": "/blogs/?category=造物实验室",
   "/blogs/radar/": "/blogs/?category=Mira 雷达",
   "/blogs/construction-site/codex-remotion-video-production/": "/blogs/engineering/codex-remotion-video-production/",
   "/blogs/engineering/agent-authority-is-not-reasoning/": "/blogs/radar/agent-authority-is-not-reasoning/",
