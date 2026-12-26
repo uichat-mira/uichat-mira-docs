@@ -1,0 +1,42 @@
+<svg font-family="system-ui, PingFang SC, Microsoft YaHei, sans-serif" role="img" aria-label="聊天经过识别、模型和合成，屏幕求助单独调用设备接口，等待持久化回执。" viewBox="0 0 600 513" xmlns="http://www.w3.org/2000/svg">
+<title>聊天经过识别、模型和合成，屏幕求助单独调用设备接口，等待持久化回执。</title>
+<rect width="100%" height="100%" fill="#fffcf4"/>
+<path d="M300 40V54 M150 77V54H450V77" fill="none" stroke="#32251d" stroke-width="1.6" />
+<text x="300" y="30" text-anchor="middle" fill="#32251d" font-size="24" font-weight="600">小暖终端</text>
+<rect x="18" y="75" width="264" height="49" fill="#006459" rx="9" stroke="none" stroke-width="1"/>
+<text x="150" y="108" text-anchor="middle" fill="#fff" font-size="24" font-weight="700">聊聊天</text>
+<path d="M150 124v12m-5 -5 5 5 5 -5" fill="none" stroke="#006459" stroke-width="2" />
+<rect x="18" y="138" width="264" height="80" fill="#e5f1ec" rx="9" stroke="none" stroke-width="1"/>
+<text x="150" y="171" text-anchor="middle" fill="#006459" font-size="23" font-weight="600">小智固件</text>
+<text x="150" y="200" text-anchor="middle" fill="#32251d" font-size="20" font-weight="400">采集与编码</text>
+<path d="M150 218v12m-5 -5 5 5 5 -5" fill="none" stroke="#006459" stroke-width="2" />
+<rect x="18" y="232" width="264" height="80" fill="#e5f1ec" rx="9" stroke="none" stroke-width="1"/>
+<text x="150" y="265" text-anchor="middle" fill="#006459" font-size="23" font-weight="600">本机语音桥</text>
+<text x="150" y="294" text-anchor="middle" fill="#32251d" font-size="20" font-weight="400">断句、识别</text>
+<path d="M150 312v12m-5 -5 5 5 5 -5" fill="none" stroke="#006459" stroke-width="2" />
+<rect x="18" y="326" width="264" height="80" fill="#e5f1ec" rx="9" stroke="none" stroke-width="1"/>
+<text x="150" y="359" text-anchor="middle" fill="#006459" font-size="23" font-weight="600">BCM 语音服务</text>
+<text x="150" y="388" text-anchor="middle" fill="#32251d" font-size="20" font-weight="400">模型回答、合成语音</text>
+<path d="M150 406v12m-5 -5 5 5 5 -5" fill="none" stroke="#006459" stroke-width="2" />
+<rect x="18" y="420" width="264" height="80" fill="#e5f1ec" rx="9" stroke="none" stroke-width="1"/>
+<text x="150" y="453" text-anchor="middle" fill="#006459" font-size="23" font-weight="600">播放与口型</text>
+<text x="150" y="482" text-anchor="middle" fill="#32251d" font-size="20" font-weight="400">回到聆听</text>
+<rect x="318" y="75" width="264" height="49" fill="#a72d24" rx="9" stroke="none" stroke-width="1"/>
+<text x="450" y="108" text-anchor="middle" fill="#fff" font-size="24" font-weight="700">SOS 求助</text>
+<path d="M450 124v12m-5 -5 5 5 5 -5" fill="none" stroke="#a72d24" stroke-width="2" />
+<rect x="318" y="138" width="264" height="80" fill="#fbe9df" rx="9" stroke="none" stroke-width="1"/>
+<text x="450" y="171" text-anchor="middle" fill="#a72d24" font-size="23" font-weight="600">固件独立任务</text>
+<text x="450" y="200" text-anchor="middle" fill="#32251d" font-size="20" font-weight="400">保存事件号</text>
+<path d="M450 218v12m-5 -5 5 5 5 -5" fill="none" stroke="#a72d24" stroke-width="2" />
+<rect x="318" y="232" width="264" height="80" fill="#fbe9df" rx="9" stroke="none" stroke-width="1"/>
+<text x="450" y="265" text-anchor="middle" fill="#a72d24" font-size="23" font-weight="600">BCM 设备接口</text>
+<text x="450" y="294" text-anchor="middle" fill="#32251d" font-size="20" font-weight="400">核实设备身份</text>
+<path d="M450 312v12m-5 -5 5 5 5 -5" fill="none" stroke="#a72d24" stroke-width="2" />
+<rect x="318" y="326" width="264" height="80" fill="#fbe9df" rx="9" stroke="none" stroke-width="1"/>
+<text x="450" y="359" text-anchor="middle" fill="#a72d24" font-size="23" font-weight="600">数据库事务</text>
+<text x="450" y="388" text-anchor="middle" fill="#32251d" font-size="20" font-weight="400">写入或取回原回执</text>
+<path d="M450 406v12m-5 -5 5 5 5 -5" fill="none" stroke="#a72d24" stroke-width="2" />
+<rect x="318" y="420" width="264" height="80" fill="#fbe9df" rx="9" stroke="none" stroke-width="1"/>
+<text x="450" y="453" text-anchor="middle" fill="#a72d24" font-size="23" font-weight="600">屏幕核验</text>
+<text x="450" y="482" text-anchor="middle" fill="#32251d" font-size="20" font-weight="400">确认后更新提示</text>
+</svg>

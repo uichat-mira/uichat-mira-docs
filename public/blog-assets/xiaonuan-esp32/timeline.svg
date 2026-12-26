@@ -1,0 +1,15 @@
+<svg font-family="system-ui, PingFang SC, Microsoft YaHei, sans-serif" role="img" aria-label="实录时间轴。两次说话以后，终端都恢复了聆听。" viewBox="0 0 600 89" xmlns="http://www.w3.org/2000/svg">
+<title>实录时间轴。两次说话以后，终端都恢复了聆听。</title>
+<rect width="100%" height="100%" fill="#fffcf4"/>
+<rect x="10" y="24" width="580" height="16" fill="#e8e1d5" rx="3" stroke="none" stroke-width="1"/>
+<rect x="29.55787951807229" y="24" width="275.8284337349397" height="16" fill="#006459" rx="0" stroke="none" stroke-width="1"/>
+<rect x="305.38631325301196" y="24" width="25.911325301204855" height="16" fill="#b84016" rx="0" stroke="none" stroke-width="1"/>
+<rect x="331.2976385542169" y="24" width="199.35228915662643" height="16" fill="#006459" rx="0" stroke="none" stroke-width="1"/>
+<rect x="530.6499277108434" y="24" width="25.659759036144656" height="16" fill="#b84016" rx="0" stroke="none" stroke-width="1"/>
+<rect x="556.3096867469881" y="24" width="33.54216867469877" height="16" fill="#006459" rx="0" stroke="none" stroke-width="1"/>
+<rect x="10" y="60" width="15" height="15" fill="#006459" rx="2" stroke="none" stroke-width="1"/>
+<text x="34" y="75" text-anchor="start" fill="#32251d" font-size="20" font-weight="500">聆听状态</text>
+<rect x="154" y="60" width="15" height="15" fill="#b84016" rx="2" stroke="none" stroke-width="1"/>
+<text x="178" y="75" text-anchor="start" fill="#32251d" font-size="20" font-weight="500">说话状态</text>
+<text font-family="ui-monospace, Menlo, Consolas, monospace" x="590" y="75" text-anchor="end" fill="#32251d" font-size="20" font-weight="500">20.75 s</text>
+</svg>
