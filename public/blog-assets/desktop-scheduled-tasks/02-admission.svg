@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="480" viewBox="0 0 720 480" role="img" aria-labelledby="title desc">
+  <title id="title">三个唤醒信号对应同一期周报</title>
+  <desc id="desc">系统唤醒、网络恢复和计时器都可以触发检查。账号、计划、原定时刻决定唯一自动期次。同一笔 SQLite 事务绑定会话与 Run，提交后才启动智能体。</desc>
+  <style>
+    text{font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;font-size:26px;fill:#172f43}
+    .paper{fill:#f4f3ed}.ink{stroke:#20384e}.muted{fill:#486176}.green{fill:#006b5b}.orange{fill:#a04419}
+    .sea{stroke:#087766}.rust{stroke:#b65122}.wash{fill:#d9eee4}.sand{fill:#fbe2cb}.rule{stroke:#b3c0c5}
+    .title{font-size:32px;font-weight:650}.small{font-size:23px}.bold{font-weight:600}
+    .line{fill:none;stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+    @media(prefers-color-scheme:dark){
+      text{fill:#f7f4e8}.paper{fill:#14253a}.ink{stroke:#e1e9f0}.muted{fill:#bdcfdd}.green{fill:#94ebd2}.orange{fill:#ffca96}
+      .sea{stroke:#94ebd2}.rust{stroke:#ffca96}.wash{fill:#204943}.sand{fill:#593c30}.rule{stroke:#506580}
+    }
+  </style>
+  <rect class="paper" width="720" height="480" rx="23"/>
+  <text class="title" x="34" y="55">三次检查，同一期周报</text>
+  <path class="rule" d="M34 78H686"/>
+  <g class="line sea">
+    <path d="M211 143H227C290 143 245 244 315 244M211 244H315M211 345H227C290 345 245 244 315 244"/>
+    <path d="M299 233 312 244 299 255M474 244H560M545 233 558 244 545 255"/>
+  </g>
+  <g class="line ink">
+    <path d="M33 150H78M42 143a13 13 0 0 1 26 0M55 118v-6M34 127l5 4m37-4-5 4M44 158h22"/>
+    <path d="M32 238q23-23 46 0M40 246q15-15 30 0M48 254q7-7 14 0"/>
+    <circle cx="55" cy="261" r="1.5"/>
+    <circle cx="55" cy="345" r="20"/><path d="M55 332v13l10 6M49 318h12"/>
+  </g>
+  <g class="bold"><text x="91" y="151">系统唤醒</text><text x="91" y="253">网络恢复</text><text x="91" y="354">计时器</text></g>
+  <g class="line sea">
+    <path class="wash" d="M323 205V280a72 23 0 0 0 144 0V205Z"/>
+    <path d="M323 242a72 23 0 0 0 144 0"/>
+    <ellipse class="wash" cx="395" cy="205" rx="72" ry="23"/>
+    <path d="M346 231v5M346 268v5"/>
+  </g>
+  <g text-anchor="middle">
+    <text class="green bold" x="395" y="148">同一期次</text>
+    <text class="green small" x="395" y="344">SQLite 事务</text>
+    <text class="bold" x="623" y="148">一次执行</text>
+    <text class="muted small" x="623" y="344">独立对话</text>
+  </g>
+  <g class="line ink">
+    <path d="M573 201q0-16 16-16h68q16 0 16 16v65q0 16-16 16h-37l-28 20v-20h-3q-16 0-16-16Z"/>
+    <path d="M596 213h54M596 233h43M596 253h24"/>
+  </g>
+  <path class="rule" d="M34 392H686"/>
+  <text x="360" y="444" text-anchor="middle" class="green bold">账号 ＋ 计划 ＋ 原定时刻，确定唯一自动期次</text>
+</svg>
