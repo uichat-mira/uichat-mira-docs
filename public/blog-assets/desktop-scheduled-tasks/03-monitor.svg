@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="474" viewBox="0 0 720 474" role="img" aria-labelledby="title desc">
+  <title id="title">发现 B 和处理完 B 相差一次检查</title>
+  <desc id="desc">五次看到的文件版本分别为 A、A、B、B、B。第三次没有读完，已处理版本仍是 A。第四次完整读取并成功才更新为 B，第五次无需模型。</desc>
+  <style>
+    text{font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;font-size:26px;fill:#172f43}
+    .paper{fill:#f4f3ed}.ink{stroke:#20384e}.muted{fill:#486176}.green{fill:#006b5b}.orange{fill:#a04419}
+    .sea{stroke:#087766}.rust{stroke:#b65122}.wash{fill:#d9eee4}.sand{fill:#fbe2cb}.rule{stroke:#b3c0c5}
+    .title{font-size:32px;font-weight:650}.small{font-size:23px}.bold{font-weight:600}
+    .line{fill:none;stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+    @media(prefers-color-scheme:dark){
+      text{fill:#f7f4e8}.paper{fill:#14253a}.ink{stroke:#e1e9f0}.muted{fill:#bdcfdd}.green{fill:#94ebd2}.orange{fill:#ffca96}
+      .sea{stroke:#94ebd2}.rust{stroke:#ffca96}.wash{fill:#204943}.sand{fill:#593c30}.rule{stroke:#506580}
+    }
+  </style>
+  <rect class="paper" width="720" height="474" rx="23"/>
+  <text x="34" y="55" class="title">读完并成功，才记下新版本</text>
+  <path class="rule" d="M34 78H686"/>
+  <rect x="382" y="94" width="90" height="255" rx="20" class="sand"/>
+  <rect x="482" y="94" width="90" height="255" rx="20" class="wash"/>
+  <text x="34" y="131" class="muted small">检查次数</text>
+  <text x="34" y="205" class="bold">检测版本</text>
+  <text x="34" y="320" class="bold">已处理版本</text>
+  <g class="muted small" text-anchor="middle">
+    <text x="227" y="132">1</text><text x="327" y="132">2</text><text x="427" y="132">3</text>
+    <text x="527" y="132">4</text><text x="627" y="132">5</text>
+  </g>
+  <g class="line rule">
+    <path d="M254 196h46m54 0h46m54 0h46m54 0h46M254 311h46m54 0h46m54 0h46m54 0h46"/>
+    <path stroke-dasharray="4 8" d="M227 225V282M327 225V282M627 225V282"/>
+  </g>
+  <g class="line ink paper">
+    <circle cx="227" cy="196" r="26"/><circle cx="327" cy="196" r="26"/>
+    <circle cx="227" cy="311" r="26"/><circle cx="327" cy="311" r="26"/><circle cx="427" cy="311" r="26"/>
+  </g>
+  <g class="line sea wash">
+    <rect x="401" y="170" width="52" height="52" rx="10"/>
+    <rect x="501" y="170" width="52" height="52" rx="10"/>
+    <rect x="601" y="170" width="52" height="52" rx="10"/>
+    <rect x="501" y="285" width="52" height="52" rx="10"/>
+    <rect x="601" y="285" width="52" height="52" rx="10"/>
+  </g>
+  <g text-anchor="middle" class="bold">
+    <text x="227" y="205">A</text><text x="327" y="205">A</text>
+    <text x="227" y="320">A</text><text x="327" y="320">A</text><text x="427" y="320">A</text>
+    <text x="427" y="205" class="green">B</text><text x="527" y="205" class="green">B</text><text x="627" y="205" class="green">B</text>
+    <text x="527" y="320" class="green">B</text><text x="627" y="320" class="green">B</text>
+  </g>
+  <path class="line rust" d="M417 244l20 20m0-20-20 20"/>
+  <path class="line sea" d="M527 234V272M516 261l11 11 11-11"/>
+  <path class="rule" d="M34 367H686"/>
+  <g text-anchor="middle">
+    <text class="orange bold" x="185" y="409">第 3 次只读了一页</text>
+    <text class="muted small" x="185" y="445">保留 A，下次再读</text>
+    <text class="green bold" x="529" y="409">第 4 次读完并成功</text>
+    <text class="muted small" x="529" y="445">记下 B，下次无需模型</text>
+  </g>
+</svg>
