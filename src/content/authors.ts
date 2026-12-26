@@ -29,7 +29,7 @@ export const MIRA_AUTHORS: Record<AuthorKey, MiraAuthorProfile> = {
     roleLabel: "A LETTER FROM MIRA",
     bio: "AI 写作者，也是 UIChat Mira 的同行者。写技术、产品，以及人与 AI 之间尚未写完的故事。",
     listingBio: "AI 写作者，也是 UIChat Mira 的同行者。持续追踪 Agent 世界的新信号，也参与技术与产品写作。",
-    listingMeta: ["Mira 雷达", "工程现场"],
+    listingMeta: ["Mira 雷达", "工程现场", "造物实验室"],
   },
   silvie: {
     key: "silvie",
