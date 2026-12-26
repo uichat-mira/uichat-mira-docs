@@ -20,7 +20,7 @@ Desktop dev 当前根包版本为 `0.107.1`。正式安装包、生产分支与�
 | 产品 | 正式发布与源码 | 生产分支 prod | 开发分支 dev |
 | --- | --- | --- | --- |
 | Desktop | [v0.107.1](https://github.com/uichat-mira/mira-desktop/releases/tag/v0.107.1) · [91cb97b](https://github.com/uichat-mira/mira-desktop/tree/91cb97bfb333fba4a057fd8c39c8fcea61cad5a4) | [0.107.1 · 22857da](https://github.com/uichat-mira/mira-desktop/tree/22857da515e687e77f7abc07fc3435b9365c3109) | [0.107.1 · 4c54b55](https://github.com/uichat-mira/mira-desktop/tree/4c54b55e341558d43b030a6c9f4fc72cd92bbd4d) |
-| Mobile | [v0.5.2](https://github.com/uichat-mira/mira-mobile/releases/tag/v0.5.2) · [af0420e](https://github.com/uichat-mira/mira-mobile/tree/af0420e12b9681e87d845f34a2f0eda03ef67889) | [0.5.2 · af0420e](https://github.com/uichat-mira/mira-mobile/tree/af0420e12b9681e87d845f34a2f0eda03ef67889) | [0.5.8 · 04f3067](https://github.com/uichat-mira/mira-mobile/tree/04f3067784d9aa1d00c6471de13f62c4f113be62) |
+| Mobile | [v0.5.2](https://github.com/uichat-mira/mira-mobile/releases/tag/v0.5.2) · [af0420e](https://github.com/uichat-mira/mira-mobile/tree/af0420e12b9681e87d845f34a2f0eda03ef67889) | [0.5.2 · af0420e](https://github.com/uichat-mira/mira-mobile/tree/af0420e12b9681e87d845f34a2f0eda03ef67889) | [0.6.1 · b37b02a](https://github.com/uichat-mira/mira-mobile/tree/b37b02a040c450c9bea6cca8636d3f54d513b48f) |
 
 ## 已有产品域
 
@@ -100,20 +100,27 @@ Desktop v0.107.1 提供 Windows Electron 安装包和 Apple Silicon、Intel 两�
 
 ## 手机安装包与附件
 
-[Mobile v0.5.2](https://github.com/uichat-mira/mira-mobile/releases/tag/v0.5.2) 正式版提供 Android 签名 APK 和校验文件。[v0.5.8-dev](https://github.com/uichat-mira/mira-mobile/releases/tag/v0.5.8-dev) 是开发渠道，另有 iOS 真机未签名 IPA，需要自行签名并侧载。模拟器 ZIP 不能直接安装到手机。
+12 月 25 日核对，Mobile 正式版仍是 [v0.5.2](https://github.com/uichat-mira/mira-mobile/releases/tag/v0.5.2)，提供 Android 签名 APK 与校验文件。
 
-**同为 0.5.8 也可能是不同构建。** 本页按 GitHub 预发布的 `04f3067` 核对。开发渠道的[版本清单发布任务](https://github.com/uichat-mira/mira-mobile/actions/runs/49101648760/job/151040903095)因同版本下已有不同 APK 而失败，应用内更新清单仍对应较早的 `e5b939b`。复现问题时请记录下载渠道、提交或校验值。
+开发版有两个入口，不能只凭版本号认定是同一个包：
+
+- **GitHub 预发布**：[v0.6.1-dev](https://github.com/uichat-mira/mira-mobile/releases/tag/v0.6.1-dev) 对应 `b37b02a`，附 Android 签名 APK 和未签名的 iOS 真机 IPA。IPA 需自行签名后侧载；模拟器 ZIP 不能装到手机。
+- **Android 滚动更新**：[R2 开发版清单](https://assets.tomz.io/mira/mobile/dev/latest/latest.json) 同样显示 `0.6.1-dev`，但 APK 对应较早的 `4a9d0b7`。[发布镜像的任务](https://github.com/uichat-mira/mira-mobile/actions/runs/50577506014/job/156063084128) 发现同版本已有不同 APK，拒绝覆盖。复现问题请同时记录下载渠道、提交和 SHA-256。
+
+已安装 `0.6.1-dev` 的 Android 用户不会收到同版本的新构建提示：[应用内更新判断](https://github.com/uichat-mira/mira-mobile/blob/b37b02a040c450c9bea6cca8636d3f54d513b48f/src/update/appUpdate.ts)只根据数字版本比较新旧，SHA-256 用于校验下载文件，不参与新旧判断。手动从 GitHub 下载是另一条路径，是否能覆盖现有安装并保留数据仍需真机核验。
+
+若要试用手机本地 Agent 新增的只读 `web_search({query})`，请选择包含 `b37b02a` 的 GitHub 预发布包；R2 同名包尚未包含这项独立搜索工具，原有 `web({url})` 仍能读取搜索结果页。新工具可按关键词获取公开搜索结果，无需额外搜索密钥。[MOB-132](https://github.com/uichat-mira/mira-mobile/issues/494) 已通过源码与集成测试验收，真机和模拟器端到端行为尚未验收。
 
 Android 开发版在「+」菜单中用「图片」打开图库，用「文件」选择受支持的文本文件（[实现记录](https://github.com/uichat-mira/mira-mobile/pull/470)）。[v0.5.5-dev](https://github.com/uichat-mira/mira-mobile/releases/tag/v0.5.5-dev) 曾出现普通照片无法读取的问题，[0.5.6-dev 修复解码](https://github.com/uichat-mira/mira-mobile/pull/472)。[v0.5.7-dev](https://github.com/uichat-mira/mira-mobile/releases/tag/v0.5.7-dev) [修复了本地会话中已发图片的显示与回看](https://github.com/uichat-mira/mira-mobile/pull/474)。这些变化均在正式版 v0.5.2 之后。
 
-| v0.5.8-dev 会话来源 | 输入框可添加的内容 |
+| 历史快照：v0.5.8-dev 会话来源 | 输入框可添加的内容 |
 | --- | --- |
 | 本地连接 | 图片、支持的文本文件。读图还要模型具备视觉能力。 |
 | Tailscale 直连桌面 | 图片，取决于 Host 和模型支持。不能添加文本文件。 |
 | Mira Cloud 连接桌面 | 当前未开放附件。 |
 | 云 Pi | 支持的文本文件和图片。需等上传完成，随消息文字发送。图片还要确认当前模型支持视觉。 |
 
-以上依据[开发构建](https://github.com/uichat-mira/mira-mobile/actions/runs/49101648779)和[输入框实现](https://github.com/uichat-mira/mira-mobile/blob/04f3067784d9aa1d00c6471de13f62c4f113be62/src/screens/ChatScreen.tsx)整理。这次核对未覆盖所有设备与远端模型的实际收发。
+附件表按 0.5.8 的[开发构建](https://github.com/uichat-mira/mira-mobile/actions/runs/49101648779)和[输入框实现](https://github.com/uichat-mira/mira-mobile/blob/04f3067784d9aa1d00c6471de13f62c4f113be62/src/screens/ChatScreen.tsx)整理。这次核对未覆盖所有设备与远端模型的实际收发。
 
 ## 云账号、远程连接与云服务
 
