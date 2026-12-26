@@ -1,0 +1,20 @@
+<svg font-family="system-ui, PingFang SC, Microsoft YaHei, sans-serif" role="img" aria-label="按四字节像素和双缓冲计算，240、360、720 像素边长各需要 460800、1036800、4147200 字节。" viewBox="0 0 600 288" xmlns="http://www.w3.org/2000/svg">
+<title>按四字节像素和双缓冲计算，240、360、720 像素边长各需要 460800、1036800、4147200 字节。</title>
+<rect width="100%" height="100%" fill="#fffcf4"/>
+<path d="M8 204H592" fill="none" stroke="#cfc1ae" stroke-width="1.5" />
+<rect x="69.42857142857143" y="128.85714285714286" width="57.14285714285714" height="57.14285714285714" fill="none" rx="3" stroke="#006459" stroke-width="1.4"/>
+<rect x="57.42857142857143" y="138.85714285714286" width="57.14285714285714" height="57.14285714285714" fill="#b7dbcf" rx="3" stroke="#006459" stroke-width="1.4"/>
+<text font-family="ui-monospace, Menlo, Consolas, monospace" x="86" y="166.42857142857144" text-anchor="middle" fill="#006459" font-size="21" font-weight="700">240</text>
+<text x="92" y="236" text-anchor="middle" fill="#74665b" font-size="20" font-weight="600">S3</text>
+<text font-family="ui-monospace, Menlo, Consolas, monospace" x="92" y="272" text-anchor="middle" fill="#006459" font-size="25" font-weight="700">460,800</text>
+<rect x="262.14285714285717" y="100.28571428571429" width="85.71428571428571" height="85.71428571428571" fill="none" rx="3" stroke="#b84016" stroke-width="1.4"/>
+<rect x="250.14285714285717" y="110.28571428571429" width="85.71428571428571" height="85.71428571428571" fill="#f8b084" rx="3" stroke="#b84016" stroke-width="1.4"/>
+<text font-family="ui-monospace, Menlo, Consolas, monospace" x="293" y="152.14285714285714" text-anchor="middle" fill="#b84016" font-size="21" font-weight="700">360</text>
+<text x="299" y="236" text-anchor="middle" fill="#74665b" font-size="20" font-weight="600">P4</text>
+<text font-family="ui-monospace, Menlo, Consolas, monospace" x="299" y="272" text-anchor="middle" fill="#b84016" font-size="25" font-weight="700">1,036,800</text>
+<rect x="426.2857142857143" y="14.571428571428584" width="171.42857142857142" height="171.42857142857142" fill="none" rx="3" stroke="#32251d" stroke-width="1.4"/>
+<rect x="414.2857142857143" y="24.571428571428584" width="171.42857142857142" height="171.42857142857142" fill="#dfd2bd" rx="3" stroke="#32251d" stroke-width="1.4"/>
+<text font-family="ui-monospace, Menlo, Consolas, monospace" x="500" y="109.28571428571429" text-anchor="middle" fill="#32251d" font-size="21" font-weight="700">720</text>
+<text x="506" y="236" text-anchor="middle" fill="#74665b" font-size="20" font-weight="600">全屏对照</text>
+<text font-family="ui-monospace, Menlo, Consolas, monospace" x="506" y="272" text-anchor="middle" fill="#32251d" font-size="25" font-weight="700">4,147,200</text>
+</svg>
