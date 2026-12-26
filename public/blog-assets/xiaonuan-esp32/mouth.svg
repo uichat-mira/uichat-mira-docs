@@ -1,0 +1,29 @@
+<svg font-family="system-ui, PingFang SC, Microsoft YaHei, sans-serif" role="img" aria-label="说话状态下连续几帧无新声音，档位从8递减为4、2、1、0。" viewBox="0 0 600 126" xmlns="http://www.w3.org/2000/svg">
+<title>说话状态下连续几帧无新声音，档位从8递减为4、2、1、0。</title>
+<rect width="100%" height="100%" fill="#fffcf4"/>
+<rect x="12" y="12" width="96" height="70" fill="#292623" rx="23" stroke="none" stroke-width="1"/>
+<rect x="38" y="27" width="8" height="13" fill="#ffd397" rx="4" stroke="none" stroke-width="1"/>
+<rect x="74" y="27" width="8" height="13" fill="#ffd397" rx="4" stroke="none" stroke-width="1"/>
+<path d="M48 54 Q60 58 72 54 Q60 84.8 48 54Z" fill="#ffcb84"/>
+<text font-family="ui-monospace, Menlo, Consolas, monospace" x="60" y="114" text-anchor="middle" fill="#b84016" font-size="23" font-weight="700">8</text>
+<rect x="132" y="12" width="96" height="70" fill="#292623" rx="23" stroke="none" stroke-width="1"/>
+<rect x="158" y="27" width="8" height="13" fill="#ffd397" rx="4" stroke="none" stroke-width="1"/>
+<rect x="194" y="27" width="8" height="13" fill="#ffd397" rx="4" stroke="none" stroke-width="1"/>
+<path d="M168 54 Q180 58 192 54 Q180 72.4 168 54Z" fill="#ffcb84"/>
+<text font-family="ui-monospace, Menlo, Consolas, monospace" x="180" y="114" text-anchor="middle" fill="#b84016" font-size="23" font-weight="700">4</text>
+<rect x="252" y="12" width="96" height="70" fill="#292623" rx="23" stroke="none" stroke-width="1"/>
+<rect x="278" y="27" width="8" height="13" fill="#ffd397" rx="4" stroke="none" stroke-width="1"/>
+<rect x="314" y="27" width="8" height="13" fill="#ffd397" rx="4" stroke="none" stroke-width="1"/>
+<path d="M288 54 Q300 58 312 54 Q300 66.2 288 54Z" fill="#ffcb84"/>
+<text font-family="ui-monospace, Menlo, Consolas, monospace" x="300" y="114" text-anchor="middle" fill="#b84016" font-size="23" font-weight="700">2</text>
+<rect x="372" y="12" width="96" height="70" fill="#292623" rx="23" stroke="none" stroke-width="1"/>
+<rect x="398" y="27" width="8" height="13" fill="#ffd397" rx="4" stroke="none" stroke-width="1"/>
+<rect x="434" y="27" width="8" height="13" fill="#ffd397" rx="4" stroke="none" stroke-width="1"/>
+<path d="M408 54 Q420 58 432 54 Q420 63.1 408 54Z" fill="#ffcb84"/>
+<text font-family="ui-monospace, Menlo, Consolas, monospace" x="420" y="114" text-anchor="middle" fill="#b84016" font-size="23" font-weight="700">1</text>
+<rect x="492" y="12" width="96" height="70" fill="#292623" rx="23" stroke="none" stroke-width="1"/>
+<rect x="518" y="27" width="8" height="13" fill="#ffd397" rx="4" stroke="none" stroke-width="1"/>
+<rect x="554" y="27" width="8" height="13" fill="#ffd397" rx="4" stroke="none" stroke-width="1"/>
+<path d="M528 54 Q540 58 552 54 Q540 60.0 528 54Z" fill="#ffcb84"/>
+<text font-family="ui-monospace, Menlo, Consolas, monospace" x="540" y="114" text-anchor="middle" fill="#b84016" font-size="23" font-weight="700">0</text>
+</svg>

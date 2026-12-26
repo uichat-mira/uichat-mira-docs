@@ -1,0 +1,65 @@
+<svg font-family="system-ui, PingFang SC, Microsoft YaHei, sans-serif" role="img" aria-label="四槽写入，双槽读取时，A B C 之间多了零。双槽写入后恢复。" viewBox="0 0 600 412" xmlns="http://www.w3.org/2000/svg">
+<title>四槽写入，双槽读取时，A B C 之间多了零。双槽写入后恢复。</title>
+<rect width="100%" height="100%" fill="#fffcf4"/>
+<text x="9" y="31" text-anchor="start" fill="#006459" font-size="23" font-weight="700">写入端每四槽一组</text>
+<text x="590" y="31" text-anchor="end" fill="#74665b" font-size="21" font-weight="500">3 个时刻</text>
+<rect x="12" y="47" width="186" height="67" fill="none" rx="7" stroke="#006459" stroke-width="1.6"/>
+<rect x="17" y="53" width="34" height="55" fill="#006459" rx="4" stroke="none" stroke-width="1"/>
+<text font-family="ui-monospace, Menlo, Consolas, monospace" x="34" y="89" text-anchor="middle" fill="#fff" font-size="24" font-weight="700">A</text>
+<text font-family="ui-monospace, Menlo, Consolas, monospace" x="82" y="89" text-anchor="middle" fill="#74665b" font-size="24" font-weight="400">0</text>
+<text font-family="ui-monospace, Menlo, Consolas, monospace" x="130" y="89" text-anchor="middle" fill="#74665b" font-size="24" font-weight="400">0</text>
+<text font-family="ui-monospace, Menlo, Consolas, monospace" x="178" y="89" text-anchor="middle" fill="#74665b" font-size="24" font-weight="400">0</text>
+<rect x="204" y="47" width="186" height="67" fill="none" rx="7" stroke="#006459" stroke-width="1.6"/>
+<rect x="209" y="53" width="34" height="55" fill="#006459" rx="4" stroke="none" stroke-width="1"/>
+<text font-family="ui-monospace, Menlo, Consolas, monospace" x="226" y="89" text-anchor="middle" fill="#fff" font-size="24" font-weight="700">B</text>
+<text font-family="ui-monospace, Menlo, Consolas, monospace" x="274" y="89" text-anchor="middle" fill="#74665b" font-size="24" font-weight="400">0</text>
+<text font-family="ui-monospace, Menlo, Consolas, monospace" x="322" y="89" text-anchor="middle" fill="#74665b" font-size="24" font-weight="400">0</text>
+<text font-family="ui-monospace, Menlo, Consolas, monospace" x="370" y="89" text-anchor="middle" fill="#74665b" font-size="24" font-weight="400">0</text>
+<rect x="396" y="47" width="186" height="67" fill="none" rx="7" stroke="#006459" stroke-width="1.6"/>
+<rect x="401" y="53" width="34" height="55" fill="#006459" rx="4" stroke="none" stroke-width="1"/>
+<text font-family="ui-monospace, Menlo, Consolas, monospace" x="418" y="89" text-anchor="middle" fill="#fff" font-size="24" font-weight="700">C</text>
+<text font-family="ui-monospace, Menlo, Consolas, monospace" x="466" y="89" text-anchor="middle" fill="#74665b" font-size="24" font-weight="400">0</text>
+<text font-family="ui-monospace, Menlo, Consolas, monospace" x="514" y="89" text-anchor="middle" fill="#74665b" font-size="24" font-weight="400">0</text>
+<text font-family="ui-monospace, Menlo, Consolas, monospace" x="562" y="89" text-anchor="middle" fill="#74665b" font-size="24" font-weight="400">0</text>
+<text x="9" y="168" text-anchor="start" fill="#b84016" font-size="23" font-weight="700">接收端每两槽一组</text>
+<text x="590" y="168" text-anchor="end" fill="#74665b" font-size="21" font-weight="500">6 个时刻</text>
+<rect x="12" y="184" width="90" height="67" fill="none" rx="7" stroke="#b84016" stroke-width="1.6"/>
+<rect x="17" y="190" width="34" height="55" fill="#b84016" rx="4" stroke="none" stroke-width="1"/>
+<text font-family="ui-monospace, Menlo, Consolas, monospace" x="34" y="226" text-anchor="middle" fill="#fff" font-size="24" font-weight="700">A</text>
+<text font-family="ui-monospace, Menlo, Consolas, monospace" x="82" y="226" text-anchor="middle" fill="#74665b" font-size="24" font-weight="400">0</text>
+<rect x="108" y="184" width="90" height="67" fill="none" rx="7" stroke="#b84016" stroke-width="1.6"/>
+<rect x="113" y="190" width="34" height="55" fill="#ffbe90" rx="4" stroke="none" stroke-width="1"/>
+<text font-family="ui-monospace, Menlo, Consolas, monospace" x="130" y="226" text-anchor="middle" fill="#32251d" font-size="24" font-weight="700">0</text>
+<text font-family="ui-monospace, Menlo, Consolas, monospace" x="178" y="226" text-anchor="middle" fill="#74665b" font-size="24" font-weight="400">0</text>
+<rect x="204" y="184" width="90" height="67" fill="none" rx="7" stroke="#b84016" stroke-width="1.6"/>
+<rect x="209" y="190" width="34" height="55" fill="#b84016" rx="4" stroke="none" stroke-width="1"/>
+<text font-family="ui-monospace, Menlo, Consolas, monospace" x="226" y="226" text-anchor="middle" fill="#fff" font-size="24" font-weight="700">B</text>
+<text font-family="ui-monospace, Menlo, Consolas, monospace" x="274" y="226" text-anchor="middle" fill="#74665b" font-size="24" font-weight="400">0</text>
+<rect x="300" y="184" width="90" height="67" fill="none" rx="7" stroke="#b84016" stroke-width="1.6"/>
+<rect x="305" y="190" width="34" height="55" fill="#ffbe90" rx="4" stroke="none" stroke-width="1"/>
+<text font-family="ui-monospace, Menlo, Consolas, monospace" x="322" y="226" text-anchor="middle" fill="#32251d" font-size="24" font-weight="700">0</text>
+<text font-family="ui-monospace, Menlo, Consolas, monospace" x="370" y="226" text-anchor="middle" fill="#74665b" font-size="24" font-weight="400">0</text>
+<rect x="396" y="184" width="90" height="67" fill="none" rx="7" stroke="#b84016" stroke-width="1.6"/>
+<rect x="401" y="190" width="34" height="55" fill="#b84016" rx="4" stroke="none" stroke-width="1"/>
+<text font-family="ui-monospace, Menlo, Consolas, monospace" x="418" y="226" text-anchor="middle" fill="#fff" font-size="24" font-weight="700">C</text>
+<text font-family="ui-monospace, Menlo, Consolas, monospace" x="466" y="226" text-anchor="middle" fill="#74665b" font-size="24" font-weight="400">0</text>
+<rect x="492" y="184" width="90" height="67" fill="none" rx="7" stroke="#b84016" stroke-width="1.6"/>
+<rect x="497" y="190" width="34" height="55" fill="#ffbe90" rx="4" stroke="none" stroke-width="1"/>
+<text font-family="ui-monospace, Menlo, Consolas, monospace" x="514" y="226" text-anchor="middle" fill="#32251d" font-size="24" font-weight="700">0</text>
+<text font-family="ui-monospace, Menlo, Consolas, monospace" x="562" y="226" text-anchor="middle" fill="#74665b" font-size="24" font-weight="400">0</text>
+<text x="9" y="305" text-anchor="start" fill="#006459" font-size="23" font-weight="700">修正后，每次只写两个槽</text>
+<text x="590" y="305" text-anchor="end" fill="#74665b" font-size="21" font-weight="500">3 个时刻</text>
+<rect x="12" y="321" width="90" height="67" fill="none" rx="7" stroke="#006459" stroke-width="1.6"/>
+<rect x="17" y="327" width="34" height="55" fill="#006459" rx="4" stroke="none" stroke-width="1"/>
+<text font-family="ui-monospace, Menlo, Consolas, monospace" x="34" y="363" text-anchor="middle" fill="#fff" font-size="24" font-weight="700">A</text>
+<text font-family="ui-monospace, Menlo, Consolas, monospace" x="82" y="363" text-anchor="middle" fill="#74665b" font-size="24" font-weight="400">0</text>
+<rect x="108" y="321" width="90" height="67" fill="none" rx="7" stroke="#006459" stroke-width="1.6"/>
+<rect x="113" y="327" width="34" height="55" fill="#006459" rx="4" stroke="none" stroke-width="1"/>
+<text font-family="ui-monospace, Menlo, Consolas, monospace" x="130" y="363" text-anchor="middle" fill="#fff" font-size="24" font-weight="700">B</text>
+<text font-family="ui-monospace, Menlo, Consolas, monospace" x="178" y="363" text-anchor="middle" fill="#74665b" font-size="24" font-weight="400">0</text>
+<rect x="204" y="321" width="90" height="67" fill="none" rx="7" stroke="#006459" stroke-width="1.6"/>
+<rect x="209" y="327" width="34" height="55" fill="#006459" rx="4" stroke="none" stroke-width="1"/>
+<text font-family="ui-monospace, Menlo, Consolas, monospace" x="226" y="363" text-anchor="middle" fill="#fff" font-size="24" font-weight="700">C</text>
+<text font-family="ui-monospace, Menlo, Consolas, monospace" x="274" y="363" text-anchor="middle" fill="#74665b" font-size="24" font-weight="400">0</text>
+<text x="447" y="362" text-anchor="middle" fill="#006459" font-size="24" font-weight="700">A　 B　 C</text>
+</svg>
