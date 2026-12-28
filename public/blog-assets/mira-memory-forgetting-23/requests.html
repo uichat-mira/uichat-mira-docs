@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>模型收到了什么？ · 怎样只忘掉一个 23 · Mira</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light dark;--paper:#faf8f3;--ink:#252820;--sub:#67695e;--stripe:#e8e4d9;--c:#a33d23;--quiet:#f1eee6;--jade:#2d6959;--tint:#e6efe9;--serif:"Songti SC","Source Han Serif SC","Noto Serif CJK SC",STSong,serif;--sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;--mono:ui-monospace,Menlo,Consolas,monospace}
+@media(prefers-color-scheme:dark){:root{--paper:#1e211e;--ink:#f3eee3;--sub:#bbb8ac;--stripe:#484a40;--c:#ffa284;--quiet:#282d27;--jade:#9fd5b3;--tint:#263831}}
+.figTop{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:15px}
+.figTop b{font:600 21px/1.45 var(--serif)}.cap{color:var(--c)}
+.buttons{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:16px}
+button{cursor:pointer;border:none;border-bottom:2px solid transparent;font:500 14px/1.4 var(--sans);background:var(--quiet);color:var(--sub);padding:12px 4px;border-radius:0}
+button[aria-pressed=true]{background:var(--tint);border-color:var(--jade);color:var(--jade)}
+button:focus-visible,a:focus-visible{outline:2px solid var(--c);outline-offset:3px}
+.trace-map{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--stripe);border:1px solid var(--stripe)}
+.trace-map div{display:flex;align-items:center;padding:11px;background:var(--paper);font-size:14px;line-height:1.5;color:var(--sub)}
+.trace-map div b{display:inline-block;width:20px;font:normal 13px var(--mono)}
+.trace-map [data-hit="true"]{background:var(--tint);color:var(--jade);font-weight:600}
+.explain{font-size:15px;line-height:1.74;margin:14px 0 8px;min-height:3.48em}
+figcaption{font:13px/1.65 var(--sans)}
+
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 var(--sans)}
+figure{margin:0 auto;max-width:790px;padding:clamp(18px,5vw,46px) clamp(14px,4vw,32px)}
+.cap{font:13px var(--mono)}
+figcaption{border-top:1px solid var(--stripe);padding-top:14px;color:var(--sub)}
+.trace-map div{min-height:54px}
+button{min-height:46px}
+@media(max-width:640px){
+ .trace-map,.buttons{grid-template-columns:repeat(2,1fr)}
+ .trace-map div{padding:8px 6px;font-size:13px;min-height:42px}
+ .trace-map div b{width:17px}
+ .figTop b{font-size:18px}
+ .explain{font-size:14px;min-height:5.22em}
+ .cap{font-size:12px}
+}
+</style>
+</head>
+<body>
+<figure class="interactive" hidden="" id="trace">
+<div class="figTop"><b>模型收到了什么？</b><span class="cap">Pi Durable</span></div>
+<div aria-label="选择请求时点" class="buttons" role="group">
+<button aria-pressed="true" type="button">重开 · 更正后</button>
+<button aria-pressed="false" type="button">重开 · 忘记后</button>
+<button aria-pressed="false" type="button">审批 · 撤回前</button>
+<button aria-pressed="false" type="button">审批 · 恢复后</button></div>
+<div class="trace-map"></div><div aria-live="polite" class="explain"></div>
+<figcaption>点选时点查看捕获结果。● 表示命中，— 表示未命中。两组独立测试只展示预先埋入的标记，页面不会调用模型。</figcaption>
+</figure>
+<noscript>请启用 JavaScript 切换请求时点，或在《怎样只忘掉一个 23》第四节阅读对照表。</noscript>
+<script>
+const trace=[{"step":1,"hits":["correction","signature","unrelated","total62"]},{"step":1,"hits":["signature","unrelated"]},{"step":2,"hits":["rule","signature","plan","unrelated","total46","source","reply","summary","args","result"]},{"step":3,"hits":["signature","unrelated"]}];
+const names={rule:"原限额 23 次",correction:"新限额 31 次",signature:"签名要求",total46:"推算 46 次",total62:"推算 62 次",unrelated:"展位编号 23",plan:"旧排程",source:"来源原话",reply:"助手旧回复",summary:"旧摘要",args:"旧工具参数",result:"旧工具结果"};
+const sentences=["原限额和旧推算退出。新限额、62 次、签名和展位仍在。","限额和两分钟的推算都已退出。23 号展位来自另一条消息，继续保留。","另一组独立实验。工具参数和结果各带一个独有标记。撤回前，它们都曾到达模型。","等待期间撤回后再批准操作。原任务继续执行，下一次请求里只命中签名和展位两个标记。"];
+const fig=document.querySelector('#trace'),grid=fig.querySelector('.trace-map'),btns=fig.querySelectorAll('button');
+function pick(i){
+ btns.forEach((b,j)=>b.setAttribute("aria-pressed",String(i===j)));
+ grid.replaceChildren();
+ Object.entries(names).forEach(([k,t])=>{
+  const present=trace[i].hits.includes(k), box=document.createElement('div'),symbol=document.createElement('b');
+  box.dataset.hit=String(present);box.setAttribute('aria-label',t+'，'+(present?'命中':'未命中'));
+  symbol.textContent=present?'●':'—';box.append(symbol,t);grid.append(box)
+ });
+ fig.querySelector('.explain').textContent=sentences[i];
+}
+btns.forEach((b,i)=>b.addEventListener('click',()=>pick(i)));pick(0);
+fig.hidden=false;
+</script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="462" viewBox="0 0 720 462" role="img" aria-labelledby="title desc">
+  <title id="title">少了一项依据，结论还能用吗？</title>
+  <desc id="desc">两组依据并联。第一组需要 A2 和 B1 同时有效，A2 已失效，第一条路断开。第二组只需 E3，仍然接通，所以结论可以继续使用。</desc>
+  <defs>
+    <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="8" cy="8" r="1" fill="#fcf6e6" opacity=".11"/>
+    </pattern>
+    <style>
+      text{fill:#fcf6e6;font:25px "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif}
+      .heading{font:600 34px "Songti SC",STSong,"Noto Serif CJK SC",serif}
+      .index{font:italic 30px Georgia,serif;fill:#aecdc3}
+      .small{font-size:22px}
+      .bold{font-weight:600}
+      .muted{fill:#aecdc3}
+      .accent{fill:#ffb28b}
+      .mint{fill:#97ebc6}
+      .line{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:4}
+    </style>
+    <radialGradient id="halo"><stop stop-color="#ffdd85" stop-opacity=".48"/><stop offset="1" stop-color="#ffdd85" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="720" height="462" rx="20" fill="#102f30"/>
+  <rect x="1" y="1" width="718" height="460" rx="19" fill="url(#dots)" stroke="#fcf6e6" stroke-opacity=".12"/>
+  <text x="36" y="55" class="heading">少了一项依据，结论还能用吗？</text>
+  <text x="681" y="55" class="index" text-anchor="end">Fig. 02</text>
+  <path d="M36 78H684" stroke="#fcf6e6" stroke-opacity=".28" stroke-width="2"/>
+  <g class="line">
+    <path d="M52 236H94V332H191M269 332H532V236H597" stroke="#98ebc5"/>
+    <path d="M94 236V160H171M255 160H345M425 160H532V236" stroke="#9eb5ae" stroke-dasharray="6 9"/>
+    <path d="M171 160l68 -40" stroke="#ffb28b" style="stroke-width:6"/>
+    <path d="M345 160H425M191 332H269" stroke="#98ebc5" style="stroke-width:6"/>
+    <path d="M286 321l14 11 -14 11M456 321l14 11 -14 11" stroke="#98ebc5"/>
+    <path d="M78 225l13 11 -13 11" stroke="#98ebc5"/>
+  </g>
+  <g fill="#102f30" stroke="#98ebc5" stroke-width="5">
+    <circle cx="52" cy="236" r="10" fill="#98ebc5"/>
+    <circle cx="94" cy="236" r="6" fill="#98ebc5"/>
+    <circle cx="532" cy="236" r="6" fill="#98ebc5"/>
+    <circle cx="171" cy="160" r="9" stroke="#ffb28b"/>
+    <circle cx="255" cy="160" r="9" stroke="#ffb28b"/>
+    <circle cx="345" cy="160" r="9"/><circle cx="425" cy="160" r="9"/>
+    <circle cx="191" cy="332" r="9"/><circle cx="269" cy="332" r="9"/>
+  </g>
+  <g text-anchor="middle">
+    <text x="212" y="210" class="accent bold">A2 失效</text>
+    <text x="384" y="210" class="mint bold">B1 有效</text>
+    <text x="307" y="260" class="small muted">第一组缺一项，断开</text>
+    <text x="230" y="380" class="mint bold">E3 有效</text>
+    <text x="425" y="380" class="small mint">第二组接通</text>
+    <circle cx="624" cy="229" r="79" fill="url(#halo)"/>
+    <path d="M611 252c0 -11 -15 -13 -15 -32a28 28 0 1 1 56 0c0 19 -15 21 -15 32Z" stroke="#ffe6a0" stroke-width="4" fill="#ffdfa0"/>
+    <path d="M624 251v-24l-9 -9m9 9 9 -9" class="line" stroke="#b87f37"/>
+    <path d="M605 262h38m-31 11h24M624 169v-11m-38 27 -9 -9m85 9 9 -9m-1 46h11m-113 0h10" class="line" stroke="#ffeab0"/>
+    <text x="623" y="318" class="bold" style="fill:#ffeab0">结论可用</text>
+    <text x="360" y="432" class="bold">组内要全部成立，组间只需一组成立。</text>
+  </g>
+</svg>

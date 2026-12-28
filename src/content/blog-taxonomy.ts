@@ -1,6 +1,7 @@
 export const blogCategories = [
   { label: "Mira 雷达", directory: "radar" },
   { label: "工程现场", directory: "engineering" },
+  { label: "造物实验室", directory: "makers-lab" },
   { label: "产品手记", directory: "product-journal" },
   { label: "开发日志", directory: "dev-log" },
 ] as const;

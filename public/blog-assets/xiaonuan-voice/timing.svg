@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 536" role="img" aria-labelledby="title desc"><title id="title">小猫故事，播放与收流时间轴</title><desc id="desc">首字 450 毫秒，首包 1887 毫秒，起播 1975 毫秒，数据收完 3388 毫秒，播完 8540 毫秒。</desc>
+<rect width="720" height="536" rx="24" fill="#f7f4eb"/>
+<g font-family="system-ui, sans-serif">
+<text x="34" y="49" fill="#006a63" font-size="22" font-weight="650" text-anchor="start">02    /    造物实验室     ·     小暖</text>
+<text x="34" y="103" fill="#202e37" font-size="38" font-weight="700" text-anchor="start">声音还在继续</text>
+<text x="34" y="151" fill="#415665" font-size="26" font-weight="500" text-anchor="start">首字 0.450 秒   ·   首包声音 1.887 秒</text>
+<text x="40" y="211" fill="#006a63" font-size="25" font-weight="650" text-anchor="start">请求到收完数据</text>
+<rect x="40" y="233" width="254" height="31" rx="12" fill="#006a63"/>
+<text x="312" y="258" fill="#006a63" font-size="26" font-weight="650" text-anchor="start">3.388 秒</text>
+<path d="M188 272 L188 326" stroke="#ab4824" stroke-width="3" fill="none" stroke-linecap="round"/>
+<path d="M294 270 L294 332" stroke="#006a63" stroke-width="3" fill="none" stroke-linecap="round"/>
+<rect x="188" y="325" width="492" height="31" rx="12" fill="#ab4824"/>
+<text x="176" y="349" fill="#ab4824" font-size="25" font-weight="650" text-anchor="end">播放</text>
+<text x="188" y="397" fill="#ab4824" font-size="25" font-weight="650" text-anchor="middle">1.975 秒起播</text>
+<text x="679" y="397" fill="#ab4824" font-size="25" font-weight="650" text-anchor="end">8.540 秒播完</text>
+<path d="M294 429 L294 445" stroke="#202e37" stroke-width="3" fill="none" stroke-linecap="round"/>
+<path d="M294 445 L680 445" stroke="#202e37" stroke-width="3" fill="none" stroke-linecap="round"/>
+<path d="M680 429 L680 445" stroke="#202e37" stroke-width="3" fill="none" stroke-linecap="round"/>
+<text x="487" y="493" fill="#202e37" font-size="27" font-weight="700" text-anchor="middle">收完后又播了 5.152 秒</text>
+</g></svg>

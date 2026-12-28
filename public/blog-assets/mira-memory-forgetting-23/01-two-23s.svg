@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="466" viewBox="0 0 720 466" role="img" aria-labelledby="title desc">
+  <title id="title">两个 23，忘掉哪一个？</title>
+  <desc id="desc">原消息 M 拆成限额 A 和签名 B。限额从每分钟 23 次改为 31 次，随后被忘记。签名要求和另一条消息 N 里的 23 号展位都保留下来。</desc>
+  <defs>
+    <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="8" cy="8" r="1" fill="#163c39" opacity=".11"/>
+    </pattern>
+    <style>
+      text{fill:#163c39;font:25px "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif}
+      .heading{font:600 34px "Songti SC",STSong,"Noto Serif CJK SC",serif}
+      .index{font:italic 30px Georgia,serif;fill:#4c6861}
+      .small{font-size:22px}
+      .bold{font-weight:600}
+      .muted{fill:#4c6861}
+      .accent{fill:#ac432c}
+      .mint{fill:#136857}
+      .line{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:4}
+    </style>
+  </defs>
+  <rect width="720" height="466" rx="20" fill="#f8f4e9"/>
+  <rect x="1" y="1" width="718" height="464" rx="19" fill="url(#dots)" stroke="#163c39" stroke-opacity=".12"/>
+  <text x="36" y="55" class="heading">两个 23，忘掉哪一个？</text>
+  <text x="681" y="55" class="index" text-anchor="end">Fig. 01</text>
+  <path d="M36 78H684" stroke="#163c39" stroke-opacity=".28" stroke-width="2"/>
+  <text x="38" y="122" class="small muted">原消息 M</text>
+  <text x="38" y="176" class="bold">A　每分钟的限额</text>
+  <g text-anchor="middle">
+    <text x="86" y="265" style="font:italic 76px Georgia,serif" class="muted">23</text>
+    <text x="212" y="265" style="font:italic 76px Georgia,serif" class="muted">31</text>
+    <path d="M42 250l88 -12M170 250l82 -12" class="line" stroke="#b9482a" style="stroke-width:5"/>
+    <path d="M137 239h20l-8 -8m8 8l-8 8M264 239h20l-8 -8m8 8l-8 8" class="line" stroke="#7a8d82"/>
+    <circle cx="335" cy="238" r="33" stroke="#ad472e" stroke-width="3" stroke-dasharray="6 6" fill="#f6e0d2"/>
+    <path d="M319 238h32" class="line" stroke="#ad472e"/>
+    <text x="86" y="308" class="small muted">原值</text>
+    <text x="212" y="308" class="small muted">更正</text>
+    <text x="335" y="308" class="small accent bold">忘记</text>
+  </g>
+  <path d="M38 344H376" stroke="#9da99d" stroke-width="2"/>
+  <text x="38" y="400" class="mint bold">B　每次请求都要签名</text>
+  <path d="M315 390l12 12 26 -29" class="line" stroke="#136857"/>
+  <g transform="translate(418 110) rotate(3 126 156)">
+    <path d="M14 0H238Q252 0 252 14V221a15 15 0 0 0 0 30V298Q252 312 238 312H14Q0 312 0 298V251a15 15 0 0 0 0 -30V14Q0 0 14 0" fill="#134f48"/>
+    <path d="M18 236H234" stroke="#e2f3d9" stroke-dasharray="7 7" stroke-width="2"/>
+    <g text-anchor="middle" style="fill:#fff7de">
+      <text x="126" y="43" class="small" style="fill:inherit">另一条消息 N</text>
+      <text x="126" y="152" style="font:bold 110px Georgia,serif;fill:inherit">23</text>
+      <text x="126" y="206" class="bold" style="fill:inherit">D　展位编号</text>
+      <text x="126" y="286" class="bold" style="fill:#bcf4ce">仍然保留</text>
+    </g>
+    <path d="M26 90v56M33 90v56M219 90v56M226 90v56" stroke="#d8f4da" stroke-width="2" opacity=".55"/>
+  </g>
+</svg>

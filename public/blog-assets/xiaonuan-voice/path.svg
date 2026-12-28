@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 608" role="img" aria-labelledby="title desc"><title id="title">从一句话到一段声音</title><desc id="desc">设备做识别，BCM 请求模型，D 合成音频，设备依据播放头驱动口型。</desc>
+<rect width="720" height="608" rx="24" fill="#f7f4eb"/>
+<g font-family="system-ui, sans-serif">
+<text x="34" y="49" fill="#006a63" font-size="22" font-weight="650" text-anchor="start">01    /    造物实验室     ·     小暖</text>
+<text x="34" y="104" fill="#202e37" font-size="37" font-weight="700" text-anchor="start">什么离开了这台机器？</text>
+<rect x="30" y="135" width="660" height="68" rx="12" fill="#dcece5"/>
+<text x="52" y="178" fill="#006a63" font-size="27" font-weight="650" text-anchor="start">闺蜜机</text>
+<text x="193" y="178" fill="#202e37" font-size="26" font-weight="700" text-anchor="start">听写</text>
+<text x="312" y="177" fill="#415665" font-size="24" font-weight="500" text-anchor="start">16 kHz 收音 → 文字</text>
+<path d="M96 206v13m-6 -6 6 6 6 -6" stroke="#006a63" stroke-width="3" fill="none"/>
+<rect x="30" y="225" width="660" height="68" rx="12" fill="#ebe7dd"/>
+<text x="52" y="268" fill="#202e37" font-size="27" font-weight="650" text-anchor="start">工作机</text>
+<text x="193" y="268" fill="#202e37" font-size="26" font-weight="700" text-anchor="start">BCM</text>
+<text x="312" y="267" fill="#415665" font-size="24" font-weight="500" text-anchor="start">核对设备，带上最近四轮</text>
+<path d="M96 296v13m-6 -6 6 6 6 -6" stroke="#006a63" stroke-width="3" fill="none"/>
+<rect x="30" y="315" width="660" height="68" rx="12" fill="#f8e1ce"/>
+<text x="52" y="358" fill="#202e37" font-size="27" font-weight="650" text-anchor="start">模型</text>
+<text x="193" y="358" fill="#202e37" font-size="26" font-weight="700" text-anchor="start">生成</text>
+<text x="312" y="357" fill="#415665" font-size="24" font-weight="500" text-anchor="start">本地或云端 → 可朗读文字</text>
+<path d="M96 386v13m-6 -6 6 6 6 -6" stroke="#006a63" stroke-width="3" fill="none"/>
+<rect x="30" y="405" width="660" height="68" rx="12" fill="#ebe7dd"/>
+<text x="52" y="448" fill="#202e37" font-size="27" font-weight="650" text-anchor="start">工作机</text>
+<text x="193" y="448" fill="#202e37" font-size="26" font-weight="700" text-anchor="start">D 合成</text>
+<text x="312" y="447" fill="#415665" font-size="24" font-weight="500" text-anchor="start">分句 → 44.1 kHz 音频</text>
+<path d="M96 476v13m-6 -6 6 6 6 -6" stroke="#006a63" stroke-width="3" fill="none"/>
+<rect x="30" y="495" width="660" height="68" rx="12" fill="#dcece5"/>
+<text x="52" y="538" fill="#006a63" font-size="27" font-weight="650" text-anchor="start">闺蜜机</text>
+<text x="193" y="538" fill="#202e37" font-size="26" font-weight="700" text-anchor="start">播放</text>
+<text x="312" y="537" fill="#415665" font-size="24" font-weight="500" text-anchor="start">播放头 → 波形强度 → 口型</text>
+</g></svg>
