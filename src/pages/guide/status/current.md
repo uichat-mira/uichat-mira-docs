@@ -11,16 +11,16 @@ verifiedAt: 2026-12-17
 
 # 当前实现快照
 
-2026 年 12 月 17 日核对。**从官网下载的 Desktop v0.107.1 仍使用「模型设置」、Pi Loop 和原知识库。** 如果你看到「语言模型」「智能体」和「知屿」，请按开发版说明操作。
+桌面部分于 2026 年 12 月 17 日核对，手机安装包与云端应用入口于 12 月 28 日核对。**从官网下载的 Desktop v0.107.1 仍使用「模型设置」、Pi Loop 和原知识库。** 如果你看到「语言模型」「智能体」和「知屿」，请按开发版说明操作。
 
 ## 版本与定位
 
-Desktop dev 当前根包版本为 `0.107.1`。正式安装包、生产分支与开发分支沿用了同一版本号，提交却不同。日常安装请在[更新日志](/guide/status/changelog/)查看正式发布。
+桌面部分核验时，Desktop dev 根包版本为 `0.107.1`。正式安装包、生产分支与开发分支沿用了同一版本号，提交却不同。日常安装请在[更新日志](/guide/status/changelog/)查看正式发布。
 
 | 产品 | 正式发布与源码 | 生产分支 prod | 开发分支 dev |
 | --- | --- | --- | --- |
 | Desktop | [v0.107.1](https://github.com/uichat-mira/mira-desktop/releases/tag/v0.107.1) · [91cb97b](https://github.com/uichat-mira/mira-desktop/tree/91cb97bfb333fba4a057fd8c39c8fcea61cad5a4) | [0.107.1 · 22857da](https://github.com/uichat-mira/mira-desktop/tree/22857da515e687e77f7abc07fc3435b9365c3109) | [0.107.1 · 4c54b55](https://github.com/uichat-mira/mira-desktop/tree/4c54b55e341558d43b030a6c9f4fc72cd92bbd4d) |
-| Mobile | [v0.5.2](https://github.com/uichat-mira/mira-mobile/releases/tag/v0.5.2) · [af0420e](https://github.com/uichat-mira/mira-mobile/tree/af0420e12b9681e87d845f34a2f0eda03ef67889) | [0.5.2 · af0420e](https://github.com/uichat-mira/mira-mobile/tree/af0420e12b9681e87d845f34a2f0eda03ef67889) | [0.6.1 · b37b02a](https://github.com/uichat-mira/mira-mobile/tree/b37b02a040c450c9bea6cca8636d3f54d513b48f) |
+| Mobile | [v0.5.2](https://github.com/uichat-mira/mira-mobile/releases/tag/v0.5.2) · [af0420e](https://github.com/uichat-mira/mira-mobile/tree/af0420e12b9681e87d845f34a2f0eda03ef67889) | [0.5.2 · af0420e](https://github.com/uichat-mira/mira-mobile/tree/af0420e12b9681e87d845f34a2f0eda03ef67889) | [0.6.3 · d75f41b](https://github.com/uichat-mira/mira-mobile/tree/d75f41bdd927a00d038e35c6e98dac7db815a65b) |
 
 ## 已有产品域
 
@@ -100,16 +100,16 @@ Desktop v0.107.1 提供 Windows Electron 安装包和 Apple Silicon、Intel 两�
 
 ## 手机安装包与附件
 
-12 月 25 日核对，Mobile 正式版仍是 [v0.5.2](https://github.com/uichat-mira/mira-mobile/releases/tag/v0.5.2)，提供 Android 签名 APK 与校验文件。
+12 月 28 日核对，Mobile 正式版仍是 [v0.5.2](https://github.com/uichat-mira/mira-mobile/releases/tag/v0.5.2)，提供 Android 签名 APK 与校验文件。
 
-开发版有两个入口，不能只凭版本号认定是同一个包：
+- **GitHub 预发布**：[v0.6.3-dev](https://github.com/uichat-mira/mira-mobile/releases/tag/v0.6.3-dev) 对应 `d75f41b`，附 Android 签名 APK 和未签名的 iOS 真机 IPA。IPA 需自行签名后侧载；模拟器 ZIP 不能装到手机。
+- **Android 滚动更新**：[开发版清单](https://assets.tomz.io/mira/mobile/dev/latest/latest.json) 指向同一提交、同版本的 [签名 APK](https://assets.tomz.io/mira/mobile/dev/releases/0.6.3/uichat-mira-mobile-release.apk)。两个渠道实际下载的 APK 字节一致，SHA-256 为 `510cbe6c1c903db1333d43fded78633fc5d593b1f8f4612564b86e1458fdcdf7`。此项核对并非真机升级验收。
 
-- **GitHub 预发布**：[v0.6.1-dev](https://github.com/uichat-mira/mira-mobile/releases/tag/v0.6.1-dev) 对应 `b37b02a`，附 Android 签名 APK 和未签名的 iOS 真机 IPA。IPA 需自行签名后侧载；模拟器 ZIP 不能装到手机。
-- **Android 滚动更新**：[R2 开发版清单](https://assets.tomz.io/mira/mobile/dev/latest/latest.json) 同样显示 `0.6.1-dev`，但 APK 对应较早的 `4a9d0b7`。[发布镜像的任务](https://github.com/uichat-mira/mira-mobile/actions/runs/50577506014/job/156063084128) 发现同版本已有不同 APK，拒绝覆盖。复现问题请同时记录下载渠道、提交和 SHA-256。
+此前 0.6.1-dev 的两个发布入口曾出现同版本不同提交，R2 镜像拒绝覆盖。当前已通过新的版本号恢复一致。[应用内更新判断](https://github.com/uichat-mira/mira-mobile/blob/d75f41bdd927a00d038e35c6e98dac7db815a65b/src/update/appUpdate.ts)仍按数字版本比较，SHA-256 校验下载内容，不用于判断同版本的新旧。复现问题时请记录实际下载渠道、提交和 SHA-256。
 
-已安装 `0.6.1-dev` 的 Android 用户不会收到同版本的新构建提示：[应用内更新判断](https://github.com/uichat-mira/mira-mobile/blob/b37b02a040c450c9bea6cca8636d3f54d513b48f/src/update/appUpdate.ts)只根据数字版本比较新旧，SHA-256 用于校验下载文件，不参与新旧判断。手动从 GitHub 下载是另一条路径，是否能覆盖现有安装并保留数据仍需真机核验。
+手机本地 Agent 的只读 `web_search({query})` 已进入上述开发包，可按关键词获取公开搜索结果，无需额外搜索密钥。[MOB-132](https://github.com/uichat-mira/mira-mobile/issues/494) 的源码与集成测试已有证据，真机行为仍需验收。
 
-若要试用手机本地 Agent 新增的只读 `web_search({query})`，请选择包含 `b37b02a` 的 GitHub 预发布包；R2 同名包尚未包含这项独立搜索工具，原有 `web({url})` 仍能读取搜索结果页。新工具可按关键词获取公开搜索结果，无需额外搜索密钥。[MOB-132](https://github.com/uichat-mira/mira-mobile/issues/494) 已通过源码与集成测试验收，真机和模拟器端到端行为尚未验收。
+自 [v0.6.2-dev](https://github.com/uichat-mira/mira-mobile/releases/tag/v0.6.2-dev) 起，本地直连会话的稳定性修复已纳入开发包：[PR #500](https://github.com/uichat-mira/mira-mobile/pull/500) 让仍在运行的原回合在返回聊天页后可接续，保留失败、中断和截断的状态；重试使用原消息与可恢复的附件，不清空新草稿。真实传输中断时仍保留部分输出，不承诺进程被系统杀死后继续执行。多图请求的协议传输和错误分类已有受控验证，但原报障模型的首发原因、真实模型双图理解和双平台真机验收尚未确认。
 
 Android 开发版在「+」菜单中用「图片」打开图库，用「文件」选择受支持的文本文件（[实现记录](https://github.com/uichat-mira/mira-mobile/pull/470)）。[v0.5.5-dev](https://github.com/uichat-mira/mira-mobile/releases/tag/v0.5.5-dev) 曾出现普通照片无法读取的问题，[0.5.6-dev 修复解码](https://github.com/uichat-mira/mira-mobile/pull/472)。[v0.5.7-dev](https://github.com/uichat-mira/mira-mobile/releases/tag/v0.5.7-dev) [修复了本地会话中已发图片的显示与回看](https://github.com/uichat-mira/mira-mobile/pull/474)。这些变化均在正式版 v0.5.2 之后。
 
@@ -126,7 +126,7 @@ Android 开发版在「+」菜单中用「图片」打开图库，用「文件�
 
 - **Mira ID 与 Relay**。通过 Mira Cloud 连接桌面，两端需登录同一账号。Mira ID 管理身份、设备和[授权范围](https://github.com/uichat-mira/cloud-auth/blob/1302cbdb595269722bf218cb77722c58fe325d36/docs/host-grants-v0.md)，Relay 验证连接凭据、转发消息。电脑须在线且 Mira Desktop 保持运行，才能在手机读写同一条桌面会话。也可退出桌面云账号后，经 Tailscale 直接配对。
 - **应用服务**。账号登录后还要[单独授权应用](https://github.com/uichat-mira/cloud-auth/blob/1302cbdb595269722bf218cb77722c58fe325d36/docs/application-oauth-v1.md)。例如，使用[狐邮](https://github.com/uichat-mira/who-you/blob/62269c6bb661c33338eab7076480613e8ed0b324/docs/engineering/mira-application-v1.md)处理邮件还要在狐邮连接邮箱。
-- **烤派（Cloud Pi）** 有独立的[部署记录](https://github.com/uichat-mira/cloud-pi/issues/137#issuecomment-7755978476)。Mobile 开发版的「云 Pi」需登录并单独授权，使用自己的会话。服务部署、[网页读图验证](https://github.com/uichat-mira/cloud-pi/issues/133#issuecomment-7697267366)和手机端完整收发是不同的验证。
+- **烤派（Cloud Pi）与云端应用**。Mobile 0.6.3-dev 在侧栏保留一个 Mira ID 云端应用入口；登录后选择有权限的兼容会话服务，再在应用内切换线程。历史、草稿、附件和票据按账号及应用绑定隔离。会话服务是否提供模型、记忆或附件取决于其能力，不由名称决定。[实现与验证 PR #504](https://github.com/uichat-mira/mira-mobile/pull/504) 已合入开发版，Android 模拟器的合成双应用测试通过；真实不同品牌实例的联验 [#503](https://github.com/uichat-mira/mira-mobile/issues/503)、iOS 交互与真机仍需核对。烤派服务本身的部署并不等同于手机端验收。
 - **[Mira Cloud Web](https://github.com/uichat-mira/mira-cloud/tree/f2a40a189f9ca01edab36353fff8dec7be36318c)** 仍在建设。它与手机上的同名桌面连接入口、烤派和未来的 Oh My Mira! 各有独立的交付范围。
 
 ## 已知实现偏差
