@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>猫喂过了吗？ · ESP32 喂猫灯模拟</title>
+  <style>
+    * { box-sizing: border-box }
+    body { margin: 0; color: #173d34; background: #f6f4eb; font: 15px/1.55 system-ui, sans-serif }
+    main { display: flex; flex-direction: column; min-height: 100vh; border: 1px solid #1c5043; border-radius: 12px; overflow: hidden }
+    header {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 18px clamp(14px,4vw,28px); color: #fff8e3; background-color: #103f38;
+      background-image: radial-gradient(#bbe9d333 .8px,transparent 1px); background-size: 12px 12px;
+    }
+    h1 { margin: 0 0 6px; font-size: 14px; font-weight: 500; color: #d8e6d9; letter-spacing: .05em }
+    #clock { display: block; font-size: clamp(22px,6vw,32px); font-variant-numeric: tabular-nums; line-height: 1.3; letter-spacing: .02em }
+    #bulb { min-width: 60px; text-align: center; font-size: 13px }
+    #bulb::before {
+      content: ""; display: block; width: 22px; height: 22px; margin: 3px auto 9px;
+      border: 3px solid #93ac95; border-radius: 50%; background: #2b3f37; box-shadow: 0 0 0 4px #082d28;
+    }
+    #bulb.lit::before { background: #fff2a9; border-color: #ffc962; box-shadow: 0 0 0 4px #082d28, 0 0 28px #ffce63 }
+    section { display: flex; flex: 1; flex-direction: column; padding: 14px clamp(10px,3.6vw,24px) 17px }
+    p { margin: 0 0 14px; flex: 1; text-wrap: pretty }
+    .controls { display: flex; flex-wrap: wrap; gap: clamp(6px,1.5vw,12px); align-items: center }
+    button {
+      min-height: 44px; padding: 6px clamp(9px,2vw,18px); border: 1px solid #154f40; border-radius: 6px;
+      color: #154f40; background: transparent; font: inherit; font-weight: 550; cursor: pointer; touch-action: manipulation;
+    }
+    #press { background: #154f40; color: #fff }
+    #reset { border-color: transparent; margin-left: auto; color: #385a51 }
+    button:focus-visible { outline: 3px solid #b4531f; outline-offset: 2px }
+    button:disabled { cursor: default; opacity: .55 }
+    button:active:not(:disabled) { transform: translateY(1px) }
+    @media(max-width: 345px) {
+      body { font-size: 14px }
+      button { padding-inline: 8px }
+      #reset { padding-inline: 4px }
+    }
+    @media(prefers-color-scheme: dark) {
+      body { background: #142a26; color: #ecf3ec }
+      button, #reset { color: #d2ede3 }
+      button { border-color: #a2cabb }
+      #press { color: #123830; background: #bfe5cf }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div><h1>喂猫灯 · 网页模拟</h1><strong id="clock">今天 18:30</strong></div>
+      <div id="bulb">灯灭</div>
+    </header>
+    <section>
+      <p id="status" role="status">猫正在门口等你。喂过猫后，试着按一下按钮。</p>
+      <div class="controls">
+        <button id="press" type="button">我喂过了</button>
+        <button id="later" type="button">快进到凌晨</button>
+        <button id="reset" type="button">重来</button>
+      </div>
+    </section>
+  </main>
+  <script>
+    const clock = document.getElementById("clock");
+    const bulb = document.getElementById("bulb");
+    const statusLine = document.getElementById("status");
+    const press = document.getElementById("press");
+    const later = document.getElementById("later");
+    const reset = document.getElementById("reset");
+    const initial = statusLine.textContent;
+    function show(time, lit, message) {
+      clock.textContent = time;
+      bulb.textContent = lit ? "灯亮" : "灯灭";
+      bulb.classList.toggle("lit", lit);
+      statusLine.textContent = message;
+      press.disabled = lit;
+    }
+    press.addEventListener("click", () => {
+      const time = later.disabled ? "次日 04:01" : "今天 18:31";
+      show(time, true, time + "，按钮按下，灯亮了。下一位回家的人就知道有人喂过猫了。");
+    });
+    later.addEventListener("click", () => {
+      later.disabled = true;
+      show("次日 04:00", false, "到了凌晨四点，程序自动熄灯。今天可以重新记录了。");
+    });
+    reset.addEventListener("click", () => {
+      later.disabled = false;
+      show("今天 18:30", false, initial);
+    });
+  </script>
+</body>
+</html>
