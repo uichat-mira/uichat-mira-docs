@@ -77,6 +77,6 @@ Mira ID 负责身份与授权，官方 Relay 验证连接凭据并转发请求�
 
 Desktop 开发版把手机权限分为「直连模式」和「工具模式」。前者使用电脑的模型与会话，后者让手机自己的模型按权限调用桌面工具。这两个名称描述**能做什么**，Tailscale 和 Mira Cloud 描述**怎么连接**。
 
-[Mobile v0.5.8-dev](https://github.com/uichat-mira/mira-mobile/releases/tag/v0.5.8-dev) 还有「云 Pi」入口，需要先登录 Mira ID，再单独授权烤派（Cloud Pi）。它与电脑原会话、未来的 [Oh My Mira!](/mira/#oh-my-mira) 各自独立。Android 附件和远程会话的版本差异见[当前实现快照](/guide/status/current/)。
+[Mobile v0.6.3-dev](https://github.com/uichat-mira/mira-mobile/releases/tag/v0.6.3-dev) 将旧「云 Pi」入口改为一个 Mira ID 云端应用入口。登录后选择已获得权限的兼容会话服务，再在该应用内选择线程。烤派（Cloud Pi）是其中可接入的服务，并不占用电脑上的原会话。首次只有一个兼容服务时可自动选中；已选服务失效或授权撤销时需重新选择。应用名称不决定可用能力。未来的 [Oh My Mira!](/mira/#oh-my-mira) 仍有独立产品定位。版本差异、实际验证和待验项见[当前实现快照](/guide/status/current/)。
 
 相关指南包括[模型设置](/guide/configuration/model-settings/)和[对话工作区](/guide/product/workspace/)。
